@@ -1,0 +1,64 @@
+@import url('https://api.fontshare.com/v2/css?f[]=clash-display@700,600,500&f[]=satoshi@700,500,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,400;1,600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /*
+    DESIGN TOKENS (files/DESIGN.md §5 — Direction v2: Charcoal & Off-White)
+    ---------------------------------------------------------------------
+    --charcoal: Primary dark environment (#151515).
+    --charcoal-soft: Secondary dark surface (#202020).
+    --off-white: Primary light environment & text on charcoal (#F1EEE7).
+    --off-white-soft: Secondary light surface (#E7E3DB).
+    --line-dark: Subtle divider hairline for dark background.
+    --line-light: Subtle divider hairline for light background.
+  */
+  --charcoal: #151515;
+  --charcoal-soft: #202020;
+  --off-white: #F1EEE7;
+  --off-white-soft: #E7E3DB;
+  --line-dark: rgba(241, 238, 231, 0.18);
+  --line-light: rgba(21, 21, 21, 0.16);
+}
+
+/* Base resets for Luxury Editorial Studio / Black Gallery */
+html {
+  background-color: var(--charcoal);
+  color: var(--off-white);
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: 'Satoshi', system-ui, -apple-system, sans-serif;
+  color: var(--off-white);
+  background-color: var(--charcoal);
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+}
+
+/* Accessible focus states per WCAG AA */
+:focus-visible {
+  outline: 2px solid var(--off-white);
+  outline-offset: 4px;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--charcoal);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(241, 238, 231, 0.2);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(241, 238, 231, 0.4);
+}
