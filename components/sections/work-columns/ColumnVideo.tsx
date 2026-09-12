@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useEffect, useCallback } from "react";
+import React, { useRef, useEffect, useCallback, useId } from "react";
 import type { WorkItem } from "@/content/work";
 import type { PlaybackIntent } from "../reel-axis/useReelPlaybackController";
 
@@ -18,75 +18,122 @@ export const ColumnVideo: React.FC<ColumnVideoProps> = ({
   userGestureUnlocked,
 }) => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const activeRequestIdRef = useRef<number>(mediaRequestId);
 
-  // Keep request ID ref in sync
+  // Store both values in refs so async callbacks always read current state
+  // (avoids the stale-closure bug where the callback captures an old value)
+  const activeRequestIdRef = useRef<number>(mediaRequestId);
+  const desiredPlaybackRef = useRef<PlaybackIntent>(desiredPlayback);
+  const userGestureRef = useRef<boolean>(userGestureUnlocked);
+
+  // Keep all refs synchronized every render
   useEffect(() => {
     activeRequestIdRef.current = mediaRequestId;
   }, [mediaRequestId]);
 
-  // Race-proof playback
-  const requestPlayback = useCallback(
-    async (v: HTMLVideoElement, reqId: number) => {
-      if (reqId !== activeRequestIdRef.current || desiredPlayback !== "PLAY") return;
+  useEffect(() => {
+    desiredPlaybackRef.current = desiredPlayback;
+  }, [desiredPlayback]);
 
-      v.currentTime = 0;
-      v.muted = !userGestureUnlocked;
+  useEffect(() => {
+    userGestureRef.current = userGestureUnlocked;
+  }, [userGestureUnlocked]);
 
-      try {
-        await v.play();
-        if (reqId !== activeRequestIdRef.current || desiredPlayback !== "PLAY") {
-          v.pause();
-        }
-      } catch (err: unknown) {
-        if (reqId !== activeRequestIdRef.current || desiredPlayback !== "PLAY") return;
-        if (err instanceof DOMException && err.name === "AbortError") return;
+  // ─── Race-proof autoplay ─────────────────────────────────────────────────────
+  //
+  // Strategy:
+  //   1. Always start muted (safest for autoplay policy).
+  //   2. If user gesture is known, attempt unmuted first; fall back to muted.
+  //   3. Never call play() more than once per request lifecycle.
+  //   4. Read playback intent from ref (not closure) to avoid stale-value bail.
+  //
+  const requestPlayback = useCallback(async (reqId: number) => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (reqId !== activeRequestIdRef.current) return;
+    if (desiredPlaybackRef.current !== "PLAY") return;
 
-        // Retry muted if unmuted autoplay was blocked
-        if (!v.muted) {
-          v.muted = true;
-          try {
-            await v.play();
-            if (reqId !== activeRequestIdRef.current || desiredPlayback !== "PLAY") {
-              v.pause();
-            }
-          } catch {
-            // Fully blocked by browser — poster visible
+    // Attempt unmuted if user has gestured, otherwise start muted
+    const wantUnmuted = userGestureRef.current;
+    v.muted = !wantUnmuted;
+
+    try {
+      await v.play();
+
+      // Post-await guard: did user move away while we were awaiting?
+      if (reqId !== activeRequestIdRef.current || desiredPlaybackRef.current !== "PLAY") {
+        v.pause();
+        return;
+      }
+    } catch (err: unknown) {
+      // Token is stale — a newer request superseded this one
+      if (reqId !== activeRequestIdRef.current) return;
+
+      // play() was legitimately interrupted by pause() — stop, don't retry
+      if (err instanceof DOMException && err.name === "AbortError") return;
+
+      // NotAllowedError: browser blocked unmuted autoplay (hover ≠ user activation).
+      // Fall back to muted — video should STILL preview automatically.
+      if (!v.muted) {
+        v.muted = true;
+        try {
+          await v.play();
+          if (reqId !== activeRequestIdRef.current || desiredPlaybackRef.current !== "PLAY") {
+            v.pause();
           }
+        } catch {
+          // Fully blocked even muted — poster shows as fallback; not a code failure
         }
       }
-    },
-    [desiredPlayback, userGestureUnlocked]
-  );
+    }
+  }, []); // stable — reads only refs, never stale closure values
 
-  // Playback intent responder
+  // ─── Playback intent responder ───────────────────────────────────────────────
   useEffect(() => {
     const v = videoRef.current;
     if (!v) return;
 
-    if (desiredPlayback === "PLAY") {
-      const currentReq = activeRequestIdRef.current;
-      // 240ms arrival gate: column opens before video rolls
-      const timer = setTimeout(() => {
-        if (activeRequestIdRef.current === currentReq) {
-          requestPlayback(v, currentReq);
-        }
-      }, 240);
-
-      return () => {
-        clearTimeout(timer);
-        v.pause();
-        v.currentTime = 0;
-      };
-    } else {
+    if (desiredPlayback !== "PLAY") {
       v.pause();
+      return;
     }
-  }, [item.id, desiredPlayback, requestPlayback]);
 
-  // Teardown on unmount — free hardware decoder
-  useEffect(() => {
-    const v = videoRef.current;
+    // Capture the request ID at the moment this effect runs
+    const reqId = activeRequestIdRef.current;
+
+    let timerFired = false;
+    let canPlayFired = v.readyState >= 3; // HAVE_FUTURE_DATA — already buffered
+
+    const attempt = () => {
+      if (timerFired && canPlayFired) {
+        requestPlayback(reqId);
+      }
+    };
+
+    // 200ms arrival gate: let the column open before video rolls
+    const timer = setTimeout(() => {
+      timerFired = true;
+      attempt();
+    }, 200);
+
+    // If video isn't buffered yet, wait for canplay — avoids NotSupportedError
+    const onCanPlay = () => {
+      canPlayFired = true;
+      attempt();
+    };
+    v.addEventListener("canplay", onCanPlay, { once: true });
+
     return () => {
+      clearTimeout(timer);
+      v.removeEventListener("canplay", onCanPlay);
+      v.pause();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [item.id, desiredPlayback]); // requestPlayback is stable (no deps)
+
+  // ─── Decoder teardown on unmount ─────────────────────────────────────────────
+  useEffect(() => {
+    return () => {
+      const v = videoRef.current;
       if (v) {
         v.pause();
         v.removeAttribute("src");
