@@ -234,24 +234,22 @@ export const IntroExperience: React.FC<IntroExperienceProps> = ({
 
   // 8. Authoritative Scroll & Touch Gestures for Scroll-Linked Hero Overlay
   useEffect(() => {
-    if (hasCompletedRef.current) return;
-    if (introState !== 'video-ended' && introState !== 'video-playing') return;
+    if (hasCompletedRef.current || introState === 'complete') return;
 
     // Wheel listener (non-passive to prevent native page scrubbing while SHOWREEL owns scroll)
     const handleWheel = (e: WheelEvent) => {
-      // Case C: User interrupts video-playing by scrolling down -> pause & start handoff immediately
-      if (introState === 'video-playing') {
-        if (e.deltaY > 15) {
-          e.preventDefault();
-          handleVideoEnded();
-        } else {
-          return;
-        }
-      }
-
+      // 1. Always prevent native page scroll and stop propagation while Intro owns the viewport
       e.preventDefault();
       e.stopPropagation();
 
+      // 2. BEFORE SKIP / COMPLETION: Gate is strictly LOCKED.
+      // Do NOT start handoff, do NOT pause video, do NOT advance progress.
+      // The showreel retains 100% control of the viewport.
+      if (introState !== 'video-ended') {
+        return;
+      }
+
+      // 3. AFTER SKIP / COMPLETION: Scroll drives the Hero overlay
       const rawDeltaY = e.deltaY;
       if (Math.abs(rawDeltaY) < 0.8) return;
 
@@ -269,23 +267,21 @@ export const IntroExperience: React.FC<IntroExperienceProps> = ({
 
     // Touch gesture listeners (supports natural 1:1 finger drag and release momentum)
     const handleTouchStart = (e: TouchEvent) => {
+      if (introState !== 'video-ended') return;
       touchStartY.current = e.touches[0]?.clientY || null;
       touchStartProgress.current = targetProgressRef.current;
     };
 
     const handleTouchMove = (e: TouchEvent) => {
+      // Before skip/completion: lock gestures to prevent accidental mobile scroll escape
+      if (introState !== 'video-ended') {
+        if (e.cancelable) e.preventDefault();
+        return;
+      }
+
       if (touchStartY.current === null) return;
       const currentY = e.touches[0]?.clientY || 0;
       const displacement = touchStartY.current - currentY; // positive when swiping up
-
-      // Case C on touch: interrupt video-playing on upward swipe
-      if (introState === 'video-playing') {
-        if (displacement > 25) {
-          handleVideoEnded();
-        } else {
-          return;
-        }
-      }
 
       const maxDistance = typeof window !== 'undefined'
         ? Math.max(300, Math.min(window.innerHeight * 0.55, 500))
@@ -299,6 +295,7 @@ export const IntroExperience: React.FC<IntroExperienceProps> = ({
     };
 
     const handleTouchEnd = () => {
+      if (introState !== 'video-ended') return;
       if (touchStartY.current === null) return;
       touchStartY.current = null;
 
@@ -328,7 +325,7 @@ export const IntroExperience: React.FC<IntroExperienceProps> = ({
 
     window.addEventListener('wheel', handleWheel, { passive: false, capture: true });
     window.addEventListener('touchstart', handleTouchStart, { passive: true });
-    window.addEventListener('touchmove', handleTouchMove, { passive: true });
+    window.addEventListener('touchmove', handleTouchMove, { passive: false });
     window.addEventListener('touchend', handleTouchEnd, { passive: true });
     window.addEventListener('keydown', handleKeyDown);
 
@@ -339,7 +336,7 @@ export const IntroExperience: React.FC<IntroExperienceProps> = ({
       window.removeEventListener('touchend', handleTouchEnd);
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [introState, startRaf, handleVideoEnded]);
+  }, [introState, startRaf]);
 
   // 11. Single guarded completion handler for signature handwriting animation
   const handleSignatureComplete = () => {
