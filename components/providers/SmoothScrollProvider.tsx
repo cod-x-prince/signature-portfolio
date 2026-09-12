@@ -58,7 +58,7 @@ export const SmoothScrollProvider: React.FC<SmoothScrollProviderProps> = ({ chil
     // Initialize Lenis as the authoritative animated scroller
     // smoothWheel: false ensures wheel events are discrete and threshold-driven
     const lenis = new Lenis({
-      duration: 0.65,
+      duration: 0.9,
       easing: editorialEasing,
       orientation: 'vertical',
       gestureOrientation: 'vertical',

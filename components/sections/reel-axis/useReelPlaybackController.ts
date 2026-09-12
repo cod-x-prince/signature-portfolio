@@ -63,7 +63,7 @@ export interface ReelPlaybackControllerReturn {
 
 const BASE_HOVER_INTENT_MS = 140; // 120–180ms intent window
 const RAPID_HOVER_INTENT_MS = 180; // Adaptive threshold during rapid traversal
-const CANVAS_EXIT_DURATION_MS = 480; // Allows Framer Motion exit animation to finish before DOM unmount
+const CANVAS_EXIT_DURATION_MS = 520; // Matches 520ms column collapse before DOM unmount
 
 export function useReelPlaybackController(): ReelPlaybackControllerReturn {
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);

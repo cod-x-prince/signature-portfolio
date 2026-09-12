@@ -28,7 +28,7 @@ const INACTIVE_FLEX = 0.7;
 const RESTING_FLEX = 1;
 
 // Buttery smooth luxury deceleration curve: immediate initial velocity + silky settle
-const COL_TRANSITION = "flex 380ms cubic-bezier(0.16, 1, 0.3, 1), background-color 300ms ease, border-color 300ms ease";
+const COL_TRANSITION = "flex 520ms cubic-bezier(0.16, 1, 0.3, 1), background-color 420ms ease, border-color 420ms ease";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -111,7 +111,7 @@ const DesktopColumn: React.FC<DesktopColumnProps> = ({
           key={`col-active-${item.id}`}
           initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1], delay: 0.02 }}
+          transition={{ duration: 0.36, ease: [0.16, 1, 0.3, 1], delay: 0.12 }}
           className="h-full w-full flex flex-row items-stretch justify-between p-6 lg:p-7 xl:p-8 overflow-hidden min-w-0"
         >
           {/* LEFT ZONE: COHESIVE EDITORIAL STORY */}

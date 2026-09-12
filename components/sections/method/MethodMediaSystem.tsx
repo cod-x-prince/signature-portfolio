@@ -5,9 +5,9 @@ import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { METHOD_STEPS, type MethodStep } from '@/content/methodData';
 import type { MethodMediaSystemProps } from './types';
 
-// Cinematic heavy/spatial media transition: cubic-bezier(0.22, 1, 0.36, 1), 350ms
+// Cinematic heavy/spatial media transition: cubic-bezier(0.22, 1, 0.36, 1), 420ms
 const MEDIA_TRANSITION = {
-  duration: 0.35,
+  duration: 0.42,
   ease: [0.22, 1, 0.36, 1] as const,
 };
 
@@ -46,7 +46,7 @@ export const MethodMediaSystem: React.FC<MethodMediaSystemProps> = ({
       opacity: 0,
       y: shouldReduceMotion ? 0 : dir > 0 ? -14 : 14,
       scale: shouldReduceMotion ? 1 : 0.99,
-      transition: shouldReduceMotion ? { duration: 0.12 } : { duration: 0.18, ease: [0.22, 1, 0.36, 1] },
+      transition: shouldReduceMotion ? { duration: 0.12 } : { duration: 0.28, ease: [0.22, 1, 0.36, 1] },
     }),
   };
 

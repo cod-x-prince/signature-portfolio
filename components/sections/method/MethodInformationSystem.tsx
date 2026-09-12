@@ -5,9 +5,9 @@ import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { METHOD_STEPS, type MethodStep } from '@/content/methodData';
 import type { MethodInformationSystemProps } from './types';
 
-// Light, airy typographic reveal: cubic-bezier(0.76, 0, 0.24, 1), 420ms
+// Light, airy typographic reveal: cubic-bezier(0.76, 0, 0.24, 1), 480ms
 const INFO_TRANSITION = {
-  duration: 0.42,
+  duration: 0.48,
   ease: [0.76, 0, 0.24, 1] as const,
 };
 
@@ -32,8 +32,8 @@ export const MethodInformationSystem: React.FC<MethodInformationSystemProps> = (
         ? { duration: 0.15 }
         : {
             ...INFO_TRANSITION,
-            staggerChildren: 0.05,
-            delayChildren: 0.04,
+            staggerChildren: 0.07,
+            delayChildren: 0.08,
           },
     },
     exit: (dir: number) => ({
@@ -41,7 +41,7 @@ export const MethodInformationSystem: React.FC<MethodInformationSystemProps> = (
       y: shouldReduceMotion ? 0 : dir > 0 ? -16 : 16,
       transition: shouldReduceMotion
         ? { duration: 0.15 }
-        : { duration: 0.22, ease: [0.76, 0, 0.24, 1] },
+        : { duration: 0.28, ease: [0.76, 0, 0.24, 1] },
     }),
   };
 

@@ -44,7 +44,7 @@ const MobileVideo: React.FC<MobileVideoProps> = ({ videoUrl, posterUrl, shouldPl
       loop
       muted
       preload="metadata"
-      className="w-full h-full object-cover"
+      className="w-full h-full object-cover transition-opacity duration-[350ms]"
       aria-label={`Preview video for ${title}`}
     />
   );

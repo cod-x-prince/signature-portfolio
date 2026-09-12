@@ -105,11 +105,11 @@ export const ColumnVideo: React.FC<ColumnVideoProps> = ({
       }
     };
 
-    // 110ms arrival gate: coordinates video start directly with column expansion
+    // 180ms arrival gate: intentional dwell before video playback starts
     const timer = setTimeout(() => {
       timerFired = true;
       attempt();
-    }, 110);
+    }, 180);
 
     const onCanPlay = () => {
       canPlayFired = true;
@@ -183,7 +183,7 @@ export const ColumnVideo: React.FC<ColumnVideoProps> = ({
           setIsPlaying(true);
         }}
         onPause={() => setIsPlaying(false)}
-        className={`w-full h-full object-cover object-center transition-opacity duration-300 ${
+        className={`w-full h-full object-cover object-center transition-opacity duration-[380ms] ${
           isLoaded ? "opacity-100" : "opacity-90"
         }`}
         aria-label={`Preview video for ${item.title}`}

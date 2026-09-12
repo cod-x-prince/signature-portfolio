@@ -57,7 +57,7 @@ export class MethodStateMachine {
   public lastTransitionTime: number;
   private onChangeCallbacks: Set<(step: number, dir: 1 | -1) => void>;
 
-  constructor(totalSteps: number = 4, cooldownMs: number = 120) {
+  constructor(totalSteps: number = 4, cooldownMs: number = 180) {
     this.totalSteps = totalSteps;
     this.cooldownMs = cooldownMs;
     this.activeStep = 0;
@@ -94,7 +94,7 @@ export class MethodStateMachine {
 
   public async handleIntent(
     direction: MethodNavigationDirection,
-    durationMs: number = 280
+    durationMs: number = 450
   ): Promise<TransitionResult> {
     const now = Date.now();
     const isDown = direction === 'DOWN' || direction === 'next' || direction === 1;
@@ -163,7 +163,7 @@ export function useMethodState(initialStep: number = 0) {
   const transitionGenerationRef = useRef<number>(0);
   const lastTransitionTimeRef = useRef<number>(0);
   const totalSteps = METHOD_STEPS.length;
-  const cooldownMs = 120;
+  const cooldownMs = 180;
 
   const canConsumeIntent = useCallback(
     (dir: MethodNavigationDirection) => {
@@ -178,7 +178,7 @@ export function useMethodState(initialStep: number = 0) {
   );
 
   const handleIntent = useCallback(
-    async (dir: MethodNavigationDirection, durationMs: number = 280): Promise<boolean> => {
+    async (dir: MethodNavigationDirection, durationMs: number = 450): Promise<boolean> => {
       const now = Date.now();
       const isDown = dir === 'DOWN' || dir === 'next' || dir === 1;
       const isUp = dir === 'UP' || dir === 'prev' || dir === -1;
