@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import type { WorkItem } from "@/content/work";
 import { useReelPlaybackController } from "../reel-axis/useReelPlaybackController";
 import { WorkEditorialDivider } from "../WorkEditorialDivider";
@@ -10,11 +10,11 @@ import { MobileWorkAccordion } from "./MobileWorkAccordion";
 
 // ─── Flex Ratios ──────────────────────────────────────────────────────────────
 //
-// Target: active ≈ 40%, each inactive ≈ 15%
-// Math: active=2 / (2 + 4×0.75) = 2/5 = 40% ✓  inactive=0.75/5 = 15% ✓
+// Target: active ≈ 40–42%, each inactive ≈ 14.5–15%
+// Math: 2.1 / (2.1 + 4 × 0.725) = 2.1 / 5.0 = 42% active, 0.725 / 5.0 = 14.5% each inactive
 //
-const ACTIVE_FLEX = 2;
-const INACTIVE_FLEX = 0.75;
+const ACTIVE_FLEX = 2.1;
+const INACTIVE_FLEX = 0.725;
 const RESTING_FLEX = 1; // all equal at 20% each
 
 // Site-wide editorial easing
@@ -79,7 +79,7 @@ const DesktopColumn: React.FC<DesktopColumnProps> = ({
       style={{
         flex: flexValue,
         transition: shouldReduceMotion ? "none" : COL_TRANSITION,
-        background: isActive ? "#0c0c0c" : "#050505",
+        background: isActive ? "#0a0a0a" : "#050505",
         willChange: "flex",
       }}
       onPointerEnter={() => onPointerEnter(index)}
@@ -88,92 +88,96 @@ const DesktopColumn: React.FC<DesktopColumnProps> = ({
       onFocus={() => onFocus(index)}
     >
       {isActive ? (
-        // ── ACTIVE COLUMN ────────────────────────────────────────────────────
-        <div className="h-full flex flex-col px-4 pt-5 pb-4 min-w-0">
-          {/* TOP: index + title + genre */}
-          <div className="shrink-0 mb-3">
-            <span className="block font-mono text-[10px] tracking-[0.22em] text-[#FAFAFA]/35 tabular-nums mb-2">
-              {indexLabel}
-            </span>
-            <h3 className="font-display font-semibold text-[#FAFAFA] leading-tight mb-1.5"
-              style={{ fontSize: "clamp(18px, 1.8vw, 28px)" }}
-            >
-              {item.title}
-            </h3>
-            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#FAFAFA]/42">
-              {item.genre}
-            </p>
-          </div>
-
-          {/* MIDDLE: Portrait video — constrained 9:16, centered */}
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={`video-wrapper-${item.id}`}
-              className="flex-1 flex items-center justify-center min-h-0 py-2"
-              initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.25, ease: "easeOut", delay: 0.1 }}
-            >
-              {/*
-               * Portrait container: height drives the size, width derived from 9:16.
-               * max-height is relative to the available flex-1 space (read as
-               * "at most the column height × some fraction"). We use
-               * a concrete clamp so the video doesn't grow beyond a readable size.
-               */}
-              <div
-                className="relative overflow-hidden bg-[#050505]"
-                style={{
-                  height: "clamp(200px, 46vh, 380px)",
-                  aspectRatio: "9 / 16",
-                }}
+        // ── ACTIVE COLUMN: TWO-ZONE EDITORIAL COMPOSITION ───────────────────
+        //
+        // LEFT: Project Information (Number, Title, Category, Summary, Role)
+        // RIGHT: Portrait 9:16 Video (Visually anchored to right)
+        //
+        <motion.div
+          key={`col-active-${item.id}`}
+          initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.28, ease: "easeOut", delay: 0.08 }}
+          className="h-full w-full flex flex-row items-stretch justify-between p-5 md:p-6 lg:p-7 gap-5 lg:gap-7 xl:gap-8 overflow-hidden min-w-0"
+        >
+          {/* LEFT ZONE: INFORMATION HIERARCHY */}
+          <div className="flex-1 flex flex-col justify-between min-w-0 py-1 select-none">
+            {/* TOP: Number + Title + Category */}
+            <div className="shrink-0">
+              <span className="block font-mono text-[10px] lg:text-[11px] tracking-[0.24em] text-[#FAFAFA]/40 tabular-nums mb-2.5">
+                {indexLabel}
+              </span>
+              <h3
+                className="font-display font-semibold text-[#FAFAFA] leading-[1.08] tracking-tight mb-2"
+                style={{ fontSize: "clamp(20px, 2.1vw, 32px)" }}
               >
-                {isVideoMounted && (
-                  <ColumnVideo
-                    item={item}
-                    mediaRequestId={mediaRequestId}
-                    desiredPlayback={desiredPlayback}
-                    userGestureUnlocked={userGestureUnlocked}
-                  />
-                )}
-              </div>
-            </motion.div>
-          </AnimatePresence>
+                {item.title}
+              </h3>
+              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#FAFAFA]/50">
+                {item.genre}
+              </p>
+            </div>
 
-          {/* BOTTOM: description + metadata */}
-          <div className="shrink-0 pt-2">
-            <p className="font-sans text-[11px] leading-relaxed text-[#FAFAFA]/55 line-clamp-2 mb-2">
-              {item.summary}
-            </p>
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-[#FAFAFA]/30">
-                {item.format}
-              </span>
-              <span className="text-[#FAFAFA]/20 text-[9px]">·</span>
-              <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-[#FAFAFA]/30 truncate">
-                {item.role}
-              </span>
+            {/* MIDDLE: Description / Context */}
+            <div className="my-auto py-3 max-w-[360px]">
+              <p className="font-sans text-[12px] lg:text-[13px] text-[#FAFAFA]/70 leading-relaxed font-normal">
+                {item.summary}
+              </p>
+            </div>
+
+            {/* BOTTOM: Role & Format Metadata */}
+            <div className="shrink-0 pt-3 border-t border-[rgba(241,238,231,0.12)]">
+              <div className="font-mono text-[9px] lg:text-[10px] uppercase tracking-[0.18em] text-[#FAFAFA]/45 flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span>{item.format}</span>
+                <span className="text-[#FAFAFA]/20 text-[10px]">·</span>
+                <span className="truncate">{item.role}</span>
+              </div>
             </div>
           </div>
-        </div>
+
+          {/* RIGHT ZONE: PORTRAIT VIDEO (VISUALLY ANCHORED RIGHT) */}
+          <div className="shrink-0 flex items-center justify-end self-center h-full">
+            <div
+              className="relative overflow-hidden bg-[#050505] border border-[rgba(241,238,231,0.14)] shadow-2xl rounded-[2px]"
+              style={{
+                height: "clamp(260px, 56vh, 480px)",
+                maxHeight: "100%",
+                aspectRatio: "9 / 16",
+                maxWidth: "min(280px, 46%)",
+              }}
+            >
+              {isVideoMounted && (
+                <ColumnVideo
+                  item={item}
+                  mediaRequestId={mediaRequestId}
+                  desiredPlayback={desiredPlayback}
+                  userGestureUnlocked={userGestureUnlocked}
+                />
+              )}
+            </div>
+          </div>
+        </motion.div>
       ) : (
-        // ── RESTING COLUMN ───────────────────────────────────────────────────
+        // ── RESTING / INACTIVE COLUMN ────────────────────────────────────────
         //
-        // Project number at top, title HORIZONTAL and centered in remaining space.
-        // No vertical writing-mode. No rotated text.
+        // Simple, clean editorial panel acting as a navigation rail:
+        // TOP: Project Number
+        // MIDDLE: Horizontal readable project title
+        // BOTTOM: Subtle category (when in resting state)
         //
-        <div className="h-full flex flex-col px-3 pt-5 pb-4 min-w-0 overflow-hidden">
-          {/* Project number — top */}
-          <span className="block font-mono text-[10px] tracking-[0.2em] text-[#FAFAFA]/30 tabular-nums shrink-0 mb-3">
+        <div className="h-full flex flex-col justify-between px-3.5 lg:px-4.5 pt-5 pb-5 min-w-0 overflow-hidden select-none">
+          {/* TOP: Project Number */}
+          <span className="block font-mono text-[10px] lg:text-[11px] tracking-[0.2em] text-[#FAFAFA]/35 tabular-nums shrink-0">
             {indexLabel}
           </span>
 
-          {/* Title — horizontally readable, vertically centered in remaining space */}
-          <div className="flex-1 flex items-center min-h-0 overflow-hidden">
+          {/* MIDDLE: Horizontal Project Title */}
+          <div className="my-auto py-2 min-h-0 overflow-hidden">
             <h3
-              className="font-display font-medium text-[#FAFAFA]/70 leading-snug w-full"
+              className="font-display font-medium text-[#FAFAFA]/75 leading-snug w-full transition-colors duration-200"
               style={{
-                fontSize: "clamp(11px, 0.9vw, 15px)",
+                fontSize: "clamp(12px, 1vw, 16px)",
                 display: "-webkit-box",
                 WebkitBoxOrient: "vertical",
                 WebkitLineClamp: hasAnyActive ? 4 : 3,
@@ -184,19 +188,29 @@ const DesktopColumn: React.FC<DesktopColumnProps> = ({
             </h3>
           </div>
 
-          {/* Genre — small tag at bottom, only when not another column is active */}
-          {!hasAnyActive && (
-            <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-[#FAFAFA]/22 shrink-0 mt-2 truncate">
+          {/* BOTTOM: Subtle Category when resting */}
+          {!hasAnyActive ? (
+            <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-[#FAFAFA]/25 shrink-0 truncate">
               {item.genre}
             </p>
+          ) : (
+            <div className="h-3 shrink-0" aria-hidden="true" />
           )}
         </div>
+      )}
+
+      {/* Reduced-motion active indicator */}
+      {shouldReduceMotion && isActive && (
+        <div
+          aria-hidden="true"
+          className="absolute bottom-0 left-0 right-0 h-0.5 bg-[rgba(241,238,231,0.5)]"
+        />
       )}
     </div>
   );
 };
 
-// ─── Main ─────────────────────────────────────────────────────────────────────
+// ─── Main Component ───────────────────────────────────────────────────────────
 
 export const ExpandingColumns: React.FC<ExpandingColumnsProps> = ({ items }) => {
   const shouldReduceMotion = useReducedMotion() ?? false;
@@ -218,7 +232,7 @@ export const ExpandingColumns: React.FC<ExpandingColumnsProps> = ({ items }) => 
     clearActiveProject,
   } = useReelPlaybackController();
 
-  // Responsive detection
+  // Responsive breakpoint detection
   useEffect(() => {
     const check = () => setIsDesktop(window.innerWidth >= 1024);
     check();
@@ -226,7 +240,7 @@ export const ExpandingColumns: React.FC<ExpandingColumnsProps> = ({ items }) => 
     return () => window.removeEventListener("resize", check);
   }, []);
 
-  // Pause everything when Work panel exits viewport
+  // Pause Work media and timers when panel is offscreen
   useEffect(() => {
     const el = containerRef.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
@@ -248,22 +262,22 @@ export const ExpandingColumns: React.FC<ExpandingColumnsProps> = ({ items }) => 
 
   return (
     <div ref={containerRef} className="w-full flex flex-col">
-      {/* Preserved section header */}
+      {/* Preserved Editorial Section Header */}
       <WorkEditorialDivider className="mb-6 md:mb-8" />
 
-      {/* SR live region */}
+      {/* Screen Reader Live Region */}
       <div className="sr-only" aria-live="polite" aria-atomic="true">
         {liveText}
       </div>
 
       {isDesktop ? (
-        // ── Desktop: Five Expanding Columns ────────────────────────────────
+        // ── Desktop: Five Expanding Editorial Columns ───────────────────────
         <div
           role="region"
           aria-label="Selected Work Exhibition"
           className="flex w-full"
-          style={{ height: "clamp(480px, 72vh, 680px)" }}
-          // Dismiss when pointer exits the entire Work track
+          style={{ height: "clamp(480px, 68vh, 640px)" }}
+          // Reset all columns when pointer exits the Work region
           onPointerLeave={() => {
             if (hoverIndex !== null) {
               onRowPointerLeave(hoverIndex);
@@ -278,7 +292,6 @@ export const ExpandingColumns: React.FC<ExpandingColumnsProps> = ({ items }) => 
               indexLabel={indexLabels[i]}
               isActive={hoverIndex === i}
               hasAnyActive={hasAnyActive}
-              // Video is mounted for active index and remains during exit window
               isVideoMounted={mediaIndex === i}
               mediaRequestId={mediaRequestId}
               desiredPlayback={desiredPlayback}

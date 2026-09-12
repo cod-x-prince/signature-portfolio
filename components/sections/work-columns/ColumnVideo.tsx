@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useEffect, useCallback, useId } from "react";
+import React, { useRef, useEffect, useCallback, useState } from "react";
 import type { WorkItem } from "@/content/work";
 import type { PlaybackIntent } from "../reel-axis/useReelPlaybackController";
 
@@ -18,9 +18,10 @@ export const ColumnVideo: React.FC<ColumnVideoProps> = ({
   userGestureUnlocked,
 }) => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [isMuted, setIsMuted] = useState<boolean>(true);
 
   // Store both values in refs so async callbacks always read current state
-  // (avoids the stale-closure bug where the callback captures an old value)
+  // (avoids stale-closure bugs where callbacks capture outdated values)
   const activeRequestIdRef = useRef<number>(mediaRequestId);
   const desiredPlaybackRef = useRef<PlaybackIntent>(desiredPlayback);
   const userGestureRef = useRef<boolean>(userGestureUnlocked);
@@ -41,10 +42,10 @@ export const ColumnVideo: React.FC<ColumnVideoProps> = ({
   // ─── Race-proof autoplay ─────────────────────────────────────────────────────
   //
   // Strategy:
-  //   1. Always start muted (safest for autoplay policy).
-  //   2. If user gesture is known, attempt unmuted first; fall back to muted.
+  //   1. Always attempt unmuted only if user has gestured, otherwise start muted.
+  //   2. If unmuted autoplay is rejected by browser policy, fall back to muted cleanly.
   //   3. Never call play() more than once per request lifecycle.
-  //   4. Read playback intent from ref (not closure) to avoid stale-value bail.
+  //   4. Read playback intent from ref to avoid stale-value bailing.
   //
   const requestPlayback = useCallback(async (reqId: number) => {
     const v = videoRef.current;
@@ -55,6 +56,7 @@ export const ColumnVideo: React.FC<ColumnVideoProps> = ({
     // Attempt unmuted if user has gestured, otherwise start muted
     const wantUnmuted = userGestureRef.current;
     v.muted = !wantUnmuted;
+    setIsMuted(v.muted);
 
     try {
       await v.play();
@@ -75,6 +77,7 @@ export const ColumnVideo: React.FC<ColumnVideoProps> = ({
       // Fall back to muted — video should STILL preview automatically.
       if (!v.muted) {
         v.muted = true;
+        setIsMuted(true);
         try {
           await v.play();
           if (reqId !== activeRequestIdRef.current || desiredPlaybackRef.current !== "PLAY") {
@@ -97,7 +100,6 @@ export const ColumnVideo: React.FC<ColumnVideoProps> = ({
       return;
     }
 
-    // Capture the request ID at the moment this effect runs
     const reqId = activeRequestIdRef.current;
 
     let timerFired = false;
@@ -127,8 +129,7 @@ export const ColumnVideo: React.FC<ColumnVideoProps> = ({
       v.removeEventListener("canplay", onCanPlay);
       v.pause();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [item.id, desiredPlayback]); // requestPlayback is stable (no deps)
+  }, [item.id, desiredPlayback, requestPlayback]);
 
   // ─── Decoder teardown on unmount ─────────────────────────────────────────────
   useEffect(() => {
@@ -142,17 +143,46 @@ export const ColumnVideo: React.FC<ColumnVideoProps> = ({
     };
   }, []);
 
+  const toggleSound = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const v = videoRef.current;
+    if (!v) return;
+    const nextMuted = !v.muted;
+    v.muted = nextMuted;
+    setIsMuted(nextMuted);
+    if (!nextMuted) {
+      v.play().catch(() => {});
+    }
+  };
+
   return (
-    <video
-      ref={videoRef}
-      src={item.videoUrl}
-      poster={item.posterUrl}
-      playsInline
-      loop
-      preload="auto"
-      className="w-full h-full object-cover"
-      aria-label={`Preview video for ${item.title}`}
-    />
+    <div className="relative w-full h-full group/video select-none">
+      <video
+        ref={videoRef}
+        src={item.videoUrl}
+        poster={item.posterUrl}
+        playsInline
+        loop
+        preload="auto"
+        className="w-full h-full object-cover object-center"
+        aria-label={`Preview video for ${item.title}`}
+      />
+
+      {/* Subtle Editorial Sound Control */}
+      <button
+        type="button"
+        onClick={toggleSound}
+        aria-label={isMuted ? "Unmute video audio" : "Mute video audio"}
+        className="absolute top-2.5 right-2.5 z-20 px-2 py-1 bg-black/75 backdrop-blur-sm border border-[rgba(241,238,231,0.2)] font-mono text-[9px] uppercase tracking-wider text-[#FAFAFA]/80 hover:text-[#FAFAFA] hover:border-[rgba(241,238,231,0.5)] transition-all rounded-[2px] flex items-center gap-1.5 cursor-pointer"
+      >
+        <span
+          className={`w-1.5 h-1.5 rounded-full transition-colors ${
+            isMuted ? "bg-[#FAFAFA]/40" : "bg-[#FAFAFA]"
+          }`}
+        />
+        <span>{isMuted ? "MUTE" : "AUDIO"}</span>
+      </button>
+    </div>
   );
 };
 
