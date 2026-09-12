@@ -37,7 +37,7 @@ export const Layer0: React.FC<Layer0Props> = ({ scrollYProgress }) => {
               y: layer0Y,
             }
       }
-      className="fixed inset-0 w-full h-[106vh] -top-[3vh] pointer-events-none select-none z-0 bg-charcoal"
+      className="fixed inset-0 w-full h-[106vh] top-0 pointer-events-none select-none z-0 bg-charcoal"
     />
   );
 };

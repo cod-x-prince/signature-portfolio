@@ -13,7 +13,7 @@ interface PersonalBridgeProps {
   isRevealed?: boolean;
 }
 
-export const PersonalBridge: React.FC<PersonalBridgeProps> = ({ isRevealed = false }) => {
+export const PersonalBridge: React.FC<PersonalBridgeProps> = ({ isRevealed = true }) => {
   const containerRef = useRef<HTMLElement>(null);
   const shouldReduceMotion = useReducedMotion();
   const { isOpen: isConnectOpen } = useConnectState();

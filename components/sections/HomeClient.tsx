@@ -17,7 +17,6 @@ import { setScrollOwner } from '@/components/navigation/scrollOwnership';
 
 export const HomeClient: React.FC = () => {
   const [isLoaderFinished, setIsLoaderFinished] = useState(false);
-  const [isSiteEntered, setIsSiteEntered] = useState(false);
   const shouldReduceMotion = useReducedMotion();
 
   const handoffProgress = useMotionValue(0);
@@ -27,7 +26,7 @@ export const HomeClient: React.FC = () => {
     shouldReduceMotion ? ['0vh', '0vh'] : ['100vh', '0vh']
   );
 
-  const isPersonalBridgeRevealed = isLoaderFinished ? true : isSiteEntered;
+  const isPersonalBridgeRevealed = true;
 
   const handleLoaderComplete = () => {
     setIsLoaderFinished(true);
@@ -40,7 +39,6 @@ export const HomeClient: React.FC = () => {
       {!isLoaderFinished && (
         <SignatureLoader
           handoffProgress={handoffProgress}
-          onHandoffComplete={() => setIsSiteEntered(true)}
           onComplete={handleLoaderComplete}
         />
       )}
@@ -52,14 +50,14 @@ export const HomeClient: React.FC = () => {
         }}
         className={`w-full relative ${
           !isLoaderFinished
-            ? 'z-[60] shadow-[0_-20px_50px_rgba(0,0,0,0.35)] pointer-events-none'
+            ? 'z-[60] overflow-hidden pointer-events-none'
             : ''
         }`}
       >
         <PageTransition>
           <SpatialWorld>
             {/* Stage 1: Vertical Hero & Introduction (CAPTURE) */}
-            <section id="intro" aria-label="Introduction" className="w-full relative">
+            <section id="intro" aria-label="Introduction" className="w-full relative bg-off-white">
               <PersonalBridge isRevealed={isPersonalBridgeRevealed} />
             </section>
 
