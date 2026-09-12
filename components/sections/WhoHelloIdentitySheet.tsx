@@ -140,7 +140,7 @@ const MagneticSocialLink: React.FC<{
       animate={isContentVisible ? { opacity: 1, x: 0 } : { opacity: 0, x: -3 }}
       transition={{
         duration: 0.3,
-        delay: shouldReduceMotion ? 0 : 0.28 + index * 0.05,
+        delay: shouldReduceMotion ? 0 : 0.32 + index * 0.06,
         ease: EASE_EDITORIAL,
       }}
       style={{
@@ -291,7 +291,7 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
     }
 
     let lastTime = performance.now();
-    const duration = isOpen ? 780 : 620; // ms for physical material travel
+    const duration = isOpen ? 900 : 700; // ms for physical material travel (luxurious weighted unfold)
 
     const animateLoop = (now: number) => {
       const delta = (now - lastTime) / duration;
@@ -311,7 +311,7 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
       }
 
       // Non-linear acceleration with elastic mass response
-      const speed = isOpen ? 0.096 : 0.125;
+      const speed = isOpen ? 0.075 : 0.108;
       const diff = target - current;
       currentProgressRef.current = current + diff * Math.min(1, speed * (delta * 60 + 1));
       setMorphProgress(currentProgressRef.current);
@@ -479,12 +479,12 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
   // 1. Anticipation / Initial Tension (p in 0 -> 0.16)
   const isAnticipating = p > 0.005 && p < 0.16;
   const squashRatio = isAnticipating ? Math.sin((p / 0.16) * Math.PI) : 0;
-  const rx = circleRadius * (1 + squashRatio * 0.18); // 18% horizontal stretch
-  const ry = circleRadius * (1 - squashRatio * 0.10); // 10% vertical squash
+  const rx = circleRadius * (1 + squashRatio * 0.15); // +15% horizontal stretch (controlled anticipation)
+  const ry = circleRadius * (1 - squashRatio * 0.08); // -8% vertical squash (restrained mass tension)
 
   // 2. Arrival & Settle Overshoot (p in 0.84 -> 0.98)
   const isSettling = p >= 0.84 && p < 0.98;
-  const settleOvershoot = isSettling ? Math.sin(((p - 0.84) / 0.14) * Math.PI) * 0.028 : 0; // 2.8% overshoot
+  const settleOvershoot = isSettling ? Math.sin(((p - 0.84) / 0.14) * Math.PI) * 0.020 : 0; // 2.0% restrained overshoot
 
   // Compute reveal path with velocity-aware longitudinal stretch and zero top gap:
   let pathD = '';
@@ -513,8 +513,8 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
     // Bottom edge with vertical elastic mass
     const yBottom = (circleCenterY + circleRadius) + (sheetHeight - (circleCenterY + circleRadius)) * p * (1 + settleOvershoot);
 
-    // Dynamic wave bulge on leading left front representing material mass
-    const waveLead = (1 - p) * 42 * Math.sin(p * Math.PI);
+    // Controlled wave bulge on leading left front (30px peak for composed editorial weight)
+    const waveLead = (1 - p) * 30 * Math.sin(p * Math.PI);
     const waveApexX = Math.max(0, xLeft - waveLead);
     const midY = (yTop + yBottom) / 2;
 
@@ -524,11 +524,11 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
       `L ${xRight},${yBottom} Z`;
   }
 
-  // Content reveal calculation (stationed content uncovered by expanding red surface)
-  const isContentVisible = morphProgress >= 0.58;
+  // Content reveal calculation (stationed content uncovered once sheet has established spatial presence)
+  const isContentVisible = morphProgress >= 0.64;
   const contentOpacity = shouldReduceMotion
     ? isOpen ? 1 : 0
-    : Math.max(0, Math.min(1, (p - 0.56) / 0.40));
+    : Math.max(0, Math.min(1, (p - 0.60) / 0.36));
 
   return (
     <div
@@ -613,7 +613,7 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
               <motion.h3
                 initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 3 }}
                 animate={isContentVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 3 }}
-                transition={{ duration: 0.35, delay: 0.12, ease: EASE_EDITORIAL }}
+                transition={{ duration: 0.35, delay: 0.15, ease: EASE_EDITORIAL }}
                 className="font-display text-xl sm:text-2xl lg:text-[28px] font-semibold tracking-tight text-[#F1EFE8] leading-none mb-2"
               >
                 {siteConfig.name}
@@ -623,7 +623,7 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
               <motion.p
                 initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 3 }}
                 animate={isContentVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 3 }}
-                transition={{ duration: 0.38, delay: 0.20, ease: EASE_EDITORIAL }}
+                transition={{ duration: 0.38, delay: 0.24, ease: EASE_EDITORIAL }}
                 className="font-serif italic text-[11.5px] sm:text-xs lg:text-[13px] text-[#F1EFE8] leading-relaxed max-w-xs font-normal"
               >
                 &ldquo;I’ve always been drawn to the moment an ordinary piece of footage starts to feel like a story. For me, editing is less about cutting clips together and more about deciding what deserves attention, what needs to breathe, and what can be left unsaid. A good edit should feel inevitable, as if the story was already there waiting to be found.&rdquo;
@@ -636,7 +636,7 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
               <motion.div
                 initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.98 }}
                 animate={isContentVisible ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.98 }}
-                transition={{ duration: 0.38, delay: 0.08, ease: EASE_EDITORIAL }}
+                transition={{ duration: 0.38, delay: 0.10, ease: EASE_EDITORIAL }}
                 style={{
                   transform: `translate3d(${portraitOffset.x}px, ${portraitOffset.y}px, 0)`,
                   transition: portraitOffset.x === 0 ? 'transform 360ms cubic-bezier(0.16, 1, 0.3, 1)' : 'none',
