@@ -18,10 +18,10 @@ export const ColumnVideo: React.FC<ColumnVideoProps> = ({
   userGestureUnlocked,
 }) => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const [isMuted, setIsMuted] = useState<boolean>(true);
+  const [isLoaded, setIsLoaded] = useState<boolean>(false);
 
-  // Store both values in refs so async callbacks always read current state
-  // (avoids stale-closure bugs where callbacks capture outdated values)
+  // Store references in refs so async callbacks always read current state
+  // and prevent stale-closure bailing during fast re-renders
   const activeRequestIdRef = useRef<number>(mediaRequestId);
   const desiredPlaybackRef = useRef<PlaybackIntent>(desiredPlayback);
   const userGestureRef = useRef<boolean>(userGestureUnlocked);
@@ -42,8 +42,8 @@ export const ColumnVideo: React.FC<ColumnVideoProps> = ({
   // ─── Race-proof autoplay ─────────────────────────────────────────────────────
   //
   // Strategy:
-  //   1. Always attempt unmuted only if user has gestured, otherwise start muted.
-  //   2. If unmuted autoplay is rejected by browser policy, fall back to muted cleanly.
+  //   1. Attempt unmuted only if user gesture was established, otherwise muted.
+  //   2. If browser policy rejects unmuted autoplay, immediately fall back to muted.
   //   3. Never call play() more than once per request lifecycle.
   //   4. Read playback intent from ref to avoid stale-value bailing.
   //
@@ -56,7 +56,6 @@ export const ColumnVideo: React.FC<ColumnVideoProps> = ({
     // Attempt unmuted if user has gestured, otherwise start muted
     const wantUnmuted = userGestureRef.current;
     v.muted = !wantUnmuted;
-    setIsMuted(v.muted);
 
     try {
       await v.play();
@@ -73,22 +72,20 @@ export const ColumnVideo: React.FC<ColumnVideoProps> = ({
       // play() was legitimately interrupted by pause() — stop, don't retry
       if (err instanceof DOMException && err.name === "AbortError") return;
 
-      // NotAllowedError: browser blocked unmuted autoplay (hover ≠ user activation).
-      // Fall back to muted — video should STILL preview automatically.
+      // NotAllowedError: browser blocked unmuted autoplay -> immediately fall back to muted
       if (!v.muted) {
         v.muted = true;
-        setIsMuted(true);
         try {
           await v.play();
           if (reqId !== activeRequestIdRef.current || desiredPlaybackRef.current !== "PLAY") {
             v.pause();
           }
         } catch {
-          // Fully blocked even muted — poster shows as fallback; not a code failure
+          // Fully blocked by browser policy — poster remains visible
         }
       }
     }
-  }, []); // stable — reads only refs, never stale closure values
+  }, []);
 
   // ─── Playback intent responder ───────────────────────────────────────────────
   useEffect(() => {
@@ -111,13 +108,12 @@ export const ColumnVideo: React.FC<ColumnVideoProps> = ({
       }
     };
 
-    // 200ms arrival gate: let the column open before video rolls
+    // 140ms arrival gate: coordinates video start with the column expansion
     const timer = setTimeout(() => {
       timerFired = true;
       attempt();
-    }, 200);
+    }, 140);
 
-    // If video isn't buffered yet, wait for canplay — avoids NotSupportedError
     const onCanPlay = () => {
       canPlayFired = true;
       attempt();
@@ -143,20 +139,8 @@ export const ColumnVideo: React.FC<ColumnVideoProps> = ({
     };
   }, []);
 
-  const toggleSound = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    const v = videoRef.current;
-    if (!v) return;
-    const nextMuted = !v.muted;
-    v.muted = nextMuted;
-    setIsMuted(nextMuted);
-    if (!nextMuted) {
-      v.play().catch(() => {});
-    }
-  };
-
   return (
-    <div className="relative w-full h-full group/video select-none">
+    <div className="relative w-full h-full bg-[#0a0a0a] overflow-hidden select-none">
       <video
         ref={videoRef}
         src={item.videoUrl}
@@ -164,24 +148,13 @@ export const ColumnVideo: React.FC<ColumnVideoProps> = ({
         playsInline
         loop
         preload="auto"
-        className="w-full h-full object-cover object-center"
+        onLoadedData={() => setIsLoaded(true)}
+        onPlaying={() => setIsLoaded(true)}
+        className={`w-full h-full object-cover object-center transition-opacity duration-300 ${
+          isLoaded ? "opacity-100" : "opacity-90"
+        }`}
         aria-label={`Preview video for ${item.title}`}
       />
-
-      {/* Subtle Editorial Sound Control */}
-      <button
-        type="button"
-        onClick={toggleSound}
-        aria-label={isMuted ? "Unmute video audio" : "Mute video audio"}
-        className="absolute top-2.5 right-2.5 z-20 px-2 py-1 bg-black/75 backdrop-blur-sm border border-[rgba(241,238,231,0.2)] font-mono text-[9px] uppercase tracking-wider text-[#FAFAFA]/80 hover:text-[#FAFAFA] hover:border-[rgba(241,238,231,0.5)] transition-all rounded-[2px] flex items-center gap-1.5 cursor-pointer"
-      >
-        <span
-          className={`w-1.5 h-1.5 rounded-full transition-colors ${
-            isMuted ? "bg-[#FAFAFA]/40" : "bg-[#FAFAFA]"
-          }`}
-        />
-        <span>{isMuted ? "MUTE" : "AUDIO"}</span>
-      </button>
     </div>
   );
 };

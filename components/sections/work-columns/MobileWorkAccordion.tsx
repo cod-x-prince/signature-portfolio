@@ -138,7 +138,7 @@ export const MobileWorkAccordion: React.FC<MobileWorkAccordionProps> = ({
 
               {/* 9:16 Video */}
               <div className="flex justify-center mb-4">
-                <div className="relative w-full max-w-[200px] aspect-[9/16] overflow-hidden bg-[#050505] border border-[rgba(241,238,231,0.08)]">
+                <div className="relative w-full max-w-[220px] aspect-[9/16] overflow-hidden bg-[#111111] border border-[rgba(250,250,250,0.15)] shadow-[0_8px_24px_rgba(0,0,0,0.6)] rounded-[2px]">
                   {isActive && (
                     <MobileVideo
                       videoUrl={item.videoUrl}
