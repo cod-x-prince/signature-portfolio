@@ -1,0 +1,105 @@
+/* Editorial Line Navigation Styling (Right-Side Clean Vertical Rail) */
+
+.editorial-line-nav {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  mix-blend-mode: difference;
+}
+
+/* Individual navigation link item */
+.editorial-nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 10px 0;
+  text-decoration: none;
+  color: #ffffff;
+  outline: none;
+  cursor: none;
+  will-change: transform, opacity;
+  transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Direct Hover Interaction */
+.editorial-nav-item:hover {
+  opacity: 1 !important;
+}
+
+.editorial-nav-item:hover .editorial-nav-label {
+  color: #ffffff;
+  opacity: 1 !important;
+  font-weight: 600;
+  letter-spacing: 0.20em;
+}
+
+.editorial-nav-item:hover .editorial-nav-index {
+  color: #ffffff;
+  opacity: 0.90 !important;
+  font-weight: 500;
+}
+
+/* Focus visible state for keyboard navigation accessibility */
+.editorial-nav-item:focus-visible {
+  outline: 1px solid rgba(255, 255, 255, 0.6);
+  outline-offset: 4px;
+}
+
+/* Text and index label container (translates leftward) */
+.editorial-nav-content {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 16px;
+  transform: translateX(calc(-1 * var(--item-shift, 0px)));
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), color 0.3s ease;
+}
+
+/* Numerals (01, 02, etc.) */
+.editorial-nav-index {
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: #ffffff;
+  opacity: var(--item-idx-opacity, 0.38);
+  transition: opacity 0.3s ease, font-weight 0.3s ease;
+  flex-shrink: 0;
+}
+
+.editorial-nav-item.is-active .editorial-nav-index {
+  color: #ffffff;
+  opacity: 0.90;
+  font-weight: 500;
+}
+
+/* Label text (ABOUT, WORK, WHO IT'S FOR, etc.) */
+.editorial-nav-label {
+  font-family: var(--font-sans, sans-serif);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #ffffff;
+  opacity: var(--item-opacity, 0.45);
+  transition: opacity 0.3s ease, letter-spacing 0.3s ease, font-weight 0.3s ease;
+  white-space: nowrap;
+}
+
+.editorial-nav-item.is-active .editorial-nav-label {
+  color: #ffffff;
+  opacity: 1;
+  font-weight: 600;
+  letter-spacing: 0.20em;
+}
+
+/* Media query for reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .editorial-nav-content,
+  .editorial-nav-label,
+  .editorial-nav-index,
+  .editorial-nav-item {
+    transition: none !important;
+  }
+}

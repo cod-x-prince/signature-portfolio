@@ -1,0 +1,144 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /*
+    DESIGN TOKENS — Direction: Deep Black (#050505) & Deep White (#FAFAFA)
+    ---------------------------------------------------------------------------------
+    --charcoal: Primary dark environment (#050505).
+    --charcoal-soft: Secondary dark surface / elevated cards (#242424).
+    --off-white: Primary light environment & text on charcoal (#FAFAFA).
+    --off-white-soft: Secondary light surface / elevated cards (#EAE6DE).
+    --line-dark: Subtle divider hairline for dark background (rgba(243, 241, 235, 0.16)).
+    --line-light: Subtle divider hairline for light background (rgba(26, 26, 26, 0.16)).
+  */
+  --charcoal: #050505;
+  --charcoal-soft: #242424;
+  --off-white: #FAFAFA;
+  --off-white-soft: #EAE6DE;
+  --line-dark: rgba(250, 250, 250, 0.16);
+  --line-light: rgba(5, 5, 5, 0.16);
+  --accent: #8C8D45;
+  --accent-muted: rgba(140, 141, 69, 0.7);
+  --accent-glow: rgba(140, 141, 69, 0.25);
+
+  /* Semantic Scoped World Tokens */
+  --world-charcoal-bg: #050505;
+  --world-charcoal-fg: #FAFAFA;
+  --world-charcoal-fg-sec: rgba(250, 250, 250, 0.60);
+  --world-charcoal-fg-ter: rgba(250, 250, 250, 0.38);
+  --world-charcoal-line-idle: rgba(250, 250, 250, 0.16);
+  --world-charcoal-line-active: rgba(250, 250, 250, 0.80);
+  --world-charcoal-border: rgba(250, 250, 250, 0.10);
+  --world-charcoal-surface: #242424;
+
+  --world-softwhite-bg: #FAFAFA;
+  --world-softwhite-fg: #050505;
+  --world-softwhite-fg-sec: rgba(5, 5, 5, 0.60);
+  --world-softwhite-fg-ter: rgba(5, 5, 5, 0.38);
+  --world-softwhite-line-idle: rgba(5, 5, 5, 0.16);
+  --world-softwhite-line-active: rgba(5, 5, 5, 0.80);
+  --world-softwhite-border: rgba(5, 5, 5, 0.10);
+  --world-softwhite-surface: #EAE6DE;
+}
+
+/* Scoped Semantic World Classes */
+.world-charcoal {
+  background-color: var(--world-charcoal-bg);
+  color: var(--world-charcoal-fg);
+  --bg-world: var(--world-charcoal-bg);
+  --fg-world-primary: var(--world-charcoal-fg);
+  --fg-world-secondary: var(--world-charcoal-fg-sec);
+  --fg-world-tertiary: var(--world-charcoal-fg-ter);
+  --line-world-idle: var(--world-charcoal-line-idle);
+  --line-world-active: var(--world-charcoal-line-active);
+  --border-world-subtle: var(--world-charcoal-border);
+  --surface-world: var(--world-charcoal-surface);
+}
+
+.world-soft-white {
+  background-color: var(--world-softwhite-bg);
+  color: var(--world-softwhite-fg);
+  --bg-world: var(--world-softwhite-bg);
+  --fg-world-primary: var(--world-softwhite-fg);
+  --fg-world-secondary: var(--world-softwhite-fg-sec);
+  --fg-world-tertiary: var(--world-softwhite-fg-ter);
+  --line-world-idle: var(--world-softwhite-line-idle);
+  --line-world-active: var(--world-softwhite-line-active);
+  --border-world-subtle: var(--world-softwhite-border);
+  --surface-world: var(--world-softwhite-surface);
+}
+
+/* Base resets for Luxury Editorial Studio / Black Gallery */
+html {
+  background-color: var(--charcoal);
+  color: var(--off-white);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Lenis smooth scroll specifications */
+html.lenis, html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+body {
+  font-family: 'Satoshi', system-ui, -apple-system, sans-serif;
+  color: var(--off-white);
+  background-color: var(--charcoal);
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+}
+
+/* Accessible focus states per WCAG AA */
+:focus-visible {
+  outline: 2px solid var(--off-white);
+  outline-offset: 4px;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--charcoal);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(250, 250, 250, 0.2);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(250, 250, 250, 0.4);
+}
+
+/* Custom Cursor Desktop Reset */
+@media (pointer: fine) {
+  html.custom-cursor-active,
+  html.custom-cursor-active body,
+  html.custom-cursor-active a,
+  html.custom-cursor-active button,
+  html.custom-cursor-active input,
+  html.custom-cursor-active select,
+  html.custom-cursor-active [role="button"],
+  html.custom-cursor-active .editorial-nav-item {
+    cursor: none !important;
+  }
+}

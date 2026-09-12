@@ -1,0 +1,108 @@
+import type { ContentSceneData } from './types';
+
+export const CONTENT_SCENES: ContentSceneData[] = [
+  {
+    id: 'understand',
+    num: '01',
+    title: 'UNDERSTAND',
+    subtitle: 'Get clear on the idea before creating.',
+    explanation: 'Before anything gets made, I understand what you want to say, who it is for, and what actually matters.',
+    deliverables: [
+      'Core idea extraction & premise clarity',
+      'Target audience & positioning definition',
+      'Editorial tone & perspective alignment',
+    ],
+    media: {
+      type: 'placeholder',
+      src: '/media/method/01-understand.mp4',
+      poster: '/media/method/01-understand-poster.jpg',
+      aspectRatio: '16:9',
+      accentWord: 'PREMISE & CLARITY',
+    },
+    layout: 'video-left',
+    positions: {
+      videoLeftDesktop: '8vw',
+      videoWidthDesktop: '38vw',
+      textLeftDesktop: '62vw',
+      textWidthDesktop: '28vw',
+    },
+  },
+  {
+    id: 'shape',
+    num: '02',
+    title: 'SHAPE',
+    subtitle: 'Turn the thinking into a clear story.',
+    explanation: 'I turn the raw thinking into a structure, story, and direction people can actually follow.',
+    deliverables: [
+      'Narrative architecture & hook engineering',
+      'Information hierarchy & flow design',
+      'Script polishing & structural blueprint',
+    ],
+    media: {
+      type: 'placeholder',
+      src: '/media/method/02-shape.mp4',
+      poster: '/media/method/02-shape-poster.jpg',
+      aspectRatio: '16:9',
+      accentWord: 'NARRATIVE STRUCTURE',
+    },
+    layout: 'video-right',
+    positions: {
+      videoLeftDesktop: '54vw',
+      videoWidthDesktop: '38vw',
+      textLeftDesktop: '10vw',
+      textWidthDesktop: '28vw',
+    },
+  },
+  {
+    id: 'create',
+    num: '03',
+    title: 'CREATE',
+    subtitle: 'Make the quality of the thinking visible.',
+    explanation: 'Editing, motion, sound, pacing and visual decisions come together to make the idea feel as strong as it actually is.',
+    deliverables: [
+      'Precision pacing & rhythmic timeline assembly',
+      'Acoustic depth, foley & sound design',
+      'Custom typography & kinetic visual styling',
+    ],
+    media: {
+      type: 'placeholder',
+      src: '/media/method/03-create.mp4',
+      poster: '/media/method/03-create-poster.jpg',
+      aspectRatio: '16:9',
+      accentWord: 'HIGH-CRAFT EXECUTION',
+    },
+    layout: 'video-left',
+    positions: {
+      videoLeftDesktop: '12vw',
+      videoWidthDesktop: '38vw',
+      textLeftDesktop: '64vw',
+      textWidthDesktop: '28vw',
+    },
+  },
+  {
+    id: 'systemize',
+    num: '04',
+    title: 'SYSTEMIZE',
+    subtitle: 'Make good content easier to repeat.',
+    explanation: 'The goal is not one good piece of content. It is a process you can keep using without carrying the production burden every time.',
+    deliverables: [
+      'Modular editorial guidelines & assets',
+      'Production pipeline streamlining',
+      'Repeatable high-velocity publishing engine',
+    ],
+    media: {
+      type: 'placeholder',
+      src: '/media/method/04-systemize.mp4',
+      poster: '/media/method/04-systemize-poster.jpg',
+      aspectRatio: '16:9',
+      accentWord: 'REUSABLE SYSTEM',
+    },
+    layout: 'video-right',
+    positions: {
+      videoLeftDesktop: '52vw',
+      videoWidthDesktop: '38vw',
+      textLeftDesktop: '12vw',
+      textWidthDesktop: '28vw',
+    },
+  },
+];

@@ -1,0 +1,326 @@
+/* InstantCamera.module.css — Sandwich Compositing Architecture */
+
+/*
+ * VISUAL STACK (back → front):
+ *
+ * .root
+ * └── .cameraStage                      (position: relative, aspect-ratio)
+ *     ├── .cameraGroundShadow           (z: 2)  — ambient floor shadow
+ *     ├── .cameraTightShadow            (z: 3)  — contact shadow
+ *     ├── .cameraBack                   (z: 5)  — full camera PNG, back layer
+ *     ├── .cameraPrintLayer             (z: 15) — all active printed photos
+ *     │   └── .photoWrapper             (z: 14–16 each)
+ *     │       ├── .paperAmbientShadow   (z: 0)
+ *     │       ├── .paperContactShadow   (z: 0)
+ *     │       └── .printedPhotoCard     (z: 1)
+ *     │           └── .photoImageFrame
+ *     └── .cameraFront                  (z: 25) — same camera PNG with SVG slot hole
+ */
+
+.root {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  user-select: none;
+}
+
+/* ─── Shared Camera Stage ─────────────────────────────────────────────────── */
+.cameraStage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1024 / 682;
+  z-index: 10;
+  overflow: visible;
+}
+
+/* ─── Ground Shadows (below everything) ──────────────────────────────────── */
+.cameraGroundShadow {
+  position: absolute;
+  bottom: -5%;
+  left: 10%;
+  width: 80%;
+  height: 16%;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(35, 28, 22, 0.16) 0%,
+    rgba(35, 28, 22, 0.08) 45%,
+    rgba(35, 28, 22, 0.02) 70%,
+    transparent 85%
+  );
+  filter: blur(10px);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 2;
+  transform: translateY(8px);
+}
+
+.cameraTightShadow {
+  position: absolute;
+  bottom: 0%;
+  left: 16%;
+  width: 68%;
+  height: 7%;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(20, 16, 12, 0.24) 0%,
+    rgba(20, 16, 12, 0.10) 50%,
+    transparent 75%
+  );
+  filter: blur(4px);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* ─── Layer 1: Camera BACK (full camera, behind the photos) ──────────────── */
+.cameraBack {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  z-index: 5;
+  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.10))
+          drop-shadow(0 2px 5px rgba(0, 0, 0, 0.05));
+  display: block;
+  pointer-events: none;
+}
+
+/* ─── Layer 2: Print Layer (holds all active photo wrappers) ─────────────── */
+/*
+ * Anchored over the camera coordinate space.
+ * The slot feed container is absolutely positioned inside here at top: 80.5%.
+ */
+.cameraPrintLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+  overflow: visible;
+}
+
+/*
+ * The slot feed container is anchored at the CENTER of the real black slot.
+ * Pixel-calibrated: slot center Y = 550 / 682 = 80.65% → 80.5%
+ *                   slot center X = 50%
+ *                   photo width  = 51.5% (of camera width, ≈ 84% of slot width)
+ */
+.slotFeedContainer {
+  position: absolute;
+  top: 80.5%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 51.5%;
+  pointer-events: none;
+  display: flex;
+  justify-content: center;
+  overflow: visible;
+}
+
+/* Each animated photo wrapper — lives between camera back and camera front */
+.photoWrapper {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  overflow: visible;
+  will-change: transform, opacity;
+  transform-origin: top center;
+  pointer-events: auto;
+}
+
+/* Soft Diffuse Ambient Paper Shadow (Down + Right) */
+.paperAmbientShadow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 60% 60%,
+    rgba(40, 32, 24, 0.22) 0%,
+    rgba(40, 32, 24, 0.12) 45%,
+    rgba(40, 32, 24, 0.03) 70%,
+    transparent 85%
+  );
+  transform: translate(8px, 12px) scale(1.02);
+  filter: blur(10px);
+  border-radius: 4px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Tight Contact Paper Shadow (Down + Right) */
+.paperContactShadow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 65% 65%,
+    rgba(30, 24, 18, 0.26) 0%,
+    rgba(30, 24, 18, 0.10) 55%,
+    transparent 80%
+  );
+  transform: translate(4px, 6px) scale(0.98);
+  filter: blur(4px);
+  border-radius: 2px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Instant Film Paper Card (ZigZag-clipped) */
+.printedPhotoCard {
+  position: relative;
+  width: 100%;
+  background: #FAF8F5;
+  padding: 6px 6px 18px 6px;
+  box-sizing: border-box;
+  clip-path: url(#instant-photo-zigzag-mask);
+  z-index: 1;
+}
+
+/* Photo Image Frame / Viewport */
+.photoImageFrame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: #111111;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+.photoImage {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center center;
+  display: block;
+  will-change: filter, opacity;
+}
+
+/* Film Grain Texture */
+.photoGrain {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(0, 0, 0, 0.06) 1px, transparent 0);
+  background-size: 3px 3px;
+  pointer-events: none;
+  mix-blend-mode: overlay;
+  opacity: 0.5;
+}
+
+/* ─── Layer 3: Camera FRONT (same PNG, SVG-masked slot hole, sits over photos) */
+/*
+ * This is the key illusion layer.
+ * The camera PNG is placed again at z-index: 25, ABOVE the photos.
+ * An SVG mask cuts a transparent hole over the real black slot opening.
+ * Photos are hidden everywhere except where they pass through the hole.
+ */
+.cameraFront {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  z-index: 25;
+  pointer-events: none;
+  display: block;
+  /* SVG mask applied via inline style in TSX to avoid CSS module specificity issues */
+}
+
+/* ─── Interactive Shutter Button & Flash ─────────────────────────────────── */
+.shutterButtonHotspot {
+  position: absolute;
+  top: 41.5%;
+  left: 21.5%;
+  width: 9.5%;
+  height: 14%;
+  border-radius: 50%;
+  cursor: pointer;
+  z-index: 35;
+  outline: none;
+  background: transparent;
+  border: none;
+  pointer-events: auto;
+}
+
+.shutterButtonHotspot:focus-visible {
+  box-shadow: 0 0 0 3px #FF0003, 0 0 10px rgba(255, 0, 3, 0.5);
+}
+
+.flashOverlay {
+  position: absolute;
+  top: 12%;
+  left: 20%;
+  width: 14%;
+  height: 28%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.98) 0%, rgba(255, 240, 200, 0.5) 50%, transparent 80%);
+  border-radius: 8px;
+  pointer-events: none;
+  z-index: 40;
+  mix-blend-mode: screen;
+}
+
+/* ─── Debug Overlays ─────────────────────────────────────────────────────── */
+.debugCameraBounds {
+  position: absolute;
+  inset: 0;
+  border: 2px dashed rgba(255, 0, 0, 0.85);
+  pointer-events: none;
+  z-index: 100;
+}
+
+/* Blue = actual slot opening: y 79.0%→83.0%, x 19.5%→80.5% */
+.debugSlotBounds {
+  position: absolute;
+  top: 79.0%;
+  left: 19.5%;
+  width: 61.0%;
+  height: 4.0%;
+  border: 2px solid rgba(0, 100, 255, 0.95);
+  background: rgba(0, 100, 255, 0.18);
+  pointer-events: none;
+  z-index: 100;
+}
+
+.debugPhotoBounds {
+  position: absolute;
+  inset: -2px;
+  border: 2px solid rgba(0, 255, 100, 0.95);
+  pointer-events: none;
+  z-index: 105;
+}
+
+/* Yellow = slot insertion origin point */
+.debugOriginPoint {
+  position: absolute;
+  top: 80.5%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #FFDD00;
+  box-shadow: 0 0 6px #FFDD00;
+  pointer-events: none;
+  z-index: 106;
+}
+
+.debugPanel {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  font-family: monospace;
+  font-size: 9.5px;
+  line-height: 1.4;
+  background: rgba(0, 0, 0, 0.92);
+  color: #00FF66;
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(0, 255, 102, 0.3);
+  z-index: 110;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 240px;
+}
