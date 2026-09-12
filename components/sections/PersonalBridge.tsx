@@ -11,9 +11,15 @@ import { useSmoothScroll } from '@/components/providers/SmoothScrollProvider';
 
 interface PersonalBridgeProps {
   isRevealed?: boolean;
+  initialIdentityOpen?: boolean;
+  isHandoffComplete?: boolean;
 }
 
-export const PersonalBridge: React.FC<PersonalBridgeProps> = ({ isRevealed = true }) => {
+export const PersonalBridge: React.FC<PersonalBridgeProps> = ({
+  isRevealed = true,
+  initialIdentityOpen = true,
+  isHandoffComplete = true,
+}) => {
   const containerRef = useRef<HTMLElement>(null);
   const shouldReduceMotion = useReducedMotion();
   const { isOpen: isConnectOpen } = useConnectState();
@@ -50,7 +56,10 @@ export const PersonalBridge: React.FC<PersonalBridgeProps> = ({ isRevealed = tru
       <ThinkingDots />
 
       {/* WHO — HELLO → RED IDENTITY SHEET (01 — WHO Editorial Interaction Layer) */}
-      <WhoHelloIdentitySheet autoIntro={isRevealed} />
+      <WhoHelloIdentitySheet
+        initialOpen={initialIdentityOpen}
+        isHandoffComplete={isHandoffComplete}
+      />
 
       {/* TOP ZONE — Spacing Spacer for Fixed Brand Signature */}
       <div className="relative z-10 w-full pt-8 sm:pt-10" />

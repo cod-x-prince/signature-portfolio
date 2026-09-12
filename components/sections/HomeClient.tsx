@@ -58,7 +58,11 @@ export const HomeClient: React.FC = () => {
           <SpatialWorld>
             {/* Stage 1: Vertical Hero & Introduction (CAPTURE) */}
             <section id="intro" aria-label="Introduction" className="w-full relative bg-off-white">
-              <PersonalBridge isRevealed={isPersonalBridgeRevealed} />
+              <PersonalBridge
+                isRevealed={isPersonalBridgeRevealed}
+                initialIdentityOpen={true}
+                isHandoffComplete={isLoaderFinished}
+              />
             </section>
 
             {/* Hero -> Work Exposure / Film Transport Cinematic Transition */}

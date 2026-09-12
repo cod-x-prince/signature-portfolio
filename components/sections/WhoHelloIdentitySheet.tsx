@@ -8,6 +8,8 @@ import { siteConfig } from '@/content/site';
 interface WhoHelloIdentitySheetProps {
   className?: string;
   autoIntro?: boolean;
+  initialOpen?: boolean;
+  isHandoffComplete?: boolean;
 }
 
 type SheetState = 'idle' | 'hover_open' | 'locked_open';
@@ -109,7 +111,8 @@ const MagneticSocialLink: React.FC<{
   index: number;
   isContentVisible: boolean;
   shouldReduceMotion: boolean | null;
-}> = ({ link, index, isContentVisible, shouldReduceMotion }) => {
+  initialOpen?: boolean;
+}> = ({ link, index, isContentVisible, shouldReduceMotion, initialOpen }) => {
   const linkRef = useRef<HTMLAnchorElement>(null);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const Icon = link.icon;
@@ -136,7 +139,7 @@ const MagneticSocialLink: React.FC<{
       rel="noopener noreferrer"
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, x: -3 }}
+      initial={shouldReduceMotion || initialOpen ? { opacity: 1, x: 0 } : { opacity: 0, x: -3 }}
       animate={isContentVisible ? { opacity: 1, x: 0 } : { opacity: 0, x: -3 }}
       transition={{
         duration: 0.3,
@@ -166,9 +169,11 @@ const MagneticSocialLink: React.FC<{
 export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
   className = '',
   autoIntro = false,
+  initialOpen = false,
+  isHandoffComplete = true,
 }) => {
-  const [state, setState] = useState<SheetState>('idle');
-  const [morphProgress, setMorphProgress] = useState(0); // 0 (circle) -> 1 (full-width sheet)
+  const [state, setState] = useState<SheetState>(() => (initialOpen ? 'locked_open' : 'idle'));
+  const [morphProgress, setMorphProgress] = useState(() => (initialOpen ? 1 : 0));
   const [containerWidth, setContainerWidth] = useState(1200);
 
   // Magnetic proximity state for the HELLO circle
@@ -176,7 +181,7 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
   const [portraitOffset, setPortraitOffset] = useState({ x: 0, y: 0 });
 
   // Auto-demonstration introduction sequence state & timer handles
-  const hasRunAutoIntroRef = useRef(false);
+  const hasRunAutoIntroRef = useRef(Boolean(initialOpen));
   const isAutoIntroActiveRef = useRef(false);
   const autoOpenTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const autoCloseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -185,8 +190,8 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
   const shouldReduceMotion = useReducedMotion();
   const containerRef = useRef<HTMLDivElement>(null);
   const rafRef = useRef<number | null>(null);
-  const targetProgressRef = useRef(0);
-  const currentProgressRef = useRef(0);
+  const targetProgressRef = useRef(initialOpen ? 1 : 0);
+  const currentProgressRef = useRef(initialOpen ? 1 : 0);
 
   const isOpen = state !== 'idle';
   const isLocked = state === 'locked_open';
@@ -414,6 +419,7 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
   // Handle clicking outside to close when locked
   useEffect(() => {
     if (!isLocked) return;
+    if (isHandoffComplete === false) return;
 
     const handleClickOutside = (e: MouseEvent | TouchEvent) => {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
@@ -429,7 +435,7 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
       document.removeEventListener('mousedown', handleClickOutside);
       document.removeEventListener('touchstart', handleClickOutside);
     };
-  }, [isLocked, cancelAutoIntro]);
+  }, [isLocked, isHandoffComplete, cancelAutoIntro]);
 
   // Pointer event handlers
   const handlePointerEnter = () => {
@@ -612,7 +618,7 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
             <div className="md:col-span-3 lg:col-span-3 flex flex-col justify-center text-left pr-0 md:pr-1 z-10">
               {/* Primary Name */}
               <motion.h3
-                initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 3 }}
+                initial={shouldReduceMotion || initialOpen ? { opacity: 1, y: 0 } : { opacity: 0, y: 3 }}
                 animate={isContentVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 3 }}
                 transition={{ duration: 0.35, delay: 0.18, ease: EASE_EDITORIAL }}
                 className="font-display text-xl sm:text-2xl lg:text-[28px] font-semibold tracking-tight text-[#F1EFE8] leading-none mb-2"
@@ -622,7 +628,7 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
 
               {/* Authentic Short Personal Story */}
               <motion.p
-                initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 3 }}
+                initial={shouldReduceMotion || initialOpen ? { opacity: 1, y: 0 } : { opacity: 0, y: 3 }}
                 animate={isContentVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 3 }}
                 transition={{ duration: 0.38, delay: 0.28, ease: EASE_EDITORIAL }}
                 className="font-serif italic text-[11.5px] sm:text-xs lg:text-[13px] text-[#F1EFE8] leading-relaxed max-w-xs font-normal"
@@ -635,7 +641,7 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
             <div className="md:col-span-6 lg:col-span-6 relative h-full flex items-center justify-center overflow-visible z-10">
               {/* Crisp Grayscale Living Portrait Centered inside Luminous Sculpture */}
               <motion.div
-                initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.98 }}
+                initial={shouldReduceMotion || initialOpen ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.98 }}
                 animate={isContentVisible ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.98 }}
                 transition={{ duration: 0.38, delay: 0.12, ease: EASE_EDITORIAL }}
                 style={{
@@ -670,6 +676,7 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
                     index={idx}
                     isContentVisible={isContentVisible}
                     shouldReduceMotion={shouldReduceMotion}
+                    initialOpen={initialOpen}
                   />
                 ))}
               </div>
