@@ -108,11 +108,11 @@ export const ColumnVideo: React.FC<ColumnVideoProps> = ({
       }
     };
 
-    // 140ms arrival gate: coordinates video start with the column expansion
+    // 110ms arrival gate: coordinates video start directly with column expansion
     const timer = setTimeout(() => {
       timerFired = true;
       attempt();
-    }, 140);
+    }, 110);
 
     const onCanPlay = () => {
       canPlayFired = true;
@@ -140,7 +140,7 @@ export const ColumnVideo: React.FC<ColumnVideoProps> = ({
   }, []);
 
   return (
-    <div className="relative w-full h-full bg-[#0a0a0a] overflow-hidden select-none">
+    <div className="relative w-full h-full bg-[#0d0d0d] overflow-hidden select-none">
       <video
         ref={videoRef}
         src={item.videoUrl}
