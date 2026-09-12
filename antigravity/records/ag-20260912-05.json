@@ -1,0 +1,18 @@
+{
+  "id": "ag-20260912-05",
+  "timestamp": "2026-09-12T17:01:00Z",
+  "autonomy_level": 1,
+  "action": "Showreel to Hero Frame-Preserving Overlay Transition",
+  "reason": "Replaced abrupt timer-based showreel lift with a frame-preserving scroll-linked overlay transition: the exact visible showreel frame remains visually anchored and frozen at (0, 0) across skip, completion, and scroll interruption; the incoming off-white Hero surface rises from 100vh below to 0vh directly linked to user scroll progress via a 60fps RAF lerp loop (lerp factor 0.16) and Framer Motion motion values, cleanly covering the frozen frame before releasing ownership to normal page scrolling.",
+  "files_changed": [
+    "components/experience/IntroExperience.tsx",
+    "components/sections/HomeClient.tsx"
+  ],
+  "tests_run": [
+    "npm run typecheck",
+    "npm run build"
+  ],
+  "tests_passed": true,
+  "status": "completed",
+  "rollback_plan": "git restore components/experience/IntroExperience.tsx components/sections/HomeClient.tsx"
+}
