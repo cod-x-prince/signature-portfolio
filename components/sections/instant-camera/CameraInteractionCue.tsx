@@ -10,22 +10,24 @@ export interface CameraInteractionCueProps {
 }
 
 /**
- * CameraInteractionCue — Hand-drawn organic interaction cue for the Polaroid shutter button.
+ * CameraInteractionCue — Subtle, suggestive hand-drawn hint pointing toward the Polaroid shutter button.
  *
  * Visual Relationship:
  *           click
- *             \
- *              \
- *               ╰────→ ● [SHUTTER]
+ *             )
+ *              ──→    ● [SHUTTER]
  *
  * - Anchored directly to .cameraStage in a 1024x682 local SVG coordinate space.
- * - Occupies the empty space immediately to the LEFT of the camera body (X < 181).
+ * - Occupies the empty space immediately to the LEFT of the camera body.
  * - Located slightly above the shutter (Y ~ 222 vs shutter Y = 322).
- * - Curved hand-drawn organic arrow sweeps down and curves horizontally into (X: 226, Y: 322),
- *   pointing directly into the physical red shutter button (X: 233, Y: 322).
- * - Resting: subtle but visible (opacity ~0.64).
- * - Hover: increases visibility (opacity ~0.95).
- * - Click: gently fades/retracts once the user has taken a photo.
+ * - Shortened organic arrow (~38% reduction) points toward the shutter, terminating ~18px (39 units)
+ *   before the physical red shutter button (X: 194 vs button X: 233) without touching it.
+ * - Tiny, light directional arrowhead ("look here", not "follow this path").
+ * - Thin ~1px visual stroke weight (strokeWidth 1.8 in viewBox).
+ * - Small 24px handwritten 'click' label in Playfair Display Italic with subtle -5° tilt.
+ * - Resting: subtle, secondary (opacity ~0.58).
+ * - Hover: increases visibility (opacity ~0.90).
+ * - Click: gently fades/retracts once a photo is taken.
  */
 export const CameraInteractionCue: React.FC<CameraInteractionCueProps> = ({
   isHovered,
@@ -37,14 +39,14 @@ export const CameraInteractionCue: React.FC<CameraInteractionCueProps> = ({
     <div
       className="absolute inset-0 w-full h-full pointer-events-none select-none z-30"
       style={{
-        opacity: hasUserClicked ? 0 : isHovered ? 0.95 : 0.64,
+        opacity: hasUserClicked ? 0 : isHovered ? 0.90 : 0.58,
         transform: hasUserClicked
           ? shouldReduceMotion
             ? 'none'
-            : 'translate(-4px, 2px) scale(0.96)'
+            : 'translate(-3px, 1px) scale(0.96)'
           : 'translate(0, 0) scale(1)',
         transition: hasUserClicked
-          ? 'opacity 500ms cubic-bezier(0.16, 1, 0.3, 1), transform 500ms cubic-bezier(0.16, 1, 0.3, 1)'
+          ? 'opacity 450ms cubic-bezier(0.16, 1, 0.3, 1), transform 450ms cubic-bezier(0.16, 1, 0.3, 1)'
           : 'opacity 240ms ease, transform 240ms ease',
       }}
       aria-hidden="true"
@@ -65,17 +67,17 @@ export const CameraInteractionCue: React.FC<CameraInteractionCueProps> = ({
         >
           {/* Hit area for easy interaction */}
           <rect
-            x="-10"
-            y="185"
-            width="110"
-            height="58"
+            x="5"
+            y="192"
+            width="85"
+            height="46"
             fill="transparent"
             className="cursor-pointer"
           />
 
-          {/* Casual scribbled 'click' text in Playfair Display Italic */}
+          {/* Small casual scribbled 'click' text in Playfair Display Italic (24px) */}
           <text
-            x="40"
+            x="46"
             y="222"
             textAnchor="middle"
             className="font-serif italic"
@@ -83,38 +85,38 @@ export const CameraInteractionCue: React.FC<CameraInteractionCueProps> = ({
               fontFamily: 'var(--font-serif), Playfair Display, Georgia, serif',
               fontStyle: 'italic',
               fontWeight: 400,
-              fontSize: '38px',
+              fontSize: '24px',
               fill: '#1A1A1A',
               letterSpacing: '0.03em',
-              transform: 'rotate(-6deg)',
-              transformOrigin: '40px 222px',
+              transform: 'rotate(-5deg)',
+              transformOrigin: '46px 222px',
             }}
           >
             click
           </text>
         </g>
 
-        {/* ── Hand-drawn Organic Arrow: Curves from under text down & right into shutter button ── */}
+        {/* ── Hand-drawn Subtle Arrow: Curves gently and points toward shutter without reaching it ── */}
         <g stroke="#1A1A1A" strokeLinecap="round" strokeLinejoin="round">
-          {/* Main curved arrow shaft with natural organic waver */}
+          {/* Shortened curved arrow shaft (~1px visual weight on desktop) */}
           <path
-            d="M 54,238 C 66,268 86,304 126,319 C 152,323 186,322 225,322"
-            strokeWidth="2.4"
+            d="M 56,236 C 66,260 82,295 116,310 C 140,318 166,319 194,319"
+            strokeWidth="1.8"
             strokeDasharray="none"
             fill="none"
           />
 
-          {/* Upper barb of arrowhead */}
+          {/* Tiny upper barb of arrowhead */}
           <path
-            d="M 212,314 C 216,317 220,319.5 225,322"
-            strokeWidth="2.2"
+            d="M 184,313.5 C 187,315.5 190.5,317.5 194,319"
+            strokeWidth="1.6"
             fill="none"
           />
 
-          {/* Lower barb of arrowhead */}
+          {/* Tiny lower barb of arrowhead */}
           <path
-            d="M 211,330 C 216,327 220,324.5 225,322"
-            strokeWidth="2.2"
+            d="M 183.5,324.5 C 187,322.5 190.5,320.5 194,319"
+            strokeWidth="1.6"
             fill="none"
           />
         </g>
