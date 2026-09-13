@@ -1,0 +1,19 @@
+{
+  "id": "ag-20260912-12",
+  "timestamp": "2026-09-13T08:52:24.965Z",
+  "autonomy_level": 2,
+  "action": "fix(hero): refine camera cue placement",
+  "reason": "Anchor a hand-drawn organic interaction cue to the camera wrapper: placed in the empty space immediately to the left of the camera body, slightly above the physical shutter button, with a curved organic arrow pointing directly toward the physical red shutter button. Features casual scribbled click text in Playfair Display Italic, subtle resting visibility (0.64), responsive camera hover increase (0.95), and graceful fade/retract upon shutter click.",
+  "files_changed": [
+    "components/sections/instant-camera/InstantCamera.tsx",
+    "components/sections/instant-camera/CameraInteractionCue.tsx"
+  ],
+  "tests_run": [
+    "npm run typecheck",
+    "npm run build",
+    "node scratch/test-camera-cue.mjs"
+  ],
+  "tests_passed": true,
+  "status": "applied",
+  "rollback_plan": "git checkout dcd392b -- components/sections/instant-camera/InstantCamera.tsx && rm components/sections/instant-camera/CameraInteractionCue.tsx"
+}

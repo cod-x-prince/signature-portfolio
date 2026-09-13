@@ -33,6 +33,7 @@ import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { motion, useReducedMotion } from 'framer-motion';
 import { ZigZagMask } from './ZigZagMask';
 import { CameraSlotMask } from './CameraSlotMask';
+import { CameraInteractionCue } from './CameraInteractionCue';
 import { PORTRAIT_LIST } from '@/content/portraitData';
 import styles from './InstantCamera.module.css';
 
@@ -99,6 +100,8 @@ export const InstantCamera: React.FC<InstantCameraProps> = ({
   const [isFlashing, setIsFlashing] = useState(false);
   const [isShutterDepressed, setIsShutterDepressed] = useState(false);
   const [isDebugActive, setIsDebugActive] = useState(debug);
+  const [hasUserClicked, setHasUserClicked] = useState(false);
+  const [isCameraHovered, setIsCameraHovered] = useState(false);
 
   const nextSlotRef      = useRef(0);
   const nextItemRef      = useRef(0);
@@ -201,6 +204,7 @@ export const InstantCamera: React.FC<InstantCameraProps> = ({
 
   // ─── Manual shutter ────────────────────────────────────────────────────
   const handleShutterClick = useCallback(() => {
+    setHasUserClicked(true);
     setIsShutterDepressed(true);
     setIsFlashing(true);
     const tShutter = setTimeout(() => {
@@ -325,7 +329,11 @@ export const InstantCamera: React.FC<InstantCameraProps> = ({
       {/* SVG defs — Camera slot hole mask for the front camera layer */}
       <CameraSlotMask maskId={SLOT_MASK_ID} clipId={SLOT_CLIP_ID} />
 
-      <div className={styles.cameraStage}>
+      <div
+        className={styles.cameraStage}
+        onPointerEnter={() => setIsCameraHovered(true)}
+        onPointerLeave={() => setIsCameraHovered(false)}
+      >
         {/* ── Layer 0: Ground Shadows ── */}
         <div className={styles.cameraGroundShadow} />
         <div className={styles.cameraTightShadow} />
@@ -410,6 +418,14 @@ export const InstantCamera: React.FC<InstantCameraProps> = ({
             transform: isShutterDepressed ? 'scale(0.92)' : 'scale(1)',
             transition: 'transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1)',
           }}
+        />
+
+        {/* ── Hand-drawn Organic Camera Interaction Cue ── */}
+        <CameraInteractionCue
+          isHovered={isCameraHovered}
+          hasUserClicked={hasUserClicked}
+          onCueClick={handleShutterClick}
+          shouldReduceMotion={prefersReducedMotion ?? false}
         />
 
         {/* ── Flash FX ── */}
