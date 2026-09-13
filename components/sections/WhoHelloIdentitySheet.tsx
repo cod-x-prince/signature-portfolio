@@ -295,8 +295,10 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
       return;
     }
 
-    let lastTime = performance.now();
-    const duration = isOpen ? 1050 : 750; // ms for physical material travel (cinematic luxury unfold)
+    const startTime = performance.now();
+    const startProgress = currentProgressRef.current;
+    let lastTime = startTime;
+    const duration = isOpen ? 1050 : 880; // ms for physical material travel (cinematic luxury unfold / deliberate weighted close)
 
     const animateLoop = (now: number) => {
       const delta = (now - lastTime) / duration;
@@ -315,10 +317,19 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
         return;
       }
 
-      // Non-linear acceleration with elastic mass response
-      const speed = isOpen ? 0.064 : 0.098;
-      const diff = target - current;
-      currentProgressRef.current = current + diff * Math.min(1, speed * (delta * 60 + 1));
+      if (isOpen) {
+        // Non-linear acceleration with elastic mass response (open: 0.064 locked)
+        const speed = 0.064;
+        const diff = target - current;
+        currentProgressRef.current = current + diff * Math.min(1, speed * (delta * 60 + 1));
+      } else {
+        // Deliberate weighted close: slow initial release -> steady controlled retraction -> clean final convergence
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / duration);
+        const eased = (1 - Math.cos(Math.PI * t)) / 2; // Smooth sine ease-in-out prevents abrupt front-loaded collapse
+        currentProgressRef.current = Math.max(0, startProgress * (1 - eased));
+      }
+
       setMorphProgress(currentProgressRef.current);
 
       rafRef.current = requestAnimationFrame(animateLoop);
@@ -468,8 +479,8 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
   const rx = circleRadius * (1 + squashRatio * 0.14); // +14% horizontal stretch (controlled anticipation)
   const ry = circleRadius * (1 - squashRatio * 0.08); // -8% vertical squash (restrained mass tension)
 
-  // 2. Arrival & Settle Overshoot (p in 0.88 -> 0.98)
-  const isSettling = p >= 0.88 && p < 0.98;
+  // 2. Arrival & Settle Overshoot (p in 0.88 -> 0.98, opening only)
+  const isSettling = isOpen && p >= 0.88 && p < 0.98;
   const settleOvershoot = isSettling ? Math.sin(((p - 0.88) / 0.10) * Math.PI) * 0.018 : 0; // 1.8% restrained overshoot
 
   // Compute reveal path with velocity-aware longitudinal stretch and zero top gap:
@@ -511,11 +522,15 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
       `L ${xRight},${yBottom} Z`;
   }
 
-  // Content reveal calculation (FORM FIRST -> CONTENT SECOND: gate at p = 0.78)
+  // Content reveal calculation (FORM FIRST -> CONTENT SECOND: gate at p = 0.78 on open; clean 240ms exit on close)
   const isContentVisible = morphProgress >= 0.78;
-  const contentOpacity = shouldReduceMotion || (initialOpen && morphProgress >= 0.98)
+  const contentOpacity = shouldReduceMotion
     ? (isOpen ? 1 : 0)
-    : Math.max(0, Math.min(1, Math.pow(Math.max(0, (p - 0.76) / 0.21), 1.25)));
+    : !isOpen
+      ? 0
+      : initialOpen && morphProgress >= 0.98
+        ? 1
+        : Math.max(0, Math.min(1, Math.pow(Math.max(0, (p - 0.76) / 0.21), 1.25)));
 
   return (
     <div
@@ -567,7 +582,7 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
             height: `${circleDiameter}px`,
             opacity: contentOpacity,
             pointerEvents: isOpen && contentOpacity > 0.5 ? 'auto' : 'none',
-            transition: 'opacity 140ms ease-out',
+            transition: `opacity ${isOpen ? 140 : 240}ms ease-out`,
           }}
         >
           <button
@@ -588,7 +603,7 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
           style={{
             opacity: contentOpacity,
             pointerEvents: isOpen && contentOpacity > 0.5 ? 'auto' : 'none',
-            transition: 'opacity 140ms ease-out',
+            transition: `opacity ${isOpen ? 140 : 240}ms ease-out`,
           }}
         >
 
@@ -666,7 +681,7 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
       </div>
 
       {/* ── STATE A: INITIAL "HELLO" CIRCLE WITH MAGNETIC ATTRACTION ── */}
-      {p < 0.28 && (
+      {p < 0.22 && (
         <div
           onClick={handleCircleClick}
           className="absolute flex items-center justify-center pointer-events-auto cursor-pointer rounded-full transition-opacity duration-150 bg-[#242321] shadow-md border border-[#F1EFE8]/15"
@@ -675,7 +690,7 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
             top: `${circleCenterY - circleRadius}px`,
             width: `${circleDiameter}px`,
             height: `${circleDiameter}px`,
-            opacity: Math.max(0, 1 - p / 0.24),
+            opacity: Math.max(0, 1 - p / 0.18),
             transform: `translate3d(${circleMagneticOffset.x}px, ${circleMagneticOffset.y}px, 0)`,
             transition: circleMagneticOffset.x === 0 ? 'transform 380ms cubic-bezier(0.16, 1, 0.3, 1)' : 'none',
           }}
