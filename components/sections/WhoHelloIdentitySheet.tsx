@@ -298,7 +298,7 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
     const startTime = performance.now();
     const startProgress = currentProgressRef.current;
     let lastTime = startTime;
-    const duration = isOpen ? 1050 : 880; // ms for physical material travel (cinematic luxury unfold / deliberate weighted close)
+    const duration = isOpen ? 1050 : 820; // ms for physical material travel (cinematic luxury unfold: 1050ms / elegant deliberate close: 820ms)
 
     const animateLoop = (now: number) => {
       const delta = (now - lastTime) / duration;
@@ -473,8 +473,8 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
 
   const p = morphProgress;
 
-  // 1. Anticipation / Initial Tension (p in 0 -> 0.24) — meaningful temporal breath
-  const isAnticipating = p > 0.005 && p < 0.24;
+  // 1. Anticipation / Initial Tension (p in 0 -> 0.24, OPEN ONLY) — meaningful temporal breath
+  const isAnticipating = isOpen && p > 0.005 && p < 0.24;
   const squashRatio = isAnticipating ? Math.sin((p / 0.24) * Math.PI) : 0;
   const rx = circleRadius * (1 + squashRatio * 0.14); // +14% horizontal stretch (controlled anticipation)
   const ry = circleRadius * (1 - squashRatio * 0.08); // -8% vertical squash (restrained mass tension)
@@ -493,33 +493,75 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
   } else if (p >= 0.98) {
     // Exact edge-to-edge rectangle from y = 0 to y = sheetHeight (Zero top gap!)
     pathD = `M 0,0 L ${containerWidth},0 L ${containerWidth},${sheetHeight} L 0,${sheetHeight} Z`;
-  } else if (isAnticipating) {
-    // Visible anticipation ellipse
-    pathD = `M ${circleCenterX - rx},${circleCenterY} ` +
-      `a ${rx},${ry} 0 1,0 ${rx * 2},0 ` +
-      `a ${rx},${ry} 0 1,0 -${rx * 2},0 Z`;
+  } else if (isOpen) {
+    // ─── LOCKED OPEN GEOMETRY (DO NOT MODIFY) ──────────────────────────────────
+    if (isAnticipating) {
+      // Visible anticipation ellipse
+      pathD = `M ${circleCenterX - rx},${circleCenterY} ` +
+        `a ${rx},${ry} 0 1,0 ${rx * 2},0 ` +
+        `a ${rx},${ry} 0 1,0 -${rx * 2},0 Z`;
+    } else {
+      // Non-linear travel easing (exponent 1.8 prevents front-loading; slow launch -> confident flight)
+      const travelProgress = Math.min(1, p / 0.88);
+      const travelEased = Math.pow(travelProgress, 1.8);
+      const xLeft = (circleCenterX - circleRadius) * (1 - travelEased);
+      const xRight = circleCenterX + circleRadius + (containerWidth - (circleCenterX + circleRadius)) * Math.min(1, Math.pow(travelProgress, 1.4));
+
+      // Top edge transitions to 0 (FLUSH TOP)
+      const yTop = (circleCenterY - circleRadius) * (1 - Math.min(1, Math.pow(travelProgress, 1.4)));
+
+      // Bottom edge with vertical elastic mass
+      const yBottom = (circleCenterY + circleRadius) + (sheetHeight - (circleCenterY + circleRadius)) * p * (1 + settleOvershoot);
+
+      // Controlled wave bulge on leading left front (30px peak for composed editorial weight)
+      const waveLead = (1 - p) * 30 * Math.sin(p * Math.PI);
+      const waveApexX = Math.max(0, xLeft - waveLead);
+      const midY = (yTop + yBottom) / 2;
+
+      pathD = `M ${xRight},${yTop} ` +
+        `L ${xLeft},${yTop} ` +
+        `Q ${waveApexX},${midY} ${xLeft},${yBottom} ` +
+        `L ${xRight},${yBottom} Z`;
+    }
   } else {
-    // Non-linear travel easing (exponent 1.8 prevents front-loading; slow launch -> confident flight)
+    // ─── CLOSE GEOMETRY: DELIBERATE ROUNDED RETRACTION ───────────────────────
+    // Smooth retraction with progressive corner rounding into a genuine circle (no reverse squash, no wave rebound)
     const travelProgress = Math.min(1, p / 0.88);
     const travelEased = Math.pow(travelProgress, 1.8);
     const xLeft = (circleCenterX - circleRadius) * (1 - travelEased);
     const xRight = circleCenterX + circleRadius + (containerWidth - (circleCenterX + circleRadius)) * Math.min(1, Math.pow(travelProgress, 1.4));
-
-    // Top edge transitions to 0 (FLUSH TOP)
     const yTop = (circleCenterY - circleRadius) * (1 - Math.min(1, Math.pow(travelProgress, 1.4)));
+    const yBottom = (circleCenterY + circleRadius) + (sheetHeight - (circleCenterY + circleRadius)) * p;
 
-    // Bottom edge with vertical elastic mass
-    const yBottom = (circleCenterY + circleRadius) + (sheetHeight - (circleCenterY + circleRadius)) * p * (1 + settleOvershoot);
+    const boxW = Math.max(circleDiameter, xRight - xLeft);
+    const boxH = Math.max(circleDiameter, yBottom - yTop);
 
-    // Controlled wave bulge on leading left front (30px peak for composed editorial weight)
-    const waveLead = (1 - p) * 30 * Math.sin(p * Math.PI);
-    const waveApexX = Math.max(0, xLeft - waveLead);
-    const midY = (yTop + yBottom) / 2;
+    // Rounding progression: starts strongly at p ~ 0.35, fully circular by p <= 0.08
+    const roundFactor = Math.min(1, Math.max(0, (0.35 - p) / 0.27));
+    const maxR = Math.min(boxW / 2, boxH / 2, circleRadius);
+    const cornerR = maxR * Math.pow(roundFactor, 1.2);
 
-    pathD = `M ${xRight},${yTop} ` +
-      `L ${xLeft},${yTop} ` +
-      `Q ${waveApexX},${midY} ${xLeft},${yBottom} ` +
-      `L ${xRight},${yBottom} Z`;
+    if (p <= 0.08 || Math.abs(cornerR - circleRadius) < 0.5) {
+      // Mathematically exact circular resting state
+      pathD = `M ${circleCenterX - circleRadius},${circleCenterY} ` +
+        `a ${circleRadius},${circleRadius} 0 1,0 ${circleDiameter},0 ` +
+        `a ${circleRadius},${circleRadius} 0 1,0 -${circleDiameter},0 Z`;
+    } else if (cornerR <= 0.5) {
+      // Flush architectural rectangle
+      pathD = `M ${xRight},${yTop} L ${xLeft},${yTop} L ${xLeft},${yBottom} L ${xRight},${yBottom} Z`;
+    } else {
+      // Progressively rounded rectangle with smooth continuous corner arcs
+      const r = cornerR;
+      pathD = `M ${xLeft + r},${yTop} ` +
+        `L ${xRight - r},${yTop} ` +
+        `a ${r},${r} 0 0,1 ${r},${r} ` +
+        `L ${xRight},${yBottom - r} ` +
+        `a ${r},${r} 0 0,1 -${r},${r} ` +
+        `L ${xLeft + r},${yBottom} ` +
+        `a ${r},${r} 0 0,1 -${r},-${r} ` +
+        `L ${xLeft},${yTop + r} ` +
+        `a ${r},${r} 0 0,1 ${r},-${r} Z`;
+    }
   }
 
   // Content reveal calculation (FORM FIRST -> CONTENT SECOND: gate at p = 0.78 on open; clean 240ms exit on close)
