@@ -169,7 +169,7 @@ const MagneticSocialLink: React.FC<{
 export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
   className = '',
   autoIntro = false,
-  initialOpen = false,
+  initialOpen = true,
   isHandoffComplete = true,
 }) => {
   const [state, setState] = useState<SheetState>(() => (initialOpen ? 'locked_open' : 'idle'));
@@ -416,27 +416,6 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
     [isOpen, cancelAutoIntro]
   );
 
-  // Handle clicking outside to close when locked
-  useEffect(() => {
-    if (!isLocked) return;
-    if (isHandoffComplete === false) return;
-
-    const handleClickOutside = (e: MouseEvent | TouchEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        cancelAutoIntro();
-        setState('idle');
-      }
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('touchstart', handleClickOutside);
-
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('touchstart', handleClickOutside);
-    };
-  }, [isLocked, isHandoffComplete, cancelAutoIntro]);
-
   // Pointer event handlers
   const handlePointerEnter = () => {
     if (state === 'idle') {
@@ -445,20 +424,21 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
     }
   };
 
-  const handleClick = (e: React.MouseEvent) => {
+  // Dedicated circle click handler: opens the sheet into locked_open state
+  const handleCircleClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
     cancelAutoIntro();
-    const target = e.target as HTMLElement;
-    if (target.closest('a, button[data-action]')) return;
+    setState('locked_open');
+  };
 
+  // Clicking within the container while in hover_open locks it open; never closes it
+  const handleContainerClick = (e: React.MouseEvent) => {
     if (state === 'hover_open') {
-      setState('locked_open');
-    } else if (state === 'locked_open') {
-      setState('idle');
-    } else {
       setState('locked_open');
     }
   };
 
+  // Dedicated close click handler: smoothly morphs back to resting circle
   const handleCloseClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     cancelAutoIntro();
@@ -533,8 +513,8 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
 
   // Content reveal calculation (FORM FIRST -> CONTENT SECOND: gate at p = 0.78)
   const isContentVisible = morphProgress >= 0.78;
-  const contentOpacity = shouldReduceMotion
-    ? isOpen ? 1 : 0
+  const contentOpacity = shouldReduceMotion || (initialOpen && morphProgress >= 0.98)
+    ? (isOpen ? 1 : 0)
     : Math.max(0, Math.min(1, Math.pow(Math.max(0, (p - 0.76) / 0.21), 1.25)));
 
   return (
@@ -548,7 +528,7 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
       onPointerEnter={handlePointerEnter}
       onMouseMove={handleContainerMouseMove}
       onMouseLeave={handleContainerMouseLeave}
-      onClick={handleClick}
+      onClick={handleContainerClick}
       onFocusCapture={cancelAutoIntro}
       className={`absolute top-0 left-0 right-0 w-full select-none z-[12] ${className}`}
       style={{
@@ -688,7 +668,7 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
       {/* ── STATE A: INITIAL "HELLO" CIRCLE WITH MAGNETIC ATTRACTION ── */}
       {p < 0.28 && (
         <div
-          onClick={handleClick}
+          onClick={handleCircleClick}
           className="absolute flex items-center justify-center pointer-events-auto cursor-pointer rounded-full transition-opacity duration-150 bg-[#242321] shadow-md border border-[#F1EFE8]/15"
           style={{
             left: `${circleCenterX - circleRadius}px`,
