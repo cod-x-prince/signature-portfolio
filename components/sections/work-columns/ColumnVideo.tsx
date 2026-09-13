@@ -21,6 +21,7 @@ export const ColumnVideo: React.FC<ColumnVideoProps> = ({
   const [isLoaded, setIsLoaded] = useState<boolean>(false);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [isHovered, setIsHovered] = useState<boolean>(false);
+  const [isManuallyPaused, setIsManuallyPaused] = useState<boolean>(false);
 
   // Store references in refs so async callbacks always read current state
   // and prevent stale-closure bailing during rapid hover switching
@@ -41,6 +42,11 @@ export const ColumnVideo: React.FC<ColumnVideoProps> = ({
     userGestureRef.current = userGestureUnlocked;
   }, [userGestureUnlocked]);
 
+  // Reset manual pause state on item change
+  useEffect(() => {
+    setIsManuallyPaused(false);
+  }, [item.id]);
+
   // ─── Race-proof autoplay ─────────────────────────────────────────────────────
   const requestPlayback = useCallback(async (reqId: number) => {
     const v = videoRef.current;
@@ -60,6 +66,7 @@ export const ColumnVideo: React.FC<ColumnVideoProps> = ({
         return;
       }
       setIsPlaying(true);
+      setIsManuallyPaused(false);
     } catch (err: unknown) {
       if (reqId !== activeRequestIdRef.current) return;
       if (err instanceof DOMException && err.name === "AbortError") return;
@@ -75,6 +82,7 @@ export const ColumnVideo: React.FC<ColumnVideoProps> = ({
             return;
           }
           setIsPlaying(true);
+          setIsManuallyPaused(false);
         } catch {
           // Fully blocked by browser policy — poster remains visible
           setIsPlaying(false);
@@ -91,6 +99,7 @@ export const ColumnVideo: React.FC<ColumnVideoProps> = ({
     if (desiredPlayback !== "PLAY") {
       v.pause();
       setIsPlaying(false);
+      setIsManuallyPaused(false);
       return;
     }
 
@@ -105,11 +114,12 @@ export const ColumnVideo: React.FC<ColumnVideoProps> = ({
       }
     };
 
-    // 180ms arrival gate: intentional dwell before video playback starts
+    // 70ms arrival gate: synchronized with column expansion so playback
+    // begins smoothly as the panel reaches its reveal arc without visual delay
     const timer = setTimeout(() => {
       timerFired = true;
       attempt();
-    }, 180);
+    }, 70);
 
     const onCanPlay = () => {
       canPlayFired = true;
@@ -133,11 +143,15 @@ export const ColumnVideo: React.FC<ColumnVideoProps> = ({
 
     if (v.paused) {
       v.play()
-        .then(() => setIsPlaying(true))
+        .then(() => {
+          setIsPlaying(true);
+          setIsManuallyPaused(false);
+        })
         .catch(() => {});
     } else {
       v.pause();
       setIsPlaying(false);
+      setIsManuallyPaused(true);
     }
   };
 
@@ -189,8 +203,8 @@ export const ColumnVideo: React.FC<ColumnVideoProps> = ({
         aria-label={`Preview video for ${item.title}`}
       />
 
-      {/* Paused Cinematic Overlay */}
-      {!isPlaying && isLoaded && (
+      {/* Paused Cinematic Overlay — only shown if user manually paused */}
+      {isManuallyPaused && isLoaded && (
         <div className="absolute inset-0 bg-black/40 backdrop-blur-[1px] flex items-center justify-center transition-opacity duration-200">
           <div className="w-11 h-11 rounded-full border border-[rgba(250,250,250,0.4)] flex items-center justify-center bg-black/70 text-[#FAFAFA] shadow-lg">
             <span className="text-[12px] font-mono ml-0.5">▶</span>

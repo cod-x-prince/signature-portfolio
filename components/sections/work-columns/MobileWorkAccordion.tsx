@@ -108,16 +108,22 @@ export const MobileWorkAccordion: React.FC<MobileWorkAccordionProps> = ({
               className="w-full flex items-baseline justify-between py-4 px-0 text-left outline-none group focus-visible:ring-1 focus-visible:ring-[rgba(241,238,231,0.5)] cursor-pointer"
             >
               <div className="flex items-baseline gap-4">
-                <span className="font-mono text-[10px] text-[#FAFAFA]/35 tabular-nums leading-none">
+                <span className={`font-mono text-[10px] tabular-nums leading-none transition-colors duration-200 ${
+                  isActive ? "text-[#FAFAFA]/75" : "text-[#FAFAFA]/35"
+                }`}>
                   {indexLabel}
                 </span>
-                <h4 className="font-display text-base font-semibold text-[#FAFAFA] tracking-tight uppercase leading-tight">
+                <h4 className={`font-display text-base font-semibold tracking-tight uppercase leading-tight transition-colors duration-200 ${
+                  isActive ? "text-[#FAFAFA]" : "text-[#FAFAFA]/65 group-hover:text-[#FAFAFA]"
+                }`}>
                   {item.title}
                 </h4>
               </div>
               <span
                 aria-hidden="true"
-                className="font-mono text-[10px] uppercase tracking-wider text-[#FAFAFA]/35 shrink-0 ml-4 transition-opacity duration-200"
+                className={`font-mono text-[10px] uppercase tracking-wider shrink-0 ml-4 transition-colors duration-200 ${
+                  isActive ? "text-[#FAFAFA]/75" : "text-[#FAFAFA]/35"
+                }`}
               >
                 {isActive ? "▲" : "▼"}
               </span>
@@ -132,13 +138,13 @@ export const MobileWorkAccordion: React.FC<MobileWorkAccordionProps> = ({
               className={isActive ? "block pb-6" : "hidden"}
             >
               {/* Genre tag */}
-              <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#FAFAFA]/40 mb-4">
+              <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#FAFAFA]/50 mb-4">
                 {item.genre}
               </div>
 
               {/* 9:16 Video */}
               <div className="flex justify-center mb-4">
-                <div className="relative w-full max-w-[220px] aspect-[9/16] overflow-hidden bg-[#111111] border border-[rgba(250,250,250,0.15)] shadow-[0_8px_24px_rgba(0,0,0,0.6)] rounded-[2px]">
+                <div className="relative w-full max-w-[220px] aspect-[9/16] overflow-hidden bg-[#111111] border border-[rgba(250,250,250,0.22)] shadow-[0_12px_32px_rgba(0,0,0,0.8)] rounded-[2px]">
                   {isActive && (
                     <MobileVideo
                       videoUrl={item.videoUrl}
@@ -151,7 +157,7 @@ export const MobileWorkAccordion: React.FC<MobileWorkAccordionProps> = ({
               </div>
 
               {/* Description */}
-              <p className="font-sans text-[13px] text-[#FAFAFA]/60 leading-relaxed mb-3">
+              <p className="font-sans text-[13px] text-[#FAFAFA]/80 leading-relaxed mb-3">
                 {item.summary}
               </p>
 

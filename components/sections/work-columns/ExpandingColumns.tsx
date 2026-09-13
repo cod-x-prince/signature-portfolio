@@ -28,7 +28,7 @@ const INACTIVE_FLEX = 0.7;
 const RESTING_FLEX = 1;
 
 // Buttery smooth luxury deceleration curve: immediate initial velocity + silky settle
-const COL_TRANSITION = "flex 520ms cubic-bezier(0.16, 1, 0.3, 1), background-color 420ms ease, border-color 420ms ease";
+const COL_TRANSITION = "flex 520ms cubic-bezier(0.16, 1, 0.3, 1), background-color 420ms cubic-bezier(0.16, 1, 0.3, 1), border-color 420ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 320ms cubic-bezier(0.16, 1, 0.3, 1)";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -87,8 +87,8 @@ const DesktopColumn: React.FC<DesktopColumnProps> = ({
       aria-label={`Project ${indexLabel}: ${item.title}`}
       className={`group/col relative h-full flex flex-col overflow-hidden cursor-pointer outline-none border-r border-[rgba(250,250,250,0.14)] last:border-r-0 focus-visible:ring-inset focus-visible:ring-1 focus-visible:ring-[rgba(250,250,250,0.5)] transition-all ${
         isActive
-          ? "ring-1 ring-inset ring-[rgba(250,250,250,0.26)] z-10"
-          : "hover:bg-[#0c0c0c]"
+          ? "z-10 shadow-[inset_0_0_0_1px_rgba(250,250,250,0.28)]"
+          : "hover:bg-[#0c0c0c] hover:shadow-[inset_0_0_0_1px_rgba(250,250,250,0.12)]"
       }`}
       style={{
         flex: flexValue,
@@ -109,9 +109,9 @@ const DesktopColumn: React.FC<DesktopColumnProps> = ({
         //
         <motion.div
           key={`col-active-${item.id}`}
-          initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 6 }}
+          initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 4 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.36, ease: [0.16, 1, 0.3, 1], delay: 0.12 }}
+          transition={{ duration: 0.36, ease: [0.16, 1, 0.3, 1] }}
           className="h-full w-full flex flex-row items-stretch justify-between p-6 lg:p-7 xl:p-8 overflow-hidden min-w-0"
         >
           {/* LEFT ZONE: COHESIVE EDITORIAL STORY */}
@@ -119,50 +119,83 @@ const DesktopColumn: React.FC<DesktopColumnProps> = ({
             {/* Top & Middle Content Group */}
             <div className="flex flex-col">
               {/* Archival Specification Header */}
-              <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.26em] text-[#FAFAFA]/45 tabular-nums mb-3">
+              <motion.div
+                initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 3 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1], delay: 0.04 }}
+                className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.26em] text-[#FAFAFA]/50 tabular-nums mb-3"
+              >
                 <span>{indexLabel} / 05</span>
                 <span className="text-[#FAFAFA]/20">·</span>
-                <span className="text-[#FAFAFA]/35">CATALOGUE SPEC</span>
-              </div>
+                <span className="text-[#FAFAFA]/40">CATALOGUE SPEC</span>
+              </motion.div>
 
-              {/* Project Title */}
-              <h3
+              {/* Project Title — Transitions in as part of panel reveal */}
+              <motion.h3
+                initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, x: -6 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1], delay: 0.06 }}
                 className="font-display font-semibold text-[#FAFAFA] leading-[1.04] tracking-tight mb-2.5"
                 style={{ fontSize: "clamp(24px, 2.6vw, 40px)" }}
               >
                 {item.title}
-              </h3>
+              </motion.h3>
 
               {/* Technical Category Label */}
-              <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-[#FAFAFA]/50 mb-4">
+              <motion.div
+                initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1], delay: 0.10 }}
+                className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-[#FAFAFA]/55 mb-4"
+              >
                 <span>{item.genre}</span>
                 <span className="text-[#FAFAFA]/20">·</span>
-                <span className="text-[#FAFAFA]/35">FEATURED MOTION</span>
-              </div>
+                <span className="text-[#FAFAFA]/40">FEATURED MOTION</span>
+              </motion.div>
 
               {/* Subtle Hairline Accent */}
-              <div className="w-8 h-px bg-[rgba(250,250,250,0.18)] mb-5" />
+              <motion.div
+                initial={shouldReduceMotion ? { opacity: 1, scaleX: 0 } : { opacity: 0, scaleX: 0 }}
+                animate={{ opacity: 1, scaleX: 1 }}
+                transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1], delay: 0.12 }}
+                className="w-8 h-px bg-[rgba(250,250,250,0.22)] mb-5 origin-left"
+              />
 
               {/* Project Description (Pre-constrained width prevents reflow jitter during flex) */}
-              <p className="font-sans text-[13px] lg:text-[14px] text-[#FAFAFA]/75 leading-relaxed font-normal max-w-[28rem]">
+              <motion.p
+                initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1], delay: 0.14 }}
+                className="font-sans text-[13px] lg:text-[14px] text-[#FAFAFA]/80 leading-relaxed font-normal max-w-[28rem]"
+              >
                 {item.summary}
-              </p>
+              </motion.p>
             </div>
 
             {/* Bottom Metadata Block */}
-            <div className="shrink-0 pt-4 border-t border-[rgba(250,250,250,0.14)] mt-6">
-              <div className="font-mono text-[9px] uppercase tracking-[0.18em] text-[#FAFAFA]/45 flex flex-wrap items-center gap-x-3 gap-y-1">
-                <span><span className="text-[#FAFAFA]/25 mr-1.5">SPEC</span>{item.format}</span>
+            <motion.div
+              initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1], delay: 0.18 }}
+              className="shrink-0 pt-4 border-t border-[rgba(250,250,250,0.14)] mt-6"
+            >
+              <div className="font-mono text-[9px] uppercase tracking-[0.18em] text-[#FAFAFA]/50 flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span><span className="text-[#FAFAFA]/30 mr-1.5">SPEC</span>{item.format}</span>
                 <span className="text-[#FAFAFA]/20">·</span>
-                <span><span className="text-[#FAFAFA]/25 mr-1.5">ROLE</span>{item.role}</span>
+                <span><span className="text-[#FAFAFA]/30 mr-1.5">ROLE</span>{item.role}</span>
                 <span className="text-[#FAFAFA]/20">·</span>
-                <span className="text-[#FAFAFA]/30">ACTIVE ARCHIVE</span>
+                <span className="text-[#FAFAFA]/35">ACTIVE ARCHIVE</span>
               </div>
-            </div>
+            </motion.div>
           </div>
 
           {/* RIGHT ZONE: VISUALLY SIGNIFICANT 9:16 PORTRAIT VIDEO */}
-          <div className="shrink-0 flex items-center justify-end self-center h-full pl-2">
+          <motion.div
+            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.98 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.36, ease: [0.16, 1, 0.3, 1], delay: 0.08 }}
+            className="shrink-0 flex items-center justify-end self-center h-full pl-2"
+          >
             <div
               className="relative overflow-hidden bg-[#0d0d0d] border border-[rgba(250,250,250,0.22)] shadow-[0_20px_60px_rgba(0,0,0,0.8)] rounded-[2px]"
               style={{
@@ -180,7 +213,7 @@ const DesktopColumn: React.FC<DesktopColumnProps> = ({
                 />
               )}
             </div>
-          </div>
+          </motion.div>
         </motion.div>
       ) : (
         // ── RESTING / INACTIVE COLUMN ────────────────────────────────────────
@@ -194,20 +227,30 @@ const DesktopColumn: React.FC<DesktopColumnProps> = ({
           {/* TOP: Project Number + subtle indicator */}
           <div className="shrink-0">
             <div className="flex items-center justify-between">
-              <span className="block font-mono text-[11px] tracking-[0.22em] text-[#FAFAFA]/40 tabular-nums">
+              <span
+                className={`block font-mono text-[11px] tracking-[0.22em] tabular-nums transition-all duration-200 ${
+                  hasAnyActive
+                    ? "text-[#FAFAFA]/30 group-hover/col:text-[#FAFAFA]/75"
+                    : "text-[#FAFAFA]/40 group-hover/col:text-[#FAFAFA]/80 group-hover/col:tracking-[0.24em]"
+                }`}
+              >
                 {indexLabel} / 05
               </span>
-              <span className="font-mono text-[10px] text-[#FAFAFA]/20 group-hover/col:text-[#FAFAFA]/55 group-hover/col:translate-x-0.5 group-hover/col:-translate-y-0.5 transition-all duration-200">
+              <span className="font-mono text-[10px] text-[#FAFAFA]/20 group-hover/col:text-[#FAFAFA]/65 group-hover/col:translate-x-0.5 group-hover/col:-translate-y-0.5 transition-all duration-200">
                 ↗
               </span>
             </div>
-            <div className="w-4 h-px bg-[rgba(250,250,250,0.12)] mt-3" />
+            <div className="w-4 h-px bg-[rgba(250,250,250,0.12)] mt-3 group-hover/col:w-6 group-hover/col:bg-[rgba(250,250,250,0.24)] transition-all duration-200" />
           </div>
 
           {/* MIDDLE: Horizontal Project Title */}
           <div className="my-auto py-2 min-h-0 overflow-hidden">
             <h3
-              className="font-display font-medium text-[#FAFAFA]/75 group-hover/col:text-[#FAFAFA] leading-snug w-full transition-all duration-200 group-hover/col:translate-x-0.5"
+              className={`font-display font-medium leading-snug w-full transition-all duration-200 origin-left group-hover/col:translate-x-1 group-hover/col:scale-[1.015] ${
+                hasAnyActive
+                  ? "text-[#FAFAFA]/45 group-hover/col:text-[#FAFAFA]/90"
+                  : "text-[#FAFAFA]/75 group-hover/col:text-[#FAFAFA]"
+              }`}
               style={{
                 fontSize: "clamp(13px, 1.1vw, 17px)",
                 display: "-webkit-box",
@@ -223,7 +266,7 @@ const DesktopColumn: React.FC<DesktopColumnProps> = ({
           {/* BOTTOM: Subtle Category when resting */}
           <div className="shrink-0 pt-3 border-t border-[rgba(250,250,250,0.08)]">
             {!hasAnyActive ? (
-              <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-[#FAFAFA]/30 shrink-0 truncate">
+              <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-[#FAFAFA]/30 group-hover/col:text-[#FAFAFA]/55 transition-colors duration-200 shrink-0 truncate">
                 {item.genre}
               </p>
             ) : (
@@ -285,6 +328,18 @@ export const ExpandingColumns: React.FC<ExpandingColumnsProps> = ({ items }) => 
     io.observe(el);
     return () => io.disconnect();
   }, [setWorkActive]);
+
+  // Escape key global listener: collapses active column back to resting state
+  useEffect(() => {
+    if (hoverIndex === null) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        clearActiveProject();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [hoverIndex, clearActiveProject]);
 
   const hasAnyActive = hoverIndex !== null;
   const indexLabels = items.map((_, i) => String(i + 1).padStart(2, "0"));

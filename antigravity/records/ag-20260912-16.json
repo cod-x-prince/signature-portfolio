@@ -1,0 +1,21 @@
+{
+  "id": "ag-20260912-16",
+  "timestamp": "2026-09-13T17:18:45+05:30",
+  "autonomy_level": 1,
+  "action": "feat(work): refine project hover choreography",
+  "reason": "Optimize Work expanding columns hover interaction, remove resting ambiguity with immediate 0ms visual acknowledgement, eliminate twitchy delay with 0ms column-to-column handoff and 70ms leave grace window, synchronize video arrival at 70ms, suppress unnecessary center play button flash during auto-preview, and add global Escape key dismissal.",
+  "files_changed": [
+    "components/sections/reel-axis/useReelPlaybackController.ts",
+    "components/sections/work-columns/ColumnVideo.tsx",
+    "components/sections/work-columns/ExpandingColumns.tsx",
+    "components/sections/work-columns/MobileWorkAccordion.tsx"
+  ],
+  "tests_run": [
+    "npm run typecheck",
+    "npm run build",
+    "node test-work-hover.mjs (10 browser QA tests including Resting, 01 Active, 01->02 Handoff, 02->03, 03->05, Rapid Sweep 01->05, Leave/Re-enter 70ms grace, True Exit, Divider Boundary, Keyboard Focus/Escape, Mobile Accordion)"
+  ],
+  "tests_passed": true,
+  "status": "applied",
+  "rollback_plan": "git checkout 03e8fe2 -- components/sections/reel-axis/useReelPlaybackController.ts components/sections/work-columns/ColumnVideo.tsx components/sections/work-columns/ExpandingColumns.tsx components/sections/work-columns/MobileWorkAccordion.tsx"
+}
