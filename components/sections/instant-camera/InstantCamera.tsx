@@ -100,20 +100,22 @@ export const InstantCamera: React.FC<InstantCameraProps> = ({
   const [isFlashing, setIsFlashing] = useState(false);
   const [isShutterDepressed, setIsShutterDepressed] = useState(false);
   const [isDebugActive, setIsDebugActive] = useState(debug);
-  const [hasUserClicked, setHasUserClicked] = useState(false);
+  const [isCueHidden, setIsCueHidden] = useState(false);
   const [isCameraHovered, setIsCameraHovered] = useState(false);
 
-  const nextSlotRef      = useRef(0);
-  const nextItemRef      = useRef(0);
-  const nextKeyRef       = useRef(3);
-  const rootRef          = useRef<HTMLDivElement>(null);
-  const isVisibleRef     = useRef(true);
-  const timersRef        = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const nextSlotRef          = useRef(0);
+  const nextItemRef          = useRef(0);
+  const nextKeyRef           = useRef(3);
+  const rootRef              = useRef<HTMLDivElement>(null);
+  const isVisibleRef         = useRef(true);
+  const timersRef            = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const cueRestoreTimerRef   = useRef<ReturnType<typeof setTimeout> | null>(null);
   const prefersReducedMotion = useReducedMotion();
 
   // Cleanup all pending animation timers on unmount
   useEffect(() => {
     return () => {
+      if (cueRestoreTimerRef.current) clearTimeout(cueRestoreTimerRef.current);
       timersRef.current.forEach((t) => clearTimeout(t));
       timersRef.current = [];
     };
@@ -204,9 +206,20 @@ export const InstantCamera: React.FC<InstantCameraProps> = ({
 
   // ─── Manual shutter ────────────────────────────────────────────────────
   const handleShutterClick = useCallback(() => {
-    setHasUserClicked(true);
+    setIsCueHidden(true);
     setIsShutterDepressed(true);
     setIsFlashing(true);
+
+    // Cue hides temporarily during printing, then returns once the printed photo has emerged
+    if (cueRestoreTimerRef.current) {
+      clearTimeout(cueRestoreTimerRef.current);
+    }
+    cueRestoreTimerRef.current = setTimeout(() => {
+      setIsCueHidden(false);
+      cueRestoreTimerRef.current = null;
+    }, 180 + PRINT_DURATION_MS);
+    timersRef.current.push(cueRestoreTimerRef.current);
+
     const tShutter = setTimeout(() => {
       setIsShutterDepressed(false);
       setIsFlashing(false);
@@ -423,7 +436,7 @@ export const InstantCamera: React.FC<InstantCameraProps> = ({
         {/* ── Hand-drawn Organic Camera Interaction Cue ── */}
         <CameraInteractionCue
           isHovered={isCameraHovered}
-          hasUserClicked={hasUserClicked}
+          isCueHidden={isCueHidden}
           onCueClick={handleShutterClick}
           shouldReduceMotion={prefersReducedMotion ?? false}
         />

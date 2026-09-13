@@ -4,7 +4,8 @@ import React from 'react';
 
 export interface CameraInteractionCueProps {
   isHovered: boolean;
-  hasUserClicked: boolean;
+  hasUserClicked?: boolean;
+  isCueHidden?: boolean;
   onCueClick?: () => void;
   shouldReduceMotion?: boolean;
 }
@@ -30,27 +31,30 @@ export interface CameraInteractionCueProps {
  * - Small 24px handwritten 'click' label in Playfair Display Italic with subtle -5° pen tilt.
  * - Resting: subtle, secondary (opacity ~0.65).
  * - Hover: increases visibility (opacity ~0.95).
- * - Click: gently fades/retracts once a photo is taken.
+ * - Click: gently fades/retracts during photo print, returning once photo finishes printing.
  */
 export const CameraInteractionCue: React.FC<CameraInteractionCueProps> = ({
   isHovered,
   hasUserClicked,
+  isCueHidden,
   onCueClick,
   shouldReduceMotion = false,
 }) => {
+  const isHidden = isCueHidden ?? hasUserClicked ?? false;
+
   return (
     <div
       className="absolute inset-0 w-full h-full pointer-events-none select-none z-30"
       style={{
-        opacity: hasUserClicked ? 0 : isHovered ? 0.95 : 0.65,
-        transform: hasUserClicked
+        opacity: isHidden ? 0 : isHovered ? 0.95 : 0.65,
+        transform: isHidden
           ? shouldReduceMotion
             ? 'none'
             : 'translate(-3px, 1px) scale(0.96)'
           : 'translate(0, 0) scale(1)',
-        transition: hasUserClicked
+        transition: isHidden
           ? 'opacity 450ms cubic-bezier(0.16, 1, 0.3, 1), transform 450ms cubic-bezier(0.16, 1, 0.3, 1)'
-          : 'opacity 240ms ease, transform 240ms ease',
+          : 'opacity 350ms cubic-bezier(0.16, 1, 0.3, 1), transform 350ms cubic-bezier(0.16, 1, 0.3, 1)',
       }}
       aria-hidden="true"
     >
@@ -62,8 +66,8 @@ export const CameraInteractionCue: React.FC<CameraInteractionCueProps> = ({
       >
         {/* Clickable text label group with hit area */}
         <g
-          className="pointer-events-auto cursor-pointer"
-          onClick={onCueClick}
+          className={`cursor-pointer ${isHidden ? 'pointer-events-none' : 'pointer-events-auto'}`}
+          onClick={isHidden ? undefined : onCueClick}
           role="button"
           tabIndex={-1}
           aria-label="Click shutter to print photo"

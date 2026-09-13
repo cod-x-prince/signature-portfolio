@@ -1,0 +1,20 @@
+{
+  "id": "ag-20260912-17",
+  "timestamp": "2026-09-13T20:03:00.565Z",
+  "autonomy_level": 1,
+  "action": "fix(hero): restore camera cue after shutter interaction",
+  "reason": "Prevent camera interaction cue (click + brush arrow) from permanently disappearing after the first camera shutter click. The cue now temporarily fades during active photo printing and smoothly returns once the photo completes printing, remaining available for subsequent interactions.",
+  "files_changed": [
+    "components/sections/instant-camera/CameraInteractionCue.tsx",
+    "components/sections/instant-camera/InstantCamera.tsx"
+  ],
+  "tests_run": [
+    "npm run typecheck",
+    "npm run build",
+    "node test-camera-cue-cdp.mjs (Resting opacity 0.65, hover 0.95, shutter click fade to 0, restoration after 7.4s, second click)",
+    "node test-camera-cue-closed-sheet.mjs (Resting, print fade, and restoration with identity sheet closed)"
+  ],
+  "tests_passed": true,
+  "status": "applied",
+  "rollback_plan": "git checkout 17d3142 -- components/sections/instant-camera/CameraInteractionCue.tsx components/sections/instant-camera/InstantCamera.tsx"
+}
