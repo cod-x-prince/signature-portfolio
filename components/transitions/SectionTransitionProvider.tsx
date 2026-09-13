@@ -22,7 +22,7 @@ import type {
   SectionNavigationContextValue,
 } from './types';
 
-const BASE_DURATION_MS = 650;
+const BASE_DURATION_MS = 800;
 const VELOCITY_REFERENCE = 750; // Reference px/s for normalization
 const LERP_VELOCITY = 0.25;
 
@@ -150,11 +150,11 @@ export const SectionTransitionProvider: React.FC<SectionNavigationProviderProps>
       const id = ++transitionIdRef.current;
       isLockedRef.current = true;
 
-      // Bound adaptive duration: 550ms (fast) to 750ms (slow)
+      // Bound duration to deliberate architectural pace: 750ms to 900ms (no high-speed velocity compression)
       const normVel = Math.min(Math.abs(velocity) / VELOCITY_REFERENCE, 1.0);
       const durationMs = shouldReduceMotion
         ? 200
-        : Math.max(550, Math.min(Math.round(BASE_DURATION_MS - normVel * 120), 750));
+        : Math.max(750, Math.min(Math.round(BASE_DURATION_MS + (normVel > 0.5 ? 40 : 0)), 900));
 
       setState({
         phase: 'COMMITTED',

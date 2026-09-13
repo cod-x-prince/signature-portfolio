@@ -1,0 +1,19 @@
+{
+  "id": "ag-20260912-07",
+  "timestamp": "2026-09-12T17:22:00Z",
+  "autonomy_level": 2,
+  "action": "fix(hero): remove handoff seam and restore hero visibility",
+  "reason": "Eliminate the black horizontal bar/shadow separating the frozen showreel frame and incoming hero surface, and ensure all Hero content (CenterOutText headline, positioning copy, camera photo print, and directional cue) is immediately present and visible as the hero card rises into the viewport.",
+  "files_changed": [
+    "components/sections/HomeClient.tsx",
+    "components/sections/PersonalBridge.tsx",
+    "components/spatial/Layer0.tsx"
+  ],
+  "tests_run": [
+    "npm run typecheck",
+    "npm run build"
+  ],
+  "tests_passed": true,
+  "status": "applied",
+  "rollback_plan": "git checkout fb7af13 -- components/sections/HomeClient.tsx components/sections/PersonalBridge.tsx components/spatial/Layer0.tsx"
+}

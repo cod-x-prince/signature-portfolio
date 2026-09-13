@@ -8,6 +8,8 @@ import { siteConfig } from '@/content/site';
 interface WhoHelloIdentitySheetProps {
   className?: string;
   autoIntro?: boolean;
+  initialOpen?: boolean;
+  isHandoffComplete?: boolean;
 }
 
 type SheetState = 'idle' | 'hover_open' | 'locked_open';
@@ -109,7 +111,8 @@ const MagneticSocialLink: React.FC<{
   index: number;
   isContentVisible: boolean;
   shouldReduceMotion: boolean | null;
-}> = ({ link, index, isContentVisible, shouldReduceMotion }) => {
+  initialOpen?: boolean;
+}> = ({ link, index, isContentVisible, shouldReduceMotion, initialOpen }) => {
   const linkRef = useRef<HTMLAnchorElement>(null);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const Icon = link.icon;
@@ -136,11 +139,11 @@ const MagneticSocialLink: React.FC<{
       rel="noopener noreferrer"
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, x: -3 }}
+      initial={shouldReduceMotion || initialOpen ? { opacity: 1, x: 0 } : { opacity: 0, x: -3 }}
       animate={isContentVisible ? { opacity: 1, x: 0 } : { opacity: 0, x: -3 }}
       transition={{
         duration: 0.3,
-        delay: shouldReduceMotion ? 0 : 0.28 + index * 0.05,
+        delay: shouldReduceMotion ? 0 : 0.38 + index * 0.065,
         ease: EASE_EDITORIAL,
       }}
       style={{
@@ -166,9 +169,11 @@ const MagneticSocialLink: React.FC<{
 export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
   className = '',
   autoIntro = false,
+  initialOpen = true,
+  isHandoffComplete = true,
 }) => {
-  const [state, setState] = useState<SheetState>('idle');
-  const [morphProgress, setMorphProgress] = useState(0); // 0 (circle) -> 1 (full-width sheet)
+  const [state, setState] = useState<SheetState>(() => (initialOpen ? 'locked_open' : 'idle'));
+  const [morphProgress, setMorphProgress] = useState(() => (initialOpen ? 1 : 0));
   const [containerWidth, setContainerWidth] = useState(1200);
 
   // Magnetic proximity state for the HELLO circle
@@ -176,7 +181,7 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
   const [portraitOffset, setPortraitOffset] = useState({ x: 0, y: 0 });
 
   // Auto-demonstration introduction sequence state & timer handles
-  const hasRunAutoIntroRef = useRef(false);
+  const hasRunAutoIntroRef = useRef(Boolean(initialOpen));
   const isAutoIntroActiveRef = useRef(false);
   const autoOpenTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const autoCloseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -185,8 +190,8 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
   const shouldReduceMotion = useReducedMotion();
   const containerRef = useRef<HTMLDivElement>(null);
   const rafRef = useRef<number | null>(null);
-  const targetProgressRef = useRef(0);
-  const currentProgressRef = useRef(0);
+  const targetProgressRef = useRef(initialOpen ? 1 : 0);
+  const currentProgressRef = useRef(initialOpen ? 1 : 0);
 
   const isOpen = state !== 'idle';
   const isLocked = state === 'locked_open';
@@ -290,8 +295,10 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
       return;
     }
 
-    let lastTime = performance.now();
-    const duration = isOpen ? 780 : 620; // ms for physical material travel
+    const startTime = performance.now();
+    const startProgress = currentProgressRef.current;
+    let lastTime = startTime;
+    const duration = isOpen ? 1050 : 820; // ms for physical material travel (cinematic luxury unfold: 1050ms / elegant deliberate close: 820ms)
 
     const animateLoop = (now: number) => {
       const delta = (now - lastTime) / duration;
@@ -310,10 +317,19 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
         return;
       }
 
-      // Non-linear acceleration with elastic mass response
-      const speed = isOpen ? 0.096 : 0.125;
-      const diff = target - current;
-      currentProgressRef.current = current + diff * Math.min(1, speed * (delta * 60 + 1));
+      if (isOpen) {
+        // Non-linear acceleration with elastic mass response (open: 0.064 locked)
+        const speed = 0.064;
+        const diff = target - current;
+        currentProgressRef.current = current + diff * Math.min(1, speed * (delta * 60 + 1));
+      } else {
+        // Deliberate weighted close: slow initial release -> steady controlled retraction -> clean final convergence
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / duration);
+        const eased = (1 - Math.cos(Math.PI * t)) / 2; // Smooth sine ease-in-out prevents abrupt front-loaded collapse
+        currentProgressRef.current = Math.max(0, startProgress * (1 - eased));
+      }
+
       setMorphProgress(currentProgressRef.current);
 
       rafRef.current = requestAnimationFrame(animateLoop);
@@ -411,26 +427,6 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
     [isOpen, cancelAutoIntro]
   );
 
-  // Handle clicking outside to close when locked
-  useEffect(() => {
-    if (!isLocked) return;
-
-    const handleClickOutside = (e: MouseEvent | TouchEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        cancelAutoIntro();
-        setState('idle');
-      }
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('touchstart', handleClickOutside);
-
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('touchstart', handleClickOutside);
-    };
-  }, [isLocked, cancelAutoIntro]);
-
   // Pointer event handlers
   const handlePointerEnter = () => {
     if (state === 'idle') {
@@ -439,20 +435,21 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
     }
   };
 
-  const handleClick = (e: React.MouseEvent) => {
+  // Dedicated circle click handler: opens the sheet into locked_open state
+  const handleCircleClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
     cancelAutoIntro();
-    const target = e.target as HTMLElement;
-    if (target.closest('a, button[data-action]')) return;
+    setState('locked_open');
+  };
 
+  // Clicking within the container while in hover_open locks it open; never closes it
+  const handleContainerClick = (e: React.MouseEvent) => {
     if (state === 'hover_open') {
-      setState('locked_open');
-    } else if (state === 'locked_open') {
-      setState('idle');
-    } else {
       setState('locked_open');
     }
   };
 
+  // Dedicated close click handler: smoothly morphs back to resting circle
   const handleCloseClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     cancelAutoIntro();
@@ -476,15 +473,15 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
 
   const p = morphProgress;
 
-  // 1. Anticipation / Initial Tension (p in 0 -> 0.16)
-  const isAnticipating = p > 0.005 && p < 0.16;
-  const squashRatio = isAnticipating ? Math.sin((p / 0.16) * Math.PI) : 0;
-  const rx = circleRadius * (1 + squashRatio * 0.18); // 18% horizontal stretch
-  const ry = circleRadius * (1 - squashRatio * 0.10); // 10% vertical squash
+  // 1. Anticipation / Initial Tension (p in 0 -> 0.24, OPEN ONLY) — meaningful temporal breath
+  const isAnticipating = isOpen && p > 0.005 && p < 0.24;
+  const squashRatio = isAnticipating ? Math.sin((p / 0.24) * Math.PI) : 0;
+  const rx = circleRadius * (1 + squashRatio * 0.14); // +14% horizontal stretch (controlled anticipation)
+  const ry = circleRadius * (1 - squashRatio * 0.08); // -8% vertical squash (restrained mass tension)
 
-  // 2. Arrival & Settle Overshoot (p in 0.84 -> 0.98)
-  const isSettling = p >= 0.84 && p < 0.98;
-  const settleOvershoot = isSettling ? Math.sin(((p - 0.84) / 0.14) * Math.PI) * 0.028 : 0; // 2.8% overshoot
+  // 2. Arrival & Settle Overshoot (p in 0.88 -> 0.98, opening only)
+  const isSettling = isOpen && p >= 0.88 && p < 0.98;
+  const settleOvershoot = isSettling ? Math.sin(((p - 0.88) / 0.10) * Math.PI) * 0.018 : 0; // 1.8% restrained overshoot
 
   // Compute reveal path with velocity-aware longitudinal stretch and zero top gap:
   let pathD = '';
@@ -496,39 +493,86 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
   } else if (p >= 0.98) {
     // Exact edge-to-edge rectangle from y = 0 to y = sheetHeight (Zero top gap!)
     pathD = `M 0,0 L ${containerWidth},0 L ${containerWidth},${sheetHeight} L 0,${sheetHeight} Z`;
-  } else if (isAnticipating) {
-    // Visible anticipation ellipse
-    pathD = `M ${circleCenterX - rx},${circleCenterY} ` +
-      `a ${rx},${ry} 0 1,0 ${rx * 2},0 ` +
-      `a ${rx},${ry} 0 1,0 -${rx * 2},0 Z`;
+  } else if (isOpen) {
+    // ─── LOCKED OPEN GEOMETRY (DO NOT MODIFY) ──────────────────────────────────
+    if (isAnticipating) {
+      // Visible anticipation ellipse
+      pathD = `M ${circleCenterX - rx},${circleCenterY} ` +
+        `a ${rx},${ry} 0 1,0 ${rx * 2},0 ` +
+        `a ${rx},${ry} 0 1,0 -${rx * 2},0 Z`;
+    } else {
+      // Non-linear travel easing (exponent 1.8 prevents front-loading; slow launch -> confident flight)
+      const travelProgress = Math.min(1, p / 0.88);
+      const travelEased = Math.pow(travelProgress, 1.8);
+      const xLeft = (circleCenterX - circleRadius) * (1 - travelEased);
+      const xRight = circleCenterX + circleRadius + (containerWidth - (circleCenterX + circleRadius)) * Math.min(1, Math.pow(travelProgress, 1.4));
+
+      // Top edge transitions to 0 (FLUSH TOP)
+      const yTop = (circleCenterY - circleRadius) * (1 - Math.min(1, Math.pow(travelProgress, 1.4)));
+
+      // Bottom edge with vertical elastic mass
+      const yBottom = (circleCenterY + circleRadius) + (sheetHeight - (circleCenterY + circleRadius)) * p * (1 + settleOvershoot);
+
+      // Controlled wave bulge on leading left front (30px peak for composed editorial weight)
+      const waveLead = (1 - p) * 30 * Math.sin(p * Math.PI);
+      const waveApexX = Math.max(0, xLeft - waveLead);
+      const midY = (yTop + yBottom) / 2;
+
+      pathD = `M ${xRight},${yTop} ` +
+        `L ${xLeft},${yTop} ` +
+        `Q ${waveApexX},${midY} ${xLeft},${yBottom} ` +
+        `L ${xRight},${yBottom} Z`;
+    }
   } else {
-    // Velocity-aware longitudinal stretch & leftward propagation
-    const travelEased = Math.min(1, Math.pow(p / 0.84, 1.35));
+    // ─── CLOSE GEOMETRY: DELIBERATE ROUNDED RETRACTION ───────────────────────
+    // Smooth retraction with progressive corner rounding into a genuine circle (no reverse squash, no wave rebound)
+    const travelProgress = Math.min(1, p / 0.88);
+    const travelEased = Math.pow(travelProgress, 1.8);
     const xLeft = (circleCenterX - circleRadius) * (1 - travelEased);
-    const xRight = circleCenterX + circleRadius + (containerWidth - (circleCenterX + circleRadius)) * Math.min(1, p * 1.35);
+    const xRight = circleCenterX + circleRadius + (containerWidth - (circleCenterX + circleRadius)) * Math.min(1, Math.pow(travelProgress, 1.4));
+    const yTop = (circleCenterY - circleRadius) * (1 - Math.min(1, Math.pow(travelProgress, 1.4)));
+    const yBottom = (circleCenterY + circleRadius) + (sheetHeight - (circleCenterY + circleRadius)) * p;
 
-    // Top edge transitions to 0 (FLUSH TOP)
-    const yTop = (circleCenterY - circleRadius) * (1 - Math.min(1, p * 1.18));
+    const boxW = Math.max(circleDiameter, xRight - xLeft);
+    const boxH = Math.max(circleDiameter, yBottom - yTop);
 
-    // Bottom edge with vertical elastic mass
-    const yBottom = (circleCenterY + circleRadius) + (sheetHeight - (circleCenterY + circleRadius)) * p * (1 + settleOvershoot);
+    // Rounding progression: starts strongly at p ~ 0.35, fully circular by p <= 0.08
+    const roundFactor = Math.min(1, Math.max(0, (0.35 - p) / 0.27));
+    const maxR = Math.min(boxW / 2, boxH / 2, circleRadius);
+    const cornerR = maxR * Math.pow(roundFactor, 1.2);
 
-    // Dynamic wave bulge on leading left front representing material mass
-    const waveLead = (1 - p) * 42 * Math.sin(p * Math.PI);
-    const waveApexX = Math.max(0, xLeft - waveLead);
-    const midY = (yTop + yBottom) / 2;
-
-    pathD = `M ${xRight},${yTop} ` +
-      `L ${xLeft},${yTop} ` +
-      `Q ${waveApexX},${midY} ${xLeft},${yBottom} ` +
-      `L ${xRight},${yBottom} Z`;
+    if (p <= 0.08 || Math.abs(cornerR - circleRadius) < 0.5) {
+      // Mathematically exact circular resting state
+      pathD = `M ${circleCenterX - circleRadius},${circleCenterY} ` +
+        `a ${circleRadius},${circleRadius} 0 1,0 ${circleDiameter},0 ` +
+        `a ${circleRadius},${circleRadius} 0 1,0 -${circleDiameter},0 Z`;
+    } else if (cornerR <= 0.5) {
+      // Flush architectural rectangle
+      pathD = `M ${xRight},${yTop} L ${xLeft},${yTop} L ${xLeft},${yBottom} L ${xRight},${yBottom} Z`;
+    } else {
+      // Progressively rounded rectangle with smooth continuous corner arcs
+      const r = cornerR;
+      pathD = `M ${xLeft + r},${yTop} ` +
+        `L ${xRight - r},${yTop} ` +
+        `a ${r},${r} 0 0,1 ${r},${r} ` +
+        `L ${xRight},${yBottom - r} ` +
+        `a ${r},${r} 0 0,1 -${r},${r} ` +
+        `L ${xLeft + r},${yBottom} ` +
+        `a ${r},${r} 0 0,1 -${r},-${r} ` +
+        `L ${xLeft},${yTop + r} ` +
+        `a ${r},${r} 0 0,1 ${r},-${r} Z`;
+    }
   }
 
-  // Content reveal calculation (stationed content uncovered by expanding red surface)
-  const isContentVisible = morphProgress >= 0.58;
+  // Content reveal calculation (FORM FIRST -> CONTENT SECOND: gate at p = 0.78 on open; clean 240ms exit on close)
+  const isContentVisible = morphProgress >= 0.78;
   const contentOpacity = shouldReduceMotion
-    ? isOpen ? 1 : 0
-    : Math.max(0, Math.min(1, (p - 0.56) / 0.40));
+    ? (isOpen ? 1 : 0)
+    : !isOpen
+      ? 0
+      : initialOpen && morphProgress >= 0.98
+        ? 1
+        : Math.max(0, Math.min(1, Math.pow(Math.max(0, (p - 0.76) / 0.21), 1.25)));
 
   return (
     <div
@@ -541,7 +585,7 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
       onPointerEnter={handlePointerEnter}
       onMouseMove={handleContainerMouseMove}
       onMouseLeave={handleContainerMouseLeave}
-      onClick={handleClick}
+      onClick={handleContainerClick}
       onFocusCapture={cancelAutoIntro}
       className={`absolute top-0 left-0 right-0 w-full select-none z-[12] ${className}`}
       style={{
@@ -580,7 +624,7 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
             height: `${circleDiameter}px`,
             opacity: contentOpacity,
             pointerEvents: isOpen && contentOpacity > 0.5 ? 'auto' : 'none',
-            transition: 'opacity 140ms ease-out',
+            transition: `opacity ${isOpen ? 140 : 240}ms ease-out`,
           }}
         >
           <button
@@ -601,7 +645,7 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
           style={{
             opacity: contentOpacity,
             pointerEvents: isOpen && contentOpacity > 0.5 ? 'auto' : 'none',
-            transition: 'opacity 140ms ease-out',
+            transition: `opacity ${isOpen ? 140 : 240}ms ease-out`,
           }}
         >
 
@@ -611,9 +655,9 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
             <div className="md:col-span-3 lg:col-span-3 flex flex-col justify-center text-left pr-0 md:pr-1 z-10">
               {/* Primary Name */}
               <motion.h3
-                initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 3 }}
+                initial={shouldReduceMotion || initialOpen ? { opacity: 1, y: 0 } : { opacity: 0, y: 3 }}
                 animate={isContentVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 3 }}
-                transition={{ duration: 0.35, delay: 0.12, ease: EASE_EDITORIAL }}
+                transition={{ duration: 0.35, delay: 0.18, ease: EASE_EDITORIAL }}
                 className="font-display text-xl sm:text-2xl lg:text-[28px] font-semibold tracking-tight text-[#F1EFE8] leading-none mb-2"
               >
                 {siteConfig.name}
@@ -621,9 +665,9 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
 
               {/* Authentic Short Personal Story */}
               <motion.p
-                initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 3 }}
+                initial={shouldReduceMotion || initialOpen ? { opacity: 1, y: 0 } : { opacity: 0, y: 3 }}
                 animate={isContentVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 3 }}
-                transition={{ duration: 0.38, delay: 0.20, ease: EASE_EDITORIAL }}
+                transition={{ duration: 0.38, delay: 0.28, ease: EASE_EDITORIAL }}
                 className="font-serif italic text-[11.5px] sm:text-xs lg:text-[13px] text-[#F1EFE8] leading-relaxed max-w-xs font-normal"
               >
                 &ldquo;I’ve always been drawn to the moment an ordinary piece of footage starts to feel like a story. For me, editing is less about cutting clips together and more about deciding what deserves attention, what needs to breathe, and what can be left unsaid. A good edit should feel inevitable, as if the story was already there waiting to be found.&rdquo;
@@ -634,9 +678,9 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
             <div className="md:col-span-6 lg:col-span-6 relative h-full flex items-center justify-center overflow-visible z-10">
               {/* Crisp Grayscale Living Portrait Centered inside Luminous Sculpture */}
               <motion.div
-                initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.98 }}
+                initial={shouldReduceMotion || initialOpen ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.98 }}
                 animate={isContentVisible ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.98 }}
-                transition={{ duration: 0.38, delay: 0.08, ease: EASE_EDITORIAL }}
+                transition={{ duration: 0.38, delay: 0.12, ease: EASE_EDITORIAL }}
                 style={{
                   transform: `translate3d(${portraitOffset.x}px, ${portraitOffset.y}px, 0)`,
                   transition: portraitOffset.x === 0 ? 'transform 360ms cubic-bezier(0.16, 1, 0.3, 1)' : 'none',
@@ -669,6 +713,7 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
                     index={idx}
                     isContentVisible={isContentVisible}
                     shouldReduceMotion={shouldReduceMotion}
+                    initialOpen={initialOpen}
                   />
                 ))}
               </div>
@@ -678,16 +723,16 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
       </div>
 
       {/* ── STATE A: INITIAL "HELLO" CIRCLE WITH MAGNETIC ATTRACTION ── */}
-      {p < 0.25 && (
+      {p < 0.22 && (
         <div
-          onClick={handleClick}
+          onClick={handleCircleClick}
           className="absolute flex items-center justify-center pointer-events-auto cursor-pointer rounded-full transition-opacity duration-150 bg-[#242321] shadow-md border border-[#F1EFE8]/15"
           style={{
             left: `${circleCenterX - circleRadius}px`,
             top: `${circleCenterY - circleRadius}px`,
             width: `${circleDiameter}px`,
             height: `${circleDiameter}px`,
-            opacity: Math.max(0, 1 - p / 0.20),
+            opacity: Math.max(0, 1 - p / 0.18),
             transform: `translate3d(${circleMagneticOffset.x}px, ${circleMagneticOffset.y}px, 0)`,
             transition: circleMagneticOffset.x === 0 ? 'transform 380ms cubic-bezier(0.16, 1, 0.3, 1)' : 'none',
           }}

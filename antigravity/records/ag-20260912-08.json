@@ -1,0 +1,19 @@
+{
+  "id": "ag-20260912-08",
+  "timestamp": "2026-09-12T17:29:00Z",
+  "autonomy_level": 2,
+  "action": "fix(hero): present identity sheet during initial handoff",
+  "reason": "Present the HELLO identity system in its expanded/open state during the initial post-showreel Hero handoff, ensuring the Hero arrives as a complete composition while fully preserving normal close and reopen animations thereafter.",
+  "files_changed": [
+    "components/sections/HomeClient.tsx",
+    "components/sections/PersonalBridge.tsx",
+    "components/sections/WhoHelloIdentitySheet.tsx"
+  ],
+  "tests_run": [
+    "npm run typecheck",
+    "npm run build"
+  ],
+  "tests_passed": true,
+  "status": "applied",
+  "rollback_plan": "git checkout 74973ef -- components/sections/HomeClient.tsx components/sections/PersonalBridge.tsx components/sections/WhoHelloIdentitySheet.tsx"
+}

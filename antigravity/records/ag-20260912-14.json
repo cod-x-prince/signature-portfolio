@@ -1,0 +1,19 @@
+{
+  "id": "ag-20260912-14",
+  "timestamp": "2026-09-13T10:45:00.000Z",
+  "autonomy_level": 2,
+  "action": "fix(hero): hand-draw camera cue arrow",
+  "reason": "Replaced the clean digital vector arrow in CameraInteractionCue.tsx with an authentic hand-drawn stroke arrow. Features an organic curved shaft with natural wrist cadence and double-bow inflection (\\\\ ) ) ──›), an asymmetric two-stroke pen-flick arrowhead (upper barb 16u soft curve, lower barb 11u swift under-flick), delicate ~1.1px stroke weight (2.4 shaft / 2.2 upper / 1.8 lower), small ~72px desktop scale, and an ~17px visual gap before the physical red shutter button without touching it.",
+  "files_changed": [
+    "components/sections/instant-camera/CameraInteractionCue.tsx"
+  ],
+  "tests_run": [
+    "npm run typecheck",
+    "npm run build",
+    "node scratch/test-camera-cue.mjs",
+    "node scratch/capture-test-arrows.mjs"
+  ],
+  "tests_passed": true,
+  "status": "applied",
+  "rollback_plan": "git checkout HEAD~1 -- components/sections/instant-camera/CameraInteractionCue.tsx"
+}

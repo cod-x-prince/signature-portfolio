@@ -1,0 +1,18 @@
+{
+  "id": "ag-20260912-13",
+  "timestamp": "2026-09-13T09:06:00.000Z",
+  "autonomy_level": 2,
+  "action": "fix(hero): soften camera interaction cue",
+  "reason": "Softened and refined the camera interaction cue (CameraInteractionCue.tsx) on the Hero section to act as a subtle, suggestive hand-drawn hint. Shortened arrow path by ~38% terminating ~18px before the shutter button without touching it, reduced arrowhead to a delicate directional indicator, reduced stroke weight to ~1px visual weight, scaled label font size down to 24px in Playfair Display Italic, and softened resting opacity to 0.58 (hover 0.90).",
+  "files_changed": [
+    "components/sections/instant-camera/CameraInteractionCue.tsx"
+  ],
+  "tests_run": [
+    "npm run typecheck",
+    "npm run build",
+    "node scratch/test-camera-cue.mjs"
+  ],
+  "tests_passed": true,
+  "status": "applied",
+  "rollback_plan": "git checkout HEAD~1 -- components/sections/instant-camera/CameraInteractionCue.tsx"
+}

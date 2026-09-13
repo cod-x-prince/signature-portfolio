@@ -1,0 +1,19 @@
+{
+  "id": "ag-20260912-15",
+  "timestamp": "2026-09-13T11:20:00.000Z",
+  "autonomy_level": 2,
+  "action": "fix(hero): replace camera cue with brush stroke",
+  "reason": "Replaced the digital SVG vector arrow in CameraInteractionCue.tsx with an authentic transparent-background raster brush-stroke asset (/assets/brush-cue-arrow.png). The asset features thick ink deposit, dry-brush bristle breakup, organic curvature with natural pressure variation (tapered entry, full belly, tapering neck), and an integrated broad asymmetrical brush arrowhead. Positioned with ~68px desktop width, terminating ~14px before the physical red shutter button without touching it.",
+  "files_changed": [
+    "public/assets/brush-cue-arrow.png",
+    "components/sections/instant-camera/CameraInteractionCue.tsx"
+  ],
+  "tests_run": [
+    "npm run typecheck",
+    "npm run build",
+    "node scratch/test-camera-cue.mjs"
+  ],
+  "tests_passed": true,
+  "status": "applied",
+  "rollback_plan": "git checkout HEAD~1 -- components/sections/instant-camera/CameraInteractionCue.tsx && rm public/assets/brush-cue-arrow.png"
+}

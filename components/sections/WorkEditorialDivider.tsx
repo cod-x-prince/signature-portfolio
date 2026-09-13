@@ -17,7 +17,7 @@ export const WorkEditorialDivider: React.FC<WorkEditorialDividerProps> = ({
   return (
     <div
       role="separator"
-      aria-label="Some of my work"
+      aria-label="Archive: Selected Work"
       style={style}
       className={`z-20 flex items-center justify-center select-none pointer-events-none ${className}`}
     >
@@ -64,9 +64,12 @@ export const WorkEditorialDivider: React.FC<WorkEditorialDividerProps> = ({
                 },
               }
         }
-        className="px-3.5 sm:px-5 font-mono text-[10px] sm:text-[11px] font-medium tracking-[0.22em] uppercase text-[#F1EEE7] whitespace-nowrap flex items-center gap-1.5"
+        className="px-3.5 sm:px-5 font-mono text-[10px] sm:text-[11px] font-medium tracking-[0.24em] uppercase text-[#F1EEE7] whitespace-nowrap flex items-center gap-2"
       >
-        <span>SOME OF MY WORK</span>
+        <span className="text-[#F1EEE7]/50 text-[9px] tracking-[0.26em]">01 / ARCHIVE</span>
+        <span className="text-[#F1EEE7]/30">·</span>
+        <span>SELECTED WORK</span>
+        <span className="text-[#F1EEE7]/30">·</span>
         <span className="font-sans text-[11px] opacity-75">↓</span>
       </motion.span>
 

@@ -61,9 +61,9 @@ export interface ReelPlaybackControllerReturn {
   clearActiveProject: () => void;
 }
 
-const BASE_HOVER_INTENT_MS = 140; // 120–180ms intent window
-const RAPID_HOVER_INTENT_MS = 180; // Adaptive threshold during rapid traversal
-const CANVAS_EXIT_DURATION_MS = 480; // Allows Framer Motion exit animation to finish before DOM unmount
+const BASE_HOVER_INTENT_MS = 120; // 100–140ms intent window for first entry from rest
+const LEAVE_GRACE_MS = 70; // Seamless column-to-column handoff & divider crossing grace
+const CANVAS_EXIT_DURATION_MS = 520; // Matches 520ms column collapse before DOM unmount
 
 export function useReelPlaybackController(): ReelPlaybackControllerReturn {
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
@@ -75,6 +75,7 @@ export function useReelPlaybackController(): ReelPlaybackControllerReturn {
   // References for synchronous token checks and timer management
   const requestIdRef = useRef<number>(1);
   const hoverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const leaveGraceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const exitUnmountTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingHoverTokenRef = useRef<number>(0);
   const pendingIndexRef = useRef<number | null>(null);
@@ -101,6 +102,13 @@ export function useReelPlaybackController(): ReelPlaybackControllerReturn {
     pendingHoverTokenRef.current += 1;
   }, []);
 
+  const clearLeaveGraceTimer = useCallback(() => {
+    if (leaveGraceTimerRef.current !== null) {
+      clearTimeout(leaveGraceTimerRef.current);
+      leaveGraceTimerRef.current = null;
+    }
+  }, []);
+
   const clearExitUnmountTimer = useCallback(() => {
     if (exitUnmountTimerRef.current !== null) {
       clearTimeout(exitUnmountTimerRef.current);
@@ -112,9 +120,10 @@ export function useReelPlaybackController(): ReelPlaybackControllerReturn {
   useEffect(() => {
     return () => {
       clearHoverTimer();
+      clearLeaveGraceTimer();
       clearExitUnmountTimer();
     };
-  }, [clearHoverTimer, clearExitUnmountTimer]);
+  }, [clearHoverTimer, clearLeaveGraceTimer, clearExitUnmountTimer]);
 
   // Global User Gesture Listener
   useEffect(() => {
@@ -155,6 +164,8 @@ export function useReelPlaybackController(): ReelPlaybackControllerReturn {
   // Pointer Enter Row
   const onRowPointerEnter = useCallback(
     (index: number) => {
+      // Always cancel any pending leave timer first
+      clearLeaveGraceTimer();
       clearExitUnmountTimer();
 
       // If already hovering this exact row, do nothing
@@ -163,7 +174,7 @@ export function useReelPlaybackController(): ReelPlaybackControllerReturn {
         return;
       }
 
-      // Direct switch if already in an active hover session
+      // Direct switch if already in an active hover session — IMMEDIATE 0ms handoff
       if (hoverIndex !== null && hoverIndex !== index) {
         clearHoverTimer();
         nextRequestId();
@@ -172,11 +183,7 @@ export function useReelPlaybackController(): ReelPlaybackControllerReturn {
         return;
       }
 
-      // Adaptive hover intent threshold
-      const now = performance.now();
-      const timeSinceLastLeave = now - lastLeaveTimeRef.current;
-      const intentDelay = timeSinceLastLeave < 250 ? RAPID_HOVER_INTENT_MS : BASE_HOVER_INTENT_MS;
-
+      // First enter from rest: deliberate 120ms intent delay to filter out accidental mouse sweeps
       clearHoverTimer();
       const currentToken = ++pendingHoverTokenRef.current;
       pendingIndexRef.current = index;
@@ -187,9 +194,9 @@ export function useReelPlaybackController(): ReelPlaybackControllerReturn {
           setHoverIndex(index);
           setMediaIndex(index);
         }
-      }, intentDelay);
+      }, BASE_HOVER_INTENT_MS);
     },
-    [hoverIndex, clearHoverTimer, clearExitUnmountTimer, nextRequestId]
+    [hoverIndex, clearHoverTimer, clearLeaveGraceTimer, clearExitUnmountTimer, nextRequestId]
   );
 
   // Pointer Leave Row
@@ -202,31 +209,39 @@ export function useReelPlaybackController(): ReelPlaybackControllerReturn {
         clearHoverTimer();
       }
 
-      // If leaving the currently active hover row
+      // If leaving the currently active hover row, use a 70ms grace window
+      // to allow continuous handoff across the 1px divider to an adjacent column,
+      // or smooth re-entry if the user drifted out by 2px and returned.
       if (hoverIndex === index) {
-        clearHoverTimer();
-        clearExitUnmountTimer();
-        const reqId = nextRequestId(); // Invalidate current play requests immediately
-        setHoverIndex(null);
+        clearLeaveGraceTimer();
 
-        // Allow canvas exit animation (~460ms) to finish before unmounting video DOM completely
-        exitUnmountTimerRef.current = setTimeout(() => {
-          if (requestIdRef.current === reqId) {
-            setMediaIndex(null);
-          }
-        }, CANVAS_EXIT_DURATION_MS);
+        leaveGraceTimerRef.current = setTimeout(() => {
+          clearHoverTimer();
+          clearExitUnmountTimer();
+          const reqId = nextRequestId(); // Invalidate current play requests immediately
+          setHoverIndex(null);
+
+          // Allow canvas exit animation (~520ms) to finish before unmounting video DOM completely
+          exitUnmountTimerRef.current = setTimeout(() => {
+            if (requestIdRef.current === reqId) {
+              setMediaIndex(null);
+            }
+          }, CANVAS_EXIT_DURATION_MS);
+        }, LEAVE_GRACE_MS);
       }
     },
-    [hoverIndex, clearHoverTimer, clearExitUnmountTimer, nextRequestId]
+    [hoverIndex, clearHoverTimer, clearLeaveGraceTimer, clearExitUnmountTimer, nextRequestId]
   );
 
   // Preview Stage Pointer Interaction
   const onStagePointerEnter = useCallback(() => {
+    clearLeaveGraceTimer();
     clearExitUnmountTimer();
-  }, [clearExitUnmountTimer]);
+  }, [clearLeaveGraceTimer, clearExitUnmountTimer]);
 
   const onStagePointerLeave = useCallback(() => {
     if (hoverIndex !== null) {
+      clearLeaveGraceTimer();
       clearExitUnmountTimer();
       const reqId = nextRequestId();
       setHoverIndex(null);
@@ -237,13 +252,14 @@ export function useReelPlaybackController(): ReelPlaybackControllerReturn {
         }
       }, CANVAS_EXIT_DURATION_MS);
     }
-  }, [hoverIndex, clearExitUnmountTimer, nextRequestId]);
+  }, [hoverIndex, clearLeaveGraceTimer, clearExitUnmountTimer, nextRequestId]);
 
   // Keyboard navigation
   const onRowKeyDown = useCallback(
     (index: number, event: React.KeyboardEvent) => {
       if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
+        clearLeaveGraceTimer();
         clearExitUnmountTimer();
         if (hoverIndex === index) {
           nextRequestId();
@@ -257,17 +273,19 @@ export function useReelPlaybackController(): ReelPlaybackControllerReturn {
       } else if (event.key === 'Escape') {
         event.preventDefault();
         clearHoverTimer();
+        clearLeaveGraceTimer();
         clearExitUnmountTimer();
         nextRequestId();
         setHoverIndex(null);
         setMediaIndex(null);
       }
     },
-    [hoverIndex, clearHoverTimer, clearExitUnmountTimer, nextRequestId]
+    [hoverIndex, clearHoverTimer, clearLeaveGraceTimer, clearExitUnmountTimer, nextRequestId]
   );
 
   const onRowFocus = useCallback(
     (index: number) => {
+      clearLeaveGraceTimer();
       if (hoverIndex !== index) {
         clearExitUnmountTimer();
         nextRequestId();
@@ -275,26 +293,28 @@ export function useReelPlaybackController(): ReelPlaybackControllerReturn {
         setMediaIndex(index);
       }
     },
-    [hoverIndex, clearExitUnmountTimer, nextRequestId]
+    [hoverIndex, clearLeaveGraceTimer, clearExitUnmountTimer, nextRequestId]
   );
 
   const setActiveProjectManual = useCallback(
     (index: number) => {
+      clearLeaveGraceTimer();
       clearExitUnmountTimer();
       nextRequestId();
       setHoverIndex(index);
       setMediaIndex(index);
     },
-    [clearExitUnmountTimer, nextRequestId]
+    [clearLeaveGraceTimer, clearExitUnmountTimer, nextRequestId]
   );
 
   const clearActiveProject = useCallback(() => {
     clearHoverTimer();
+    clearLeaveGraceTimer();
     clearExitUnmountTimer();
     nextRequestId();
     setHoverIndex(null);
     setMediaIndex(null);
-  }, [clearHoverTimer, clearExitUnmountTimer, nextRequestId]);
+  }, [clearHoverTimer, clearLeaveGraceTimer, clearExitUnmountTimer, nextRequestId]);
 
   const setWorkActive = useCallback(
     (active: boolean) => {
@@ -302,13 +322,14 @@ export function useReelPlaybackController(): ReelPlaybackControllerReturn {
       if (!active) {
         // If Work section leaves viewport, pause and dismiss media
         clearHoverTimer();
+        clearLeaveGraceTimer();
         clearExitUnmountTimer();
         nextRequestId();
         setHoverIndex(null);
         setMediaIndex(null);
       }
     },
-    [clearHoverTimer, clearExitUnmountTimer, nextRequestId]
+    [clearHoverTimer, clearLeaveGraceTimer, clearExitUnmountTimer, nextRequestId]
   );
 
   return {

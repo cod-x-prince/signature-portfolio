@@ -1,0 +1,17 @@
+{
+  "id": "ag-20260912-06",
+  "timestamp": "2026-09-12T17:12:00Z",
+  "autonomy_level": 1,
+  "action": "Restore Intro Scroll Gate Before Skip or Completion",
+  "reason": "Restored the strict authored intro scroll gate in IntroExperience: wheel, touch, and keyboard events during signature and video-playing are strictly intercepted and prevented from triggering the handoff or releasing scroll ownership. The showreel retains 100% exclusive control until the user explicitly clicks SKIP INTRO or the video finishes naturally. Only once in State B (video-ended) does scrolling drive the rising Hero overlay over the frozen video frame.",
+  "files_changed": [
+    "components/experience/IntroExperience.tsx"
+  ],
+  "tests_run": [
+    "npm run typecheck",
+    "npm run build"
+  ],
+  "tests_passed": true,
+  "status": "completed",
+  "rollback_plan": "git restore components/experience/IntroExperience.tsx"
+}

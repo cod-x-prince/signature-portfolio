@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion, type MotionValue } from 'framer-motion';
 import { featuredWork } from '@/content/work';
 import { setScrollOwner } from '@/components/navigation/scrollOwnership';
 
@@ -16,16 +16,26 @@ export type IntroState =
 interface IntroExperienceProps {
   onComplete: () => void;
   onHandoffComplete?: () => void;
+  handoffProgress?: MotionValue<number>;
 }
 
-export const IntroExperience: React.FC<IntroExperienceProps> = ({ onComplete, onHandoffComplete }) => {
+export const IntroExperience: React.FC<IntroExperienceProps> = ({
+  onComplete,
+  onHandoffComplete,
+  handoffProgress,
+}) => {
   const [introState, setIntroState] = useState<IntroState>('signature');
   const [isSignatureComplete, setIsSignatureComplete] = useState(false);
   const [isMediaReady, setIsMediaReady] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
   const signatureCompleteRef = useRef<boolean>(false);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const cueRef = useRef<HTMLDivElement>(null);
   const touchStartY = useRef<number | null>(null);
+  const touchStartProgress = useRef<number>(0);
+  const targetProgressRef = useRef<number>(0);
+  const currentProgressRef = useRef<number>(0);
+  const rafIdRef = useRef<number | null>(null);
   const originalOverflowRef = useRef<string>('');
   const hasEnteredRef = useRef<boolean>(false);
   const hasCompletedRef = useRef<boolean>(false);
@@ -35,6 +45,11 @@ export const IntroExperience: React.FC<IntroExperienceProps> = ({ onComplete, on
   const finalizeShowreel = useCallback(() => {
     if (hasCompletedRef.current) return;
     hasCompletedRef.current = true;
+
+    if (rafIdRef.current !== null) {
+      cancelAnimationFrame(rafIdRef.current);
+      rafIdRef.current = null;
+    }
 
     if (videoRef.current) {
       videoRef.current.pause();
@@ -141,73 +156,187 @@ export const IntroExperience: React.FC<IntroExperienceProps> = ({ onComplete, on
     }
   };
 
-  // 7. Handle Video Natural End
-  const handleVideoEnded = () => {
+  // 7. Handle Video Natural End & Frame Freeze
+  const handleVideoEnded = useCallback(() => {
     if (hasCompletedRef.current) return;
     setIntroState('video-ended');
     if (videoRef.current) {
       videoRef.current.pause();
     }
-  };
+  }, []);
 
-  // 8. Non-Passive Wheel & Touch Interception during 'video-ended'
-  useEffect(() => {
-    if (introState !== 'video-ended' || hasCompletedRef.current) return;
+  // Dedicated 60fps RAF loop: lerps currentProgress toward targetProgress with factor 0.16
+  const startRaf = useCallback(() => {
+    if (rafIdRef.current !== null) return;
 
-    // Wheel listener (non-passive to prevent scroll jump)
-    const handleWheel = (e: WheelEvent) => {
-      if (e.deltaY > 20) {
-        e.preventDefault();
-        startHandoff();
+    const tick = () => {
+      const current = currentProgressRef.current;
+      const target = targetProgressRef.current;
+      const diff = target - current;
+
+      // Weighted non-linear interpolation for physical, editorial glide
+      const next = current + diff * 0.16;
+      currentProgressRef.current = next;
+
+      if (handoffProgress) {
+        handoffProgress.set(next);
       }
-    };
 
-    // Touch gesture listeners (upward swipe startY - endY > 30px)
-    const handleTouchStart = (e: TouchEvent) => {
-      touchStartY.current = e.touches[0]?.clientY || null;
-    };
-
-    const handleTouchEnd = (e: TouchEvent) => {
-      if (touchStartY.current === null) return;
-      const endY = e.changedTouches[0]?.clientY || 0;
-      const displacement = touchStartY.current - endY;
-      touchStartY.current = null;
-
-      if (displacement > 30) {
-        startHandoff();
+      // Update cue opacity directly on DOM for zero React re-render overhead
+      if (cueRef.current) {
+        const cueOpacity = Math.max(0, 1 - next * 4.5);
+        cueRef.current.style.opacity = `${cueOpacity}`;
+        cueRef.current.style.pointerEvents = next > 0.05 ? 'none' : 'auto';
       }
+
+      // Reached completion (Hero has covered the entire viewport)
+      if (target >= 1.0 && (1 - next) < 0.002) {
+        currentProgressRef.current = 1.0;
+        if (handoffProgress) {
+          handoffProgress.set(1.0);
+        }
+        rafIdRef.current = null;
+        finalizeShowreel();
+        return;
+      }
+
+      // Settled at intermediate point (sleeps when idle; 0 wasted CPU/GPU)
+      if (Math.abs(diff) < 0.0005) {
+        currentProgressRef.current = target;
+        if (handoffProgress) {
+          handoffProgress.set(target);
+        }
+        rafIdRef.current = null;
+        return;
+      }
+
+      rafIdRef.current = requestAnimationFrame(tick);
     };
 
-    window.addEventListener('wheel', handleWheel, { passive: false });
-    window.addEventListener('touchstart', handleTouchStart, { passive: true });
-    window.addEventListener('touchend', handleTouchEnd, { passive: true });
+    rafIdRef.current = requestAnimationFrame(tick);
+  }, [handoffProgress, finalizeShowreel]);
 
-    return () => {
-      window.removeEventListener('wheel', handleWheel);
-      window.removeEventListener('touchstart', handleTouchStart);
-      window.removeEventListener('touchend', handleTouchEnd);
-    };
-  }, [introState]);
+  // Handoff trigger (smoothly glides to completion when cue is clicked or Enter/Space pressed)
+  const startHandoff = useCallback(() => {
+    if (hasCompletedRef.current) return;
+    targetProgressRef.current = 1.0;
+    startRaf();
+  }, [startRaf]);
 
-  // 9. Handoff animation trigger (used on 'video-ended' manual scroll gesture)
-  const startHandoff = () => {
-    if (hasCompletedRef.current || introState === 'entering-site') return;
-    setIntroState('entering-site');
-    onHandoffComplete?.();
-
-    setTimeout(() => {
-      finalizeShowreel();
-    }, 850);
-  };
-
-  // 10. Skip handler (Produces exact same 'video-ended' hold state with 'SCROLL TO ENTER ↓')
-  const handleSkip = (e?: React.MouseEvent<HTMLButtonElement> | React.KeyboardEvent<HTMLButtonElement>) => {
+  // Skip handler (pauses video at current millisecond, freezes frame, reveals SCROLL TO ENTER prompt)
+  const handleSkip = useCallback((e?: React.MouseEvent<HTMLButtonElement> | React.KeyboardEvent<HTMLButtonElement>) => {
     if (e) {
       e.preventDefault();
       e.stopPropagation();
     }
     handleVideoEnded();
-  };
+  }, [handleVideoEnded]);
+
+  // 8. Authoritative Scroll & Touch Gestures for Scroll-Linked Hero Overlay
+  useEffect(() => {
+    if (hasCompletedRef.current || introState === 'complete') return;
+
+    // Wheel listener (non-passive to prevent native page scrubbing while SHOWREEL owns scroll)
+    const handleWheel = (e: WheelEvent) => {
+      // 1. Always prevent native page scroll and stop propagation while Intro owns the viewport
+      e.preventDefault();
+      e.stopPropagation();
+
+      // 2. BEFORE SKIP / COMPLETION: Gate is strictly LOCKED.
+      // Do NOT start handoff, do NOT pause video, do NOT advance progress.
+      // The showreel retains 100% control of the viewport.
+      if (introState !== 'video-ended') {
+        return;
+      }
+
+      // 3. AFTER SKIP / COMPLETION: Scroll drives the Hero overlay
+      const rawDeltaY = e.deltaY;
+      if (Math.abs(rawDeltaY) < 0.8) return;
+
+      // Bound transition distance to deliberate, consumable pace (~350-550px)
+      const maxDistance = typeof window !== 'undefined'
+        ? Math.max(350, Math.min(window.innerHeight * 0.65, 550))
+        : 450;
+
+      const deltaProgress = rawDeltaY / maxDistance;
+      const newProgress = Math.max(0, Math.min(1, targetProgressRef.current + deltaProgress));
+      targetProgressRef.current = newProgress;
+
+      startRaf();
+    };
+
+    // Touch gesture listeners (supports natural 1:1 finger drag and release momentum)
+    const handleTouchStart = (e: TouchEvent) => {
+      if (introState !== 'video-ended') return;
+      touchStartY.current = e.touches[0]?.clientY || null;
+      touchStartProgress.current = targetProgressRef.current;
+    };
+
+    const handleTouchMove = (e: TouchEvent) => {
+      // Before skip/completion: lock gestures to prevent accidental mobile scroll escape
+      if (introState !== 'video-ended') {
+        if (e.cancelable) e.preventDefault();
+        return;
+      }
+
+      if (touchStartY.current === null) return;
+      const currentY = e.touches[0]?.clientY || 0;
+      const displacement = touchStartY.current - currentY; // positive when swiping up
+
+      const maxDistance = typeof window !== 'undefined'
+        ? Math.max(300, Math.min(window.innerHeight * 0.55, 500))
+        : 400;
+
+      const deltaProgress = displacement / maxDistance;
+      const newProgress = Math.max(0, Math.min(1, touchStartProgress.current + deltaProgress));
+      targetProgressRef.current = newProgress;
+
+      startRaf();
+    };
+
+    const handleTouchEnd = () => {
+      if (introState !== 'video-ended') return;
+      if (touchStartY.current === null) return;
+      touchStartY.current = null;
+
+      // Momentum snapping: if swiped upward more than 20%, commit to completion!
+      if (targetProgressRef.current > 0.20) {
+        targetProgressRef.current = 1.0;
+        startRaf();
+      } else {
+        targetProgressRef.current = 0;
+        startRaf();
+      }
+    };
+
+    // Accessible keyboard controls
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (introState !== 'video-ended') return;
+      if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
+        e.preventDefault();
+        targetProgressRef.current = 1.0;
+        startRaf();
+      } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+        e.preventDefault();
+        targetProgressRef.current = 0;
+        startRaf();
+      }
+    };
+
+    window.addEventListener('wheel', handleWheel, { passive: false, capture: true });
+    window.addEventListener('touchstart', handleTouchStart, { passive: true });
+    window.addEventListener('touchmove', handleTouchMove, { passive: false });
+    window.addEventListener('touchend', handleTouchEnd, { passive: true });
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      window.removeEventListener('wheel', handleWheel, { capture: true });
+      window.removeEventListener('touchstart', handleTouchStart);
+      window.removeEventListener('touchmove', handleTouchMove);
+      window.removeEventListener('touchend', handleTouchEnd);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [introState, startRaf]);
 
   // 11. Single guarded completion handler for signature handwriting animation
   const handleSignatureComplete = () => {
@@ -219,18 +348,9 @@ export const IntroExperience: React.FC<IntroExperienceProps> = ({ onComplete, on
   if (introState === 'complete') return null;
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden bg-[#F3F1EB] pointer-events-auto">
-      {/* Showreel Layer (z-index 50) — Pre-mounted Video & SKIP INTRO Control */}
-      <motion.div
-        className="absolute inset-0 z-10 h-full w-full bg-charcoal"
-        animate={introState === 'entering-site' ? { y: '-100vh', scale: 0.96 } : { y: 0, scale: 1 }}
-        transition={{ duration: 0.85, ease: [0.76, 0, 0.24, 1] }}
-        onAnimationComplete={() => {
-          if (introState === 'entering-site') {
-            onHandoffComplete?.();
-          }
-        }}
-      >
+    <div className="fixed inset-0 z-50 overflow-hidden bg-charcoal pointer-events-auto">
+      {/* Showreel Layer (z-index 10) — Pre-mounted Video & Stationary Frozen Frame */}
+      <div className="absolute inset-0 z-10 h-full w-full bg-charcoal">
         <video
           ref={videoRef}
           src={featuredWork.videoUrl}
@@ -244,7 +364,7 @@ export const IntroExperience: React.FC<IntroExperienceProps> = ({ onComplete, on
           className="h-full w-full object-cover"
         />
 
-        {/* Discreet SKIP INTRO Control on Showreel Layer (z-index 50) — Revealed when loader lifts away */}
+        {/* Discreet SKIP INTRO Control on Showreel Layer — Revealed when loader lifts away */}
         {introState === 'video-playing' && (
           <div className="absolute bottom-8 right-8 z-50 text-off-white mix-blend-difference">
             <button
@@ -261,13 +381,12 @@ export const IntroExperience: React.FC<IntroExperienceProps> = ({ onComplete, on
           </div>
         )}
 
-        {/* SCROLL TO ENTER Prompt when video ends */}
+        {/* SCROLL TO ENTER Prompt when video ends — Fades out as hero rises */}
         {introState === 'video-ended' && (
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="absolute bottom-8 left-0 right-0 z-50 flex flex-col items-center justify-center text-center cursor-pointer pointer-events-auto text-off-white mix-blend-difference"
+          <div
+            ref={cueRef}
             onClick={startHandoff}
+            className="absolute bottom-8 left-0 right-0 z-50 flex flex-col items-center justify-center text-center cursor-pointer pointer-events-auto text-off-white mix-blend-difference transition-opacity duration-150"
           >
             <span className="font-sans text-xs uppercase tracking-[0.3em] font-semibold mb-1 text-off-white">
               SCROLL TO ENTER
@@ -279,9 +398,9 @@ export const IntroExperience: React.FC<IntroExperienceProps> = ({ onComplete, on
             >
               ↓
             </motion.span>
-          </motion.div>
+          </div>
         )}
-      </motion.div>
+      </div>
 
       {/* Signature Loader Surface (z-index 100) — Authoritative SVG with Geometry-Derived Pen Centerline Reveal */}
       <AnimatePresence>
