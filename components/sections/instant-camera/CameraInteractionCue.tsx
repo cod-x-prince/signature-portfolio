@@ -10,22 +10,24 @@ export interface CameraInteractionCueProps {
 }
 
 /**
- * CameraInteractionCue — Subtle, suggestive hand-drawn hint pointing toward the Polaroid shutter button.
+ * CameraInteractionCue — True hand-drawn stroke arrow pointing toward the Polaroid shutter button.
  *
  * Visual Relationship:
  *           click
- *             )
- *              ──→    ● [SHUTTER]
+ *             \
+ *              )
+ *               )
+ *                ──›    ● [SHUTTER]
  *
  * - Anchored directly to .cameraStage in a 1024x682 local SVG coordinate space.
  * - Occupies the empty space immediately to the LEFT of the camera body.
  * - Located slightly above the shutter (Y ~ 222 vs shutter Y = 322).
- * - Shortened organic arrow (~38% reduction) points toward the shutter, terminating ~18px (39 units)
- *   before the physical red shutter button (X: 194 vs button X: 233) without touching it.
- * - Tiny, light directional arrowhead ("look here", not "follow this path").
- * - Thin ~1px visual stroke weight (strokeWidth 1.8 in viewBox).
- * - Small 24px handwritten 'click' label in Playfair Display Italic with subtle -5° tilt.
- * - Resting: subtle, secondary (opacity ~0.58).
+ * - Hand-drawn organic stroke arrow (~72px desktop length, 155 SVG units) with subtle natural wrist
+ *   inflection, terminating ~17px (36 units) before the physical red shutter button (X: 197 vs button X: 233).
+ * - Authentic asymmetrical two-stroke pen arrowhead (upper barb 16u soft curve, lower barb 11u swift flick).
+ * - Delicate ~1.1px desktop stroke weight (strokeWidth 2.4 on shaft, 2.2 upper, 1.8 lower in viewBox).
+ * - Small 24px handwritten 'click' label in Playfair Display Italic with subtle -5° pen tilt.
+ * - Resting: subtle, secondary (opacity ~0.60).
  * - Hover: increases visibility (opacity ~0.90).
  * - Click: gently fades/retracts once a photo is taken.
  */
@@ -39,7 +41,7 @@ export const CameraInteractionCue: React.FC<CameraInteractionCueProps> = ({
     <div
       className="absolute inset-0 w-full h-full pointer-events-none select-none z-30"
       style={{
-        opacity: hasUserClicked ? 0 : isHovered ? 0.90 : 0.58,
+        opacity: hasUserClicked ? 0 : isHovered ? 0.90 : 0.60,
         transform: hasUserClicked
           ? shouldReduceMotion
             ? 'none'
@@ -96,28 +98,24 @@ export const CameraInteractionCue: React.FC<CameraInteractionCueProps> = ({
           </text>
         </g>
 
-        {/* ── Hand-drawn Subtle Arrow: Curves gently and points toward shutter without reaching it ── */}
-        <g stroke="#1A1A1A" strokeLinecap="round" strokeLinejoin="round">
-          {/* Shortened curved arrow shaft (~1px visual weight on desktop) */}
+        {/* ── Hand-drawn Stroke Arrow: Authentic pen gesture with asymmetrical arrowhead ── */}
+        <g stroke="#1A1A1A" strokeLinecap="round" strokeLinejoin="round" fill="none">
+          {/* Organic curved shaft: \ ) ) ── (wrist motion with natural inflection) */}
           <path
-            d="M 56,236 C 66,260 82,295 116,310 C 140,318 166,319 194,319"
+            d="M 55,236 C 60,249 63,264 69,277 C 75,289 83,299 96,307 C 112,315 132,319 156,320 C 172,320.5 186,319.5 197,317.5"
+            strokeWidth="2.4"
+          />
+
+          {/* Asymmetric upper barb: quick pen stroke slanting down to tip (16u, soft curve) */}
+          <path
+            d="M 183,308.5 C 187.5,311.5 192,314.5 197,317.5"
+            strokeWidth="2.2"
+          />
+
+          {/* Asymmetric lower barb: shorter, lighter under-flick (11u, swift lift-off) */}
+          <path
+            d="M 188,325 C 191,322.5 194,320 197,317.5"
             strokeWidth="1.8"
-            strokeDasharray="none"
-            fill="none"
-          />
-
-          {/* Tiny upper barb of arrowhead */}
-          <path
-            d="M 184,313.5 C 187,315.5 190.5,317.5 194,319"
-            strokeWidth="1.6"
-            fill="none"
-          />
-
-          {/* Tiny lower barb of arrowhead */}
-          <path
-            d="M 183.5,324.5 C 187,322.5 190.5,320.5 194,319"
-            strokeWidth="1.6"
-            fill="none"
           />
         </g>
       </svg>
