@@ -1,0 +1,23 @@
+{
+  "id": "ag-20261205-01",
+  "timestamp": "2026-12-05T22:43:00+05:30",
+  "autonomy_level": "user-directed",
+  "action": "Replace static proof screenshot cards in Section 03 (#how-i-work) with lazy-loaded native Instagram Reel embeds and per-reel verified results across 3 project groups (6 Reels total).",
+  "reason": "User provided all 6 Instagram embed codes across the 3 client proof projects and requested adding the video embeds first with additional metrics/data to follow later.",
+  "files_changed": [
+    "content/results.ts",
+    "lib/instagram-embed-loader.ts",
+    "components/how-i-work/InstagramEmbed.tsx",
+    "components/how-i-work/HowIWorkSection.tsx",
+    "app/globals.css",
+    "tests/runner.cjs"
+  ],
+  "tests_run": [
+    "npm run typecheck (not executed: PowerShell 7.7.0 shell stalled at prompt in run_command)",
+    "npm run build (not run due to shell stall)",
+    "npm test (not run due to shell stall)"
+  ],
+  "tests_passed": false,
+  "status": "implemented_pending_local_verification",
+  "rollback_plan": "Restore original content/results.ts, components/how-i-work/HowIWorkSection.tsx, app/globals.css, and tests/runner.cjs, and remove lib/instagram-embed-loader.ts and components/how-i-work/InstagramEmbed.tsx."
+}

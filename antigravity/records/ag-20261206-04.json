@@ -1,0 +1,15 @@
+{
+  "id": "ag-20261206-04",
+  "timestamp": "2026-12-06T04:59:00+05:30",
+  "autonomy_level": "approved_implementation",
+  "action": "Reverse vertical reel scroll direction inside IPhoneShowcase3D and dim environment/clearcoat/diffuse shine by ~50-65% for crisp screenshot visibility",
+  "reason": "User reported I1 (scroll direction inside phone opposite) and I2 (excessive shine obscuring images inside iPhone).",
+  "files_changed": [
+    "components/how-i-work/IPhoneShowcase3D.tsx",
+    "antigravity/records/ag-20261206-04.json"
+  ],
+  "tests_run": [],
+  "tests_passed": null,
+  "status": "awaiting_verification",
+  "rollback_plan": "Revert edits in IPhoneShowcase3D.tsx."
+}

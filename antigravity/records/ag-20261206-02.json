@@ -1,0 +1,17 @@
+{
+  "id": "ag-20261206-02",
+  "timestamp": "2026-12-06T04:51:00+05:30",
+  "autonomy_level": "approved_implementation",
+  "action": "Fix 3D single-mesh GLB front/back orientation, reference zoomed left-edge framing, full-bleed reel feed inside screen, and strict WebGL verification in TEST 7D",
+  "reason": "User approved fix plan after inspecting 07d_proof_iphone_showcase.png which rendered CSS fallback and mismatched zoomed framing due to 15.35MB async load and merged defaultMaterial geometry.",
+  "files_changed": [
+    "components/how-i-work/IPhoneShowcase3D.tsx",
+    "components/how-i-work/HowIWorkSection.tsx",
+    "tests/runner.cjs",
+    "antigravity/records/ag-20261206-02.json"
+  ],
+  "tests_run": [],
+  "tests_passed": null,
+  "status": "awaiting_verification",
+  "rollback_plan": "Restore HowIWorkSection.tsx, IPhoneShowcase3D.tsx, and tests/runner.cjs to commit/record ag-20261206-01 state."
+}

@@ -1,0 +1,17 @@
+{
+  "id": "ag-20261206-05",
+  "timestamp": "2026-12-06T05:11:30+05:30",
+  "autonomy_level": "approved_implementation",
+  "action": "Remove all specular shine from the OLED screen via MeshBasicMaterial while retaining Titanium frame highlights, scale Instagram profile screenshots bezel-to-bezel unstretched, and implement GPU viewport pinning inside HowIWorkSection so scroll reveals all 3 profiles cleanly",
+  "reason": "User reported I1 (screen shine still high), requested bezel-to-bezel fitting of updated public/media/proof/ screenshots, and reported other pictures not revealing on scroll due to SectionTransition will-change-transform breaking CSS sticky.",
+  "files_changed": [
+    "components/how-i-work/IPhoneShowcase3D.tsx",
+    "components/how-i-work/HowIWorkSection.tsx",
+    "tests/runner.cjs",
+    "antigravity/records/ag-20261206-05.json"
+  ],
+  "tests_run": [],
+  "tests_passed": null,
+  "status": "awaiting_verification",
+  "rollback_plan": "Revert edits in IPhoneShowcase3D.tsx, HowIWorkSection.tsx, and tests/runner.cjs."
+}
