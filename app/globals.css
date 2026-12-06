@@ -1,0 +1,56 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --charcoal: #111111;
+  --charcoal-soft: #181818;
+  --charcoal-card: #1f1f1f;
+  --warm-white: #F7F6F2;
+  --warm-white-muted: rgba(247, 246, 242, 0.65);
+  --line-dark: rgba(247, 246, 242, 0.14);
+  --off-white: #F1EEE7;
+  --off-white-soft: #EAE6DE;
+  --text-charcoal: #151515;
+  --line-light: rgba(21, 21, 21, 0.12);
+  --horizon-height: clamp(320px, 38vh, 430px);
+}
+
+.world-soft-white {
+  background-color: var(--off-white);
+  color: var(--text-charcoal);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  position: relative;
+  scrollbar-gutter: stable;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100%;
+  background-color: var(--charcoal);
+  color: var(--warm-white);
+  font-family: var(--font-sans, 'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Custom selection styling */
+::selection {
+  background-color: var(--warm-white);
+  color: var(--charcoal);
+}
+
+/* Accessible focus visible outlines */
+:focus-visible {
+  outline: 2px solid var(--warm-white);
+  outline-offset: 3px;
+}
