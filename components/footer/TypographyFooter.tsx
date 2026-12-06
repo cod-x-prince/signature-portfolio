@@ -1,0 +1,168 @@
+"use client";
+
+import React, { useEffect, useRef, useState } from 'react';
+import { motion, useScroll, useSpring, useTransform, type MotionValue } from 'framer-motion';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
+
+const WORDMARK = 'PARMBEER';
+const LETTERS = WORDMARK.split('');
+const CENTER_INDEX = (LETTERS.length - 1) / 2;
+const PROBE_FONT_SIZE_PX = 100;
+
+interface FooterLetterProps {
+  char: string;
+  index: number;
+  progress: MotionValue<number>;
+  reduceMotion: boolean;
+}
+
+const FooterLetter: React.FC<FooterLetterProps> = ({
+  char,
+  index,
+  progress,
+  reduceMotion,
+}) => {
+  // Symmetric center-outward stagger finishing by 0.88 so outer edges always settle cleanly
+  const distanceRank = Math.floor(Math.abs(index - CENTER_INDEX));
+  const start = 0.04 + distanceRank * 0.095;
+  const end = Math.min(0.88, start + 0.52);
+  const span = end - start;
+
+  // Numeric eased keyframes -> independent per-letter spring -> percentage string
+  const yPctRaw = useTransform(
+    progress,
+    [start, start + span * 0.25, start + span * 0.55, start + span * 0.82, end],
+    [-112, -62, -24, -5, 0]
+  );
+  const smoothYPct = useSpring(yPctRaw, {
+    stiffness: 105,
+    damping: 22,
+    mass: 0.48,
+  });
+  const y = useTransform(smoothYPct, (v) => `${v.toFixed(2)}%`);
+
+  if (reduceMotion) {
+    return (
+      <span className="inline-block overflow-hidden leading-[1.08] py-[0.02em]">
+        <span className="inline-block">{char}</span>
+      </span>
+    );
+  }
+
+  return (
+    <span className="inline-block overflow-hidden leading-[1.08] py-[0.02em]">
+      <motion.span
+        style={{ y }}
+        className="inline-block will-change-transform"
+      >
+        {char}
+      </motion.span>
+    </span>
+  );
+};
+
+/**
+ * Sticky bottom editorial wordmark (`PARMBEER`) whose individual glyphs sweep up
+ * symmetrically from center outward using Framer Motion scroll progress.
+ */
+export const TypographyFooter: React.FC = () => {
+  const footerRef = useRef<HTMLElement>(null);
+  const probeRef = useRef<HTMLSpanElement>(null);
+  const [fittedFontSizePx, setFittedFontSizePx] = useState<number | null>(null);
+  const reduceMotion = useReducedMotion() ?? false;
+
+  // Measure Clash Display wordmark width at 100px and scale proportionally to touch both viewport edges
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+
+    const measureAndFit = () => {
+      const container = footerRef.current;
+      const probe = probeRef.current;
+      if (!container || !probe) return;
+
+      const containerWidth = container.clientWidth;
+      const probeWidth = probe.getBoundingClientRect().width;
+      if (containerWidth > 0 && probeWidth > 0) {
+        const nextSize = (containerWidth / probeWidth) * PROBE_FONT_SIZE_PX;
+        setFittedFontSizePx((prev) =>
+          prev !== null && Math.abs(prev - nextSize) < 0.25 ? prev : nextSize
+        );
+      }
+    };
+
+    measureAndFit();
+
+    let cancelled = false;
+    if (typeof document !== 'undefined' && 'fonts' in document) {
+      document.fonts.ready.then(() => {
+        if (!cancelled) measureAndFit();
+      });
+    }
+
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measureAndFit) : null;
+    if (footerRef.current) ro?.observe(footerRef.current);
+    window.addEventListener('resize', measureAndFit, { passive: true });
+
+    return () => {
+      cancelled = true;
+      ro?.disconnect();
+      window.removeEventListener('resize', measureAndFit);
+    };
+  }, []);
+
+  const { scrollYProgress } = useScroll({
+    target: footerRef,
+    offset: ['start end', 'end end'],
+  });
+
+  return (
+    <footer
+      ref={footerRef}
+      id="contact"
+      role="contentinfo"
+      aria-label="PARMBEER Footer"
+      className="relative z-10 w-full bg-[#111111] px-0 pt-0 pb-2 sm:pb-3 flex items-center justify-center overflow-x-clip select-none"
+    >
+      {/* Off-screen measurement probe mirroring exact letter span layout at 100px */}
+      <span
+        ref={probeRef}
+        aria-hidden="true"
+        style={{ fontSize: `${PROBE_FONT_SIZE_PX}px` }}
+        className="pointer-events-none invisible fixed -top-[9999px] left-0 font-display font-bold leading-[1.08] tracking-[-0.045em] uppercase whitespace-nowrap inline-flex items-baseline"
+      >
+        {LETTERS.map((char, idx) => (
+          <span key={`probe-${char}-${idx}`} className="inline-block leading-[1.08] py-[0.02em]">
+            {char}
+          </span>
+        ))}
+      </span>
+
+      <div className="w-full flex items-center justify-center">
+        <div
+          aria-label={WORDMARK}
+          style={
+            fittedFontSizePx !== null
+              ? { fontSize: `${fittedFontSizePx.toFixed(2)}px` }
+              : undefined
+          }
+          className="w-full font-display font-bold text-[clamp(3.6rem,19.4vw,32rem)] leading-[1.08] tracking-[-0.045em] uppercase text-[#F1EEE7] whitespace-nowrap flex items-center justify-center -mt-[0.09em] -mb-[0.11em]"
+        >
+          <span className="sr-only">{WORDMARK}</span>
+          <span aria-hidden="true" className="inline-flex items-baseline justify-center">
+            {LETTERS.map((char, idx) => (
+              <FooterLetter
+                key={`${char}-${idx}`}
+                char={char}
+                index={idx}
+                progress={scrollYProgress}
+                reduceMotion={reduceMotion}
+              />
+            ))}
+          </span>
+        </div>
+      </div>
+    </footer>
+  );
+};
+
+export default TypographyFooter;

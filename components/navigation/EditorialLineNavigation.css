@@ -1,0 +1,133 @@
+/* Editorial Line Navigation Styling (Surface-Aware Clean Right Rail) */
+
+.editorial-line-nav {
+  --nav-ink: #F1EEE7;
+  --nav-focus: rgba(247, 246, 242, 0.55);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.editorial-line-nav.is-light-surface {
+  --nav-ink: #151515;
+  --nav-focus: rgba(21, 21, 21, 0.55);
+}
+
+/* Individual navigation link item */
+.editorial-nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 10px 0;
+  text-decoration: none;
+  color: var(--nav-ink);
+  outline: none;
+  cursor: pointer;
+  will-change: transform, opacity;
+  transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), color 0.3s ease;
+}
+
+/* Direct Hover Interaction */
+.editorial-nav-item:hover {
+  opacity: 1 !important;
+}
+
+.editorial-nav-item:hover .editorial-nav-label {
+  color: var(--nav-ink);
+  opacity: 1 !important;
+  font-weight: 600;
+  letter-spacing: 0.20em;
+}
+
+.editorial-nav-item:hover .editorial-nav-index {
+  color: var(--nav-ink);
+  opacity: 0.90 !important;
+  font-weight: 500;
+}
+
+/* Focus visible state for keyboard navigation accessibility */
+.editorial-nav-item:focus-visible {
+  outline: 1px solid var(--nav-focus);
+  outline-offset: 4px;
+}
+
+/* Text and index label container (translates leftward)
+ * Movement is interpolated cleanly via RAF pointer proximity / active state.
+ */
+.editorial-nav-content {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  transform: translateX(calc(-1 * var(--item-shift, 0px)));
+  transition: color 0.3s ease;
+}
+
+/* Subtle single active indicator dot (rare brand accent use) */
+.editorial-nav-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 9999px;
+  background-color: #FF8B4D;
+  flex-shrink: 0;
+  opacity: 0;
+  transform: scale(0.4);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.editorial-nav-item.is-active .editorial-nav-dot {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Numerals (01, 02, etc.) */
+.editorial-nav-index {
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--nav-ink);
+  opacity: var(--item-idx-opacity, 0.42);
+  transition: font-weight 0.3s ease, color 0.3s ease;
+  flex-shrink: 0;
+}
+
+.editorial-nav-item.is-active .editorial-nav-index {
+  color: var(--nav-ink);
+  opacity: 0.92;
+  font-weight: 500;
+}
+
+/* Label text (ABOUT, WORK, HOW I WORK, etc.) */
+.editorial-nav-label {
+  font-family: var(--font-sans, sans-serif);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--nav-ink);
+  opacity: var(--item-opacity, 0.5);
+  transition: letter-spacing 0.3s ease, font-weight 0.3s ease, color 0.3s ease;
+  white-space: nowrap;
+}
+
+.editorial-nav-item.is-active .editorial-nav-label {
+  color: var(--nav-ink);
+  opacity: 1;
+  font-weight: 600;
+  letter-spacing: 0.20em;
+}
+
+/* Media query for reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .editorial-nav-content {
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .editorial-nav-item,
+  .editorial-nav-dot {
+    transition: none !important;
+  }
+}

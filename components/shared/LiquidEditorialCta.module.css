@@ -1,0 +1,177 @@
+.ctaWrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+}
+
+.clipSvg {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.liquidButton {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 50px;
+  padding: 0 26px;
+  border-radius: 9999px;
+  border: 1px solid rgba(241, 238, 231, 0.22);
+  background: rgba(21, 21, 21, 0.5);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #F1EEE7;
+  text-decoration: none;
+  font-family: var(--font-sans, 'Satoshi', sans-serif);
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  overflow: hidden;
+  user-select: none;
+  box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+  pointer-events: auto;
+  /* CRITICAL: No translate on hover! Hit-box remains 100% stationary to prevent mouse oscillation */
+  transition: border-color 300ms cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 300ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.liquidButton:hover {
+  border-color: rgba(241, 238, 231, 0.45);
+}
+
+.liquidButton:active {
+  transform: translateY(0.5px) scale(0.99);
+  transition-duration: 80ms;
+}
+
+.liquidButton:focus-visible {
+  outline: 2px solid #F1EEE7;
+  outline-offset: 3px;
+}
+
+/* ── Layer 1: Base Content (Warm Ivory on Near-Black) ── */
+.baseContent {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #F1EEE7;
+  white-space: nowrap;
+  pointer-events: none; /* Never intercept pointer events */
+}
+
+.label {
+  display: inline-block;
+  line-height: 1;
+  pointer-events: none;
+}
+
+/* ── Layer 2: Organic Liquid Reveal Layer (Deep Charcoal on Warm Ivory) ── */
+.liquidLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none; /* Never intercept pointer events */
+  background-color: #F1EEE7;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 26px;
+  color: #151515;
+  box-sizing: border-box;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.labelCharcoal {
+  display: inline-block;
+  line-height: 1;
+  color: #151515;
+  pointer-events: none;
+}
+
+/* ── Diagonal Arrow Vector ── */
+.arrow {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  stroke: #F1EEE7;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.arrowCharcoal {
+  stroke: #151515;
+}
+
+/* ── Light Surface Variant (for #F1EEE7 Editorial Canvases) ── */
+.liquidButtonLight {
+  border-color: rgba(21, 21, 21, 0.18);
+  background: #151515;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  color: #F1EEE7;
+}
+
+.liquidButtonLight:hover {
+  border-color: #151515;
+}
+
+.liquidButtonLight:focus-visible {
+  outline: 2px solid #151515;
+  outline-offset: 3px;
+}
+
+.liquidLayerAccent {
+  background-color: #EAE6DE;
+  color: #151515;
+}
+
+/* ── Compact Variant (inline with editorial mono links) ── */
+.liquidButtonCompact {
+  height: 36px;
+  padding: 0 16px;
+  font-family: monospace;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+}
+
+.liquidLayerCompact {
+  padding: 0 16px;
+}
+
+/* ── Responsive Mobile Adjustments ── */
+@media (max-width: 767px) {
+  .liquidButton {
+    height: 48px;
+    padding: 0 20px;
+    font-size: 0.8125rem;
+  }
+
+  .liquidButtonCompact {
+    height: 36px;
+    padding: 0 16px;
+    font-size: 0.78rem;
+  }
+
+  .liquidLayer {
+    padding: 0 20px;
+  }
+
+  .liquidLayerCompact {
+    padding: 0 16px;
+  }
+}
