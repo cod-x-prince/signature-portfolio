@@ -97,7 +97,7 @@ Production web application for **Parmbeer Singh** (`parmbeeredits.com`), featuri
 │   ├── navigation.ts                   # Right-rail section items (`editorialNavItems`)
 │   ├── results.ts                      # Verified Proof client profiles (`clientProofProfiles`)
 │   ├── site.ts                         # Personal bio, greetings, services, experience & contact URLs
-│   └── work.ts                         # Selected Work project entries (`workProjects`)
+│   └── work.ts                         # Selected Work project entries (`portfolioWork`)
 ├── hooks/
 │   ├── useIsClient.ts                  # Hydration-safe `useSyncExternalStore` client check
 │   └── useReducedMotion.ts             # Live `prefers-reduced-motion` hook + URL testing overrides
@@ -123,7 +123,7 @@ Production web application for **Parmbeer Singh** (`parmbeeredits.com`), featuri
 All editorial copy, projects, client stats, and contact channels live in `content/`:
 
 - **Identity & Contact (`content/site.ts`):** Update `founderProfile` (60-language greetings, bio paragraphs, services, experience rows, portrait URL) and `siteConfig` (Cal.com URL, Instagram handle, WhatsApp number, email).
-- **Selected Work (`content/work.ts`):** Edit `workProjects` (titles, client roles, deliverables, video/poster paths, narrative metadata).
+- **Selected Work (`content/work.ts`):** Edit `portfolioWork` (titles, client roles, deliverables, video/poster paths, narrative metadata).
 - **Verified Proof (`content/results.ts`):** Update `clientProofProfiles` (metrics, Instagram handles, verified reel links, phone screen images).
 - **Navigation Rail (`content/navigation.ts`):** Adjust `editorialNavItems` labels and target `#section` IDs.
 
