@@ -228,7 +228,7 @@ export const SmoothScrollProvider: React.FC<SmoothScrollProviderProps> = ({ chil
       const maxY = getMaxScrollY();
       targetYRef.current = Math.max(0, Math.min(maxY, targetYRef.current));
 
-      let nextY = currentYRef.current;
+      let nextY: number;
 
       // 1. Programmatic easeInOutQuart scroll (navigation links, Proof paging, sheet reset)
       if (programmaticRef.current) {

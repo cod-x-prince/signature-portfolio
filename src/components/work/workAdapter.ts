@@ -1,4 +1,4 @@
-import { portfolioWork, WorkItem } from '@/content/work';
+import { portfolioWork, type WorkItem } from '@/content/work';
 
 export interface FormattedWorkItem extends WorkItem {
   index: number;

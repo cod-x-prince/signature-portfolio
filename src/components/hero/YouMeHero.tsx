@@ -1,13 +1,11 @@
 "use client";
 
-import React, { useRef, useState, useEffect, useCallback } from 'react';
-import dynamic from 'next/dynamic';
+import React, { Suspense, lazy, useRef, useState, useEffect, useCallback } from 'react';
 import { useInView, motion } from 'framer-motion';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { useIsClient } from '@/hooks/useIsClient';
 
-const PatternWaves = dynamic(() => import('@/components/backgrounds/PatternWaves'), {
-  ssr: false,
-});
+const PatternWaves = lazy(() => import('@/components/backgrounds/PatternWaves'));
 import { YouMeIntersectionDesktop } from './YouMeIntersectionDesktop';
 import { YouMeIntersectionMobile } from './YouMeIntersectionMobile';
 import { LiquidEditorialCta } from '@/components/shared/LiquidEditorialCta';
@@ -15,7 +13,7 @@ import {
   YOU_STRENGTHS,
   ME_CONTRIBUTIONS,
   INTERSECTION_OUTCOMES,
-  AnimationPhase,
+  type AnimationPhase,
 } from './types';
 import styles from './YouMeHero.module.css';
 
@@ -35,6 +33,7 @@ export const YouMeHero: React.FC<YouMeHeroProps> = ({
   const sectionRef = useRef<HTMLElement>(null);
   const timerIdsRef = useRef<NodeJS.Timeout[]>([]);
   const prefersReducedMotion = useReducedMotion();
+  const isClient = useIsClient();
   const isReducedRef = useRef<boolean>(false);
   const runCycleRef = useRef<() => void>(() => {});
 
@@ -125,20 +124,22 @@ export const YouMeHero: React.FC<YouMeHeroProps> = ({
     >
       {/* PatternWaves Interactive WebGL Background — deferred until handoff cover-up settles */}
       <div className={styles.wavesBackground} aria-hidden="true">
-        {isHandoffComplete && (
-          <PatternWaves
-            preset="silk"
-            color="#ffffff"
-            backgroundColor="#000000"
-            fade="edges"
-            interactive
-            cursorSize={50}
-            cursorStrength={0.6}
-            speed={0.12}
-            direction={0}
-            paused={effectivePhase === 'reduced'}
-            opacity={0.65}
-          />
+        {isClient && isHandoffComplete && (
+          <Suspense fallback={null}>
+            <PatternWaves
+              preset="silk"
+              color="#ffffff"
+              backgroundColor="#000000"
+              fade="edges"
+              interactive
+              cursorSize={50}
+              cursorStrength={0.6}
+              speed={0.12}
+              direction={0}
+              paused={effectivePhase === 'reduced'}
+              opacity={0.65}
+            />
+          </Suspense>
         )}
       </div>
 

@@ -4,32 +4,40 @@
   "version": "2.0.0",
   "type": "module",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "start": "astro preview",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "astro check && tsc --noEmit",
     "test": "node tests/runner.cjs"
   },
   "dependencies": {
+    "@astrojs/react": "^7.1.0",
+    "@fontsource/playfair-display": "^5.3.1",
+    "astro": "^7.4.1",
     "framer-motion": "^11.11.17",
-    "next": "^16.5.0",
     "ogl": "^1.0.11",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@eslint/js": "^10.0.1",
     "@types/node": "^22.9.0",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@types/three": "^0.187.0",
     "autoprefixer": "^10.4.20",
-    "eslint": "^9.39.5",
-    "eslint-config-next": "^16.5.0",
+    "eslint": "^10.16.0",
+    "eslint-plugin-astro": "^3.2.3",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
     "postcss": "^8.4.47",
     "puppeteer-core": "^25.16.0",
     "tailwindcss": "^3.4.15",
-    "typescript": "^5.6.3"
+    "typescript": "^5.6.3",
+    "typescript-eslint": "^8.74.0"
   }
 }

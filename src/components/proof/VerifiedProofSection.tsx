@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useState, useCallback, useRef, useEffect } from 'react';
-import dynamic from 'next/dynamic';
+import React, { Suspense, lazy, useState, useCallback, useRef, useEffect } from 'react';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { useIsClient } from '@/hooks/useIsClient';
 import { useSmoothScroll } from '@/components/providers/SmoothScrollProvider';
@@ -10,24 +9,22 @@ import { clientProofProfiles } from '@/content/results';
 import { WorkEditorialDivider } from '@/components/shared/WorkEditorialDivider';
 import { ProofClientCard } from './ProofClientCard';
 
-const IPhoneShowcase3D = dynamic(
-  () => import('./IPhoneShowcase3D').then((m) => m.IPhoneShowcase3D),
-  {
-    ssr: false,
-    loading: () => (
-      <div
-        aria-live="polite"
-        className="w-full h-full flex items-end justify-start pl-6 sm:pl-10 pb-12 pointer-events-none"
-      >
-        <div className="flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-[#18181c]/90 border border-white/10">
-          <span className="w-2 h-2 rounded-full bg-[#FF8B4D] animate-pulse" />
-          <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-[#F1EEE7]/70">
-            Loading 3D iPhone Model…
-          </span>
-        </div>
-      </div>
-    ),
-  }
+const IPhoneShowcase3D = lazy(() =>
+  import('./IPhoneShowcase3D').then((m) => ({ default: m.IPhoneShowcase3D }))
+);
+
+const iPhoneLoadingFallback = (
+  <div
+    aria-live="polite"
+    className="w-full h-full flex items-end justify-start pl-6 sm:pl-10 pb-12 pointer-events-none"
+  >
+    <div className="flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-[#18181c]/90 border border-white/10">
+      <span className="w-2 h-2 rounded-full bg-[#FF8B4D] animate-pulse" />
+      <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-[#F1EEE7]/70">
+        Loading 3D iPhone Model…
+      </span>
+    </div>
+  </div>
 );
 
 const STEP_WHEEL_THRESHOLD_PX = 140;
@@ -373,14 +370,20 @@ export const VerifiedProofSection: React.FC = () => {
             <div className="w-full h-full grid grid-cols-1 lg:grid-cols-12 items-stretch gap-6 lg:gap-10">
               {/* LEFT / BOTTOM-LEFT ZONE: Full-Height Zoomed Hero 3D iPhone Cropped at Bottom */}
               <div className="lg:col-span-6 relative h-[470px] sm:h-[560px] lg:h-full min-h-[470px] flex items-end justify-start overflow-hidden">
-                <IPhoneShowcase3D
-                  profiles={clientProofProfiles}
-                  activeIndex={activeIndex}
-                  scrollProgressRef={scrollProgressRef}
-                  isDesktop={isDesktop}
-                  reduceMotion={effectiveReduceMotion}
-                  onSelectProfile={handleSelectProfile}
-                />
+                {isMounted ? (
+                  <Suspense fallback={iPhoneLoadingFallback}>
+                    <IPhoneShowcase3D
+                      profiles={clientProofProfiles}
+                      activeIndex={activeIndex}
+                      scrollProgressRef={scrollProgressRef}
+                      isDesktop={isDesktop}
+                      reduceMotion={effectiveReduceMotion}
+                      onSelectProfile={handleSelectProfile}
+                    />
+                  </Suspense>
+                ) : (
+                  iPhoneLoadingFallback
+                )}
               </div>
 
               {/* RIGHT ZONE: Scroll-Synchronized Proof Readouts for All 3 Profiles */}

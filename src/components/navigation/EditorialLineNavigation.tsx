@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
-import { editorialNavItems, EditorialNavItem } from '@/content/navigation';
+import { editorialNavItems, type EditorialNavItem } from '@/content/navigation';
 import { useActiveSection } from './useActiveSection';
 import { ConnectWithMe } from './ConnectWithMe';
 import { useSmoothScroll } from '@/components/providers/SmoothScrollProvider';

@@ -1,7 +1,6 @@
 "use client";
 
 import React from 'react';
-import Image from 'next/image';
 import { founderProfile, siteConfig, type FounderExperience, type FounderService } from '@/content/site';
 import { LiquidEditorialCta } from '@/components/shared/LiquidEditorialCta';
 import { MultilingualGreetingWipe } from './MultilingualGreetingWipe';
@@ -162,14 +161,13 @@ export const HelloAboutPanel: React.FC<HelloAboutPanelProps> = ({
             <span aria-hidden="true" className="pointer-events-none absolute -bottom-[7px] -right-[7px] w-[14px] h-[14px] border-b border-r border-text-charcoal" />
 
             {showPortraitImage ? (
-              <Image
+              <img
                 src={founderProfile.portraitUrl}
                 alt={founderProfile.portraitAlt}
-                fill
-                sizes="(max-width: 639px) 205px, (max-width: 1279px) 195px, 260px"
                 onError={onPortraitError}
-                className="object-cover object-[50%_15%] block"
-                priority
+                loading="eager"
+                decoding="async"
+                className="absolute inset-0 w-full h-full object-cover object-[50%_15%] block"
               />
             ) : (
               <div

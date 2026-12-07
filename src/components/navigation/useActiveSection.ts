@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from 'react';
-import { usePathname } from 'next/navigation';
+import { useIsClient } from '@/hooks/useIsClient';
 import { editorialNavItems } from '@/content/navigation';
 
 export type ScrollDirection = 'up' | 'down' | 'idle';
@@ -12,7 +12,8 @@ interface UseActiveSectionReturn {
 }
 
 export const useActiveSection = (sectionIds: string[]): UseActiveSectionReturn => {
-  const pathname = usePathname();
+  const isClient = useIsClient();
+  const pathname = isClient ? window.location.pathname : '/';
   const initialSection = sectionIds[0] || 'intro';
   const [activeSection, setActiveSection] = useState<string>(initialSection);
   const [scrollDirection, setScrollDirection] = useState<ScrollDirection>('idle');

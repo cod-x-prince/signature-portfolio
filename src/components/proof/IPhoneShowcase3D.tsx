@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from 'react';
-import NextImage from 'next/image';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
@@ -760,12 +759,11 @@ export const IPhoneShowcase3D: React.FC<IPhoneShowcase3DProps> = ({
               onClick={() => onSelectProfile?.(activeIndex)}
               className="relative flex-1 min-h-0 w-full rounded-[24px] overflow-hidden bg-black focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF8B4D]"
             >
-              <NextImage
+              <img
                 src={activeProfile.imageUrl}
                 alt={`${activeProfile.clientName} Instagram proof`}
-                fill
-                sizes="360px"
-                className="object-contain"
+                decoding="async"
+                className="absolute inset-0 w-full h-full object-contain"
               />
             </button>
           </div>
