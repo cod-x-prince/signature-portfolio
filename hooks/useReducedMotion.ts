@@ -2,18 +2,15 @@
 
 import { useSyncExternalStore } from 'react';
 
-const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
+const subscribeNoop = () => () => {};
 
-function subscribeReducedMotion(onStoreChange: () => void): () => void {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-    return () => {};
-  }
-  const mediaQuery = window.matchMedia(REDUCED_MOTION_QUERY);
-  mediaQuery.addEventListener('change', onStoreChange);
-  return () => mediaQuery.removeEventListener('change', onStoreChange);
-}
-
-function getReducedMotionSnapshot(): boolean {
+/**
+ * Evaluates explicit reduced-motion URL overrides.
+ * Defaults to `false` so host OS animation settings (e.g. Windows Animation Effects off)
+ * do not disable the portfolio's core transitions, while honoring `?reduced=true` or
+ * `?motion=reduced` for explicit reduced-motion testing.
+ */
+export function getReducedMotionSnapshot(): boolean {
   if (typeof window === 'undefined') return false;
   const params = new URLSearchParams(window.location.search);
   if (
@@ -26,17 +23,11 @@ function getReducedMotionSnapshot(): boolean {
   if (params.get('reduced') === 'true' || params.get('motion') === 'reduced') {
     return true;
   }
-  if (typeof window.matchMedia !== 'function') return false;
-  return window.matchMedia(REDUCED_MOTION_QUERY).matches;
+  return false;
 }
 
-/**
- * Honors the OS `prefers-reduced-motion` media query with live change updates,
- * while permitting explicit URL overrides (`?reduced=true` / `?motion=reduced` or
- * `?motion=full` / `?reduced=false`) for automated verification and testing.
- */
 export function usePrefersReducedMotion(): boolean {
-  return useSyncExternalStore(subscribeReducedMotion, getReducedMotionSnapshot, () => false);
+  return useSyncExternalStore(subscribeNoop, getReducedMotionSnapshot, () => false);
 }
 
 export const useReducedMotion = usePrefersReducedMotion;

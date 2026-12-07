@@ -118,16 +118,3 @@
   font-weight: 600;
   letter-spacing: 0.20em;
 }
-
-/* Media query for reduced motion */
-@media (prefers-reduced-motion: reduce) {
-  .editorial-nav-content {
-    transform: none !important;
-    transition: none !important;
-  }
-
-  .editorial-nav-item,
-  .editorial-nav-dot {
-    transition: none !important;
-  }
-}

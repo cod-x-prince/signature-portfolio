@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import type { CSSProperties } from 'react';
 import { Renderer, Program, Mesh, Triangle, RenderTarget, Texture } from 'ogl';
+import { getReducedMotionSnapshot } from '@/hooks/useReducedMotion';
 
 type SurfacePreset = 'silk' | 'ocean' | 'pond' | 'lines' | 'terminal' | 'mesh';
 type PatternKind = 'dot' | 'square' | 'plus' | 'line' | 'glyph';
@@ -674,7 +675,7 @@ const PatternWaves = ({
       })
     });
 
-    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const reducedMotion = getReducedMotionSnapshot();
 
     let width = 1;
     let height = 1;
