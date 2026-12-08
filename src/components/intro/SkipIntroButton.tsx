@@ -1,12 +1,17 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { LiquidGlassNotch } from '@/components/hello/LiquidGlassNotch';
 
 export interface SkipIntroButtonProps {
   onSkip: () => void;
 }
 
 export const SkipIntroButton: React.FC<SkipIntroButtonProps> = ({ onSkip }) => {
+  const shouldReduceMotion = useReducedMotion() ?? false;
+  const [pointerRatio, setPointerRatio] = useState({ x: 0.5, y: 0.2 });
+
   const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
     e.stopPropagation();
@@ -25,37 +30,46 @@ export const SkipIntroButton: React.FC<SkipIntroButtonProps> = ({ onSkip }) => {
     <div
       style={{
         position: 'absolute',
+        left: '50%',
+        transform: 'translateX(-50%)',
         bottom: 'max(clamp(24px, 4vh, 40px), calc(env(safe-area-inset-bottom, 0px) + 16px))',
-        right: 'max(clamp(24px, 4vw, 40px), calc(env(safe-area-inset-right, 0px) + 16px))',
+        width: 'clamp(198px, 18vw, 224px)',
+        height: '44px',
         zIndex: 60,
-        mixBlendMode: 'difference',
         pointerEvents: 'auto',
       }}
-      className="text-white"
     >
       <button
         type="button"
         id="skip-intro-button"
         data-testid="skip-intro-btn"
-        aria-label="Skip introduction and proceed to site"
+        aria-label="Skip showreel and proceed to site"
         onClick={handleClick}
         onKeyDown={handleKeyDown}
-        className="group relative inline-flex items-center justify-center rounded-full border border-white/40 hover:border-white bg-transparent px-5 py-2.5 font-sans text-xs uppercase tracking-widest text-white transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer min-h-[44px] min-w-[44px]"
-        style={{
-          backgroundColor: 'transparent',
-          color: '#FFFFFF',
-          mixBlendMode: 'difference',
+        onMouseMove={(e) => {
+          if (shouldReduceMotion) return;
+          const rect = e.currentTarget.getBoundingClientRect();
+          setPointerRatio({
+            x: Math.max(0, Math.min(1, (e.clientX - rect.left) / (rect.width || 1))),
+            y: Math.max(0, Math.min(1, (e.clientY - rect.top) / (rect.height || 1))),
+          });
         }}
+        onMouseLeave={() => setPointerRatio({ x: 0.5, y: 0.2 })}
+        className="group relative block w-full h-full rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F7F6F2]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-black cursor-pointer"
       >
-        <span className="relative flex items-center gap-1.5 font-medium pointer-events-none text-white">
-          SKIP INTRO
-          <span
-            aria-hidden="true"
-            className="text-[10px] text-white opacity-80 transition-transform duration-150 group-hover:translate-x-0.5"
-          >
-            ↵
-          </span>
-        </span>
+        <LiquidGlassNotch
+          label="SKIP SHOWREEL"
+          isOpen={false}
+          shouldReduceMotion={shouldReduceMotion}
+          pointerRatio={pointerRatio}
+          width={216}
+          height={44}
+          radius={22}
+          bevelWidth={17}
+          refractionScale={38}
+          chromaticSpread={10}
+          srOnlyText=""
+        />
       </button>
     </div>
   );
