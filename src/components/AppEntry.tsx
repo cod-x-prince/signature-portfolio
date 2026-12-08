@@ -6,6 +6,7 @@ import { IntroExperience } from '@/components/intro/IntroExperience';
 import { PortfolioHome } from '@/components/PortfolioHome';
 import { SmoothScrollProvider } from '@/components/providers/SmoothScrollProvider';
 import { AppErrorBoundary } from '@/components/shared/AppErrorBoundary';
+import { CookieConsentBanner } from '@/components/shared/CookieConsentBanner';
 
 type AppExperiencePhase = 'INTRO_AND_SHOWREEL' | 'HANDOFF' | 'HOMEPAGE_ACTIVE';
 
@@ -102,6 +103,8 @@ export function AppEntry() {
                 />
               </motion.div>
             )}
+
+            <CookieConsentBanner isReady={phase === 'HOMEPAGE_ACTIVE'} />
           </main>
         </SmoothScrollProvider>
       </MotionConfig>
