@@ -1,56 +1,70 @@
-# PARMBEER SINGH — Creative Direction & Content Systems Portfolio
+# Parmbeer Singh — Creative Direction & Content Portfolio
 
-> **I don't just edit videos. I help founders communicate ideas that deserve to be understood.**
+> I help founders turn strong ideas into clear, memorable content.
 
-Live site: **[Parmbeer ^⁠_⁠^](https://parmbeersingh.vercel.app/)**
+A custom portfolio experience for creative direction, content systems, and short-form video. Built to make the work easy to explore and the next step easy to take.
 
----
-
-## Interactive Demo
-
-**[Launch Interactive Walkthrough on Supademo →](https://app.supademo.com/demo/cmxeyffsp02s8qmp96spz3kwe?utm_source=link)**
-
-> *Interactive walkthrough covering the calligraphic intro, WebGL hero, pull-down HELLO identity shutter, 5-column Selected Work exhibition, and scroll-synchronized 3D iPhone proof stage.*
+**[Visit the live portfolio](https://parmbeersingh.vercel.app/)** · **[Explore the interactive walkthrough](https://app.supademo.com/demo/cmxeyffsp02s8qmp96spz3kwe?utm_source=link)**
 
 ---
 
-## Highlights
+## The experience
 
-- **Calligraphic Intro & Showreel Handoff** — Opens with a custom SVG signature reveal over a full-bleed showreel, transitioning seamlessly into the main experience.
-- **YOU × ME Partnership Hero** — Interactive WebGL wave backdrop paired with an animated Venn-diagram centerpiece (`Visibility`, `Trust`, `Sales`) and a liquid-wipe booking CTA.
-- **HELLO Identity Shutter** — Optical liquid-glass notch (`HELLO` / `CLOSE`) that pulls down a 3-column editorial bio, services, experience, and direct contact panel with a 60-language greeting wipe.
-- **Selected Work Exhibition** — 5-project horizontal expanding gallery on desktop and accordion on mobile with instant 9:16 video previews.
-- **Verified Proof 3D Stage** — Interactive 3D iPhone 14 Pro showcasing real client Instagram Reels alongside bidirectional counting metrics (`145K+`, `20K+`, `8.5K+`) and smart typewriting case studies.
-- **Quick Connect Drawer** — Slide-up contact drawer with direct Cal.com booking, WhatsApp, email, and project inquiry form.
+The portfolio pairs editorial storytelling with interactive visuals to introduce the work, show how it performs, and make it simple to connect.
 
----
+- **Signature opening** — A custom calligraphic reveal hands off to a full-screen showreel.
+- **Partnership-led hero** — An interactive WebGL backdrop and animated *Visibility × Trust × Sales* centerpiece frame the value proposition.
+- **Interactive identity panel** — A pull-down “HELLO” shutter reveals the bio, services, experience, and contact details.
+- **Selected work** — A five-project exhibition adapts from an expanding desktop gallery to a mobile accordion, with vertical video previews.
+- **Proof in context** — A scroll-synchronized 3D iPhone stage presents client Reels, performance metrics, and case-study copy.
+- **Quick connect** — A contact drawer links to booking, WhatsApp, email, and a project inquiry form.
 
-## Tech Stack
+## Built with
 
-- **Framework:** Astro + React 18 + TypeScript
-- **Styling:** Tailwind CSS + self-hosted `Clash Display`, `Satoshi`, and `Playfair Display`
-- **Motion & 3D:** Framer Motion, Three.js, and OGL
-- **Hosting:** Vercel
+| Area | Tools |
+| --- | --- |
+| Framework | Astro, React 18, TypeScript |
+| Styling | Tailwind CSS, self-hosted Clash Display and Satoshi, Playfair Display |
+| Animation and 3D | Framer Motion, Three.js, OGL |
+| Deployment | Vercel |
 
----
+## Run locally
 
-## Local Development
+**Requirements:** Node.js and npm.
 
 ```bash
-npm install
+git clone https://github.com/cod-x-prince/signature-portfolio.git
+cd signature-portfolio
+npm ci
 npm run dev
 ```
 
-Build for production:
+Open the local URL printed by Astro to view the site. To create and preview a production build:
 
 ```bash
 npm run build
+npm run preview
 ```
 
----
+### Project checks
 
-## Connect
+```bash
+npm run lint       # ESLint
+npm run typecheck  # Astro and TypeScript checks
+npm test           # Project test runner
+```
 
-- **Book a Call:** [cal.com/parmbeer-edits](https://cal.com/parmbeer-edits)
+## Project structure
+
+```text
+src/       Application pages, components, styles, and supporting code
+public/    Static assets, media, fonts, and 3D models
+ docs/     Project notes and implementation documentation
+ tests/    Test runner and test files
+```
+
+## Get in touch
+
+- **Book a call:** [cal.com/parmbeer-edits](https://cal.com/parmbeer-edits)
 - **Instagram:** [@parmbeer.creates](https://instagram.com/parmbeer.creates)
 - **Email:** [parmbeeredits@gmail.com](mailto:parmbeeredits@gmail.com)
