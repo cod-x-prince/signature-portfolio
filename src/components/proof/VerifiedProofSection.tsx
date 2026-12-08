@@ -348,8 +348,6 @@ export const VerifiedProofSection: React.FC = () => {
           style={{
             position: isMounted && isDesktop ? 'sticky' : undefined,
             top: isMounted && isDesktop ? 0 : undefined,
-            background:
-              'radial-gradient(ellipse 68% 85% at 24% 62%, rgba(255,255,255,0.13) 0%, rgba(28,28,32,0.58) 44%, rgba(17,17,17,1) 82%)',
           }}
         >
           {/* Editorial Top Hairline framed inside the 100svh stage so the entire Proof section sits within one viewport */}
@@ -389,17 +387,28 @@ export const VerifiedProofSection: React.FC = () => {
               {/* RIGHT ZONE: Scroll-Synchronized Proof Readouts for All 3 Profiles */}
               <div className="lg:col-span-6 flex flex-col justify-center py-4 sm:py-6 lg:py-8 min-w-0">
                 <div className="relative w-full lg:h-full lg:min-h-[400px] flex flex-col justify-center overflow-hidden">
-                  {clientProofProfiles.map((profile, idx) => (
+                  {isDesktop ? (
                     <ProofClientCard
-                      key={profile.id}
-                      profile={profile}
-                      index={idx}
+                      profile={clientProofProfiles[activeIndex] ?? clientProofProfiles[0]}
+                      index={activeIndex}
                       activeIndex={activeIndex}
-                      isDesktop={isDesktop}
+                      isDesktop={true}
                       reduceMotion={effectiveReduceMotion}
                       stepDurationSec={STEP_DURATION_SEC}
                     />
-                  ))}
+                  ) : (
+                    clientProofProfiles.map((profile, idx) => (
+                      <ProofClientCard
+                        key={profile.id}
+                        profile={profile}
+                        index={idx}
+                        activeIndex={activeIndex}
+                        isDesktop={false}
+                        reduceMotion={effectiveReduceMotion}
+                        stepDurationSec={STEP_DURATION_SEC}
+                      />
+                    ))
+                  )}
                 </div>
               </div>
             </div>
