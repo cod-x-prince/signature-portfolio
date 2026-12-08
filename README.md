@@ -57,10 +57,10 @@ npm test           # Project test runner
 ## Project structure
 
 ```text
-src/       Application pages, components, styles, and supporting code
-public/    Static assets, media, fonts, and 3D models
- docs/     Project notes and implementation documentation
- tests/    Test runner and test files
+src/      Application pages, components, styles, and supporting code
+public/   Static assets, media, fonts, and 3D models
+docs/     Project notes and implementation documentation
+tests/    Test runner and test files
 ```
 
 ## Get in touch
