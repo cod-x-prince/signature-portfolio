@@ -25,8 +25,8 @@ export const SkipIntroButton: React.FC<SkipIntroButtonProps> = ({ onSkip }) => {
     <div
       style={{
         position: 'absolute',
-        bottom: 'clamp(24px, 4vh, 40px)',
-        right: 'clamp(24px, 4vw, 40px)',
+        bottom: 'max(clamp(24px, 4vh, 40px), calc(env(safe-area-inset-bottom, 0px) + 16px))',
+        right: 'max(clamp(24px, 4vw, 40px), calc(env(safe-area-inset-right, 0px) + 16px))',
         zIndex: 60,
         mixBlendMode: 'difference',
         pointerEvents: 'auto',

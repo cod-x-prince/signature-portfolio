@@ -279,7 +279,7 @@ export function IntroExperience({
 
   return (
     <div
-      className={`fixed inset-0 ${isHandoffUnderlay ? 'z-10 pointer-events-none' : 'z-50'} w-full h-full overflow-hidden bg-[#111111] select-none ${className}`}
+      className={`fixed inset-0 ${isHandoffUnderlay ? 'z-10 pointer-events-none' : 'z-50'} w-full h-[100dvh] overflow-hidden bg-[#111111] select-none ${className}`}
       role="region"
       aria-label="Portfolio Introduction Experience"
     >

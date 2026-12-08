@@ -56,7 +56,13 @@ export function ShowreelLayer({
 
   return (
     <div
-      className={`absolute inset-0 w-full h-full overflow-hidden bg-[#111111] ${className}`}
+      className={`absolute inset-0 w-full h-full flex items-center justify-center overflow-hidden bg-[#111111] ${className}`}
+      style={{
+        paddingTop: 'env(safe-area-inset-top, 0px)',
+        paddingRight: 'env(safe-area-inset-right, 0px)',
+        paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+        paddingLeft: 'env(safe-area-inset-left, 0px)',
+      }}
       aria-hidden="true"
     >
       {/* Background radial gradient to prevent raw black flash */}
@@ -80,7 +86,7 @@ export function ShowreelLayer({
         onError={handleVideoError}
         onEnded={onEnded}
         tabIndex={-1}
-        className="absolute inset-0 w-full h-full object-cover z-[1] select-none pointer-events-none"
+        className="relative w-full h-full max-w-full max-h-full object-contain md:object-cover z-[1] select-none pointer-events-none"
         style={{
           opacity: 1,
         }}
