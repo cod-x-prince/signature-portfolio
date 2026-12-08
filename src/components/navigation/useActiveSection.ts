@@ -60,7 +60,7 @@ export const useActiveSection = (sectionIds: string[]): UseActiveSectionReturn =
 
       // Top of page edge case
       if (scrollY < 120) {
-        const topSection = sectionIds[0] || 'intro';
+        const topSection = sectionIds.includes('intro') ? 'intro' : (sectionIds[0] || 'intro');
         if (activeSectionRef.current !== topSection) {
           setActiveSection(topSection);
         }
@@ -69,8 +69,11 @@ export const useActiveSection = (sectionIds: string[]): UseActiveSectionReturn =
 
       // Bottom of page edge case
       if (windowHeight + scrollY >= documentHeight - 60) {
-        if (activeSectionRef.current !== 'contact') {
-          setActiveSection('contact');
+        const bottomSection = sectionIds.includes('contact')
+          ? 'contact'
+          : (sectionIds[sectionIds.length - 1] || 'how-i-work');
+        if (activeSectionRef.current !== bottomSection) {
+          setActiveSection(bottomSection);
         }
         return;
       }

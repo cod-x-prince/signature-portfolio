@@ -30,12 +30,12 @@ export const PortfolioHome: React.FC<PortfolioHomeProps> = ({
       <section
         id="hero-you-me"
         aria-label="The YOU × ME Creative Partnership Hero"
-        className="relative z-10 w-full bg-[#000000] overflow-clip"
+        className="relative w-full bg-[#000000] overflow-clip"
       >
         <div id="intro" className="absolute top-0 left-0 pointer-events-none" />
 
-        {/* Sticky top-anchored HELLO notch & drawer bounded strictly inside Hero (z-10 < Work z-20) */}
-        <div className="pointer-events-none absolute inset-0 z-30">
+        {/* Sticky top-anchored HELLO notch & drawer bounded strictly inside Hero (above nav z-40) */}
+        <div className="pointer-events-none absolute inset-0 z-50">
           <WhoHelloIdentitySheet
             isHandoffComplete={isHandoffComplete}
             autoOpenOnHandoff={true}
