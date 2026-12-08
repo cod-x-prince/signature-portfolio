@@ -5,10 +5,102 @@ const { spawn, execSync } = require('child_process');
 const puppeteer = require('puppeteer-core');
 
 const APP_DIR = process.cwd();
+const DIST_DIR = path.join(APP_DIR, 'dist');
+const VERCEL_CONFIG_PATH = path.join(APP_DIR, 'vercel.json');
 const SCREENSHOT_DIR = path.join(APP_DIR, 'tests', 'screenshots');
 const PORT = Number(process.env.TEST_PORT || 3456);
 const BASE_URL = `http://127.0.0.1:${PORT}`;
 const SKIP_BUILD = process.env.SKIP_BUILD === '1';
+
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.mjs': 'application/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.woff2': 'font/woff2',
+  '.woff': 'font/woff',
+  '.ttf': 'font/ttf',
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
+  '.glb': 'model/gltf-binary',
+  '.wasm': 'application/wasm',
+};
+
+function compileVercelHeaderRules() {
+  if (!fs.existsSync(VERCEL_CONFIG_PATH)) return [];
+  const parsed = JSON.parse(fs.readFileSync(VERCEL_CONFIG_PATH, 'utf8'));
+  return (parsed.headers || []).map((rule) => {
+    const pattern = '^' + rule.source.replace(/\(\.\*\)/g, '.*') + '$';
+    return {
+      regex: new RegExp(pattern),
+      headers: rule.headers || [],
+    };
+  });
+}
+
+function startStaticDistServer(port) {
+  const headerRules = compileVercelHeaderRules();
+  const server = http.createServer((req, res) => {
+    const reqUrl = new URL(req.url || '/', `http://127.0.0.1:${port}`);
+    let urlPath = decodeURIComponent(reqUrl.pathname);
+
+    let filePath = path.join(DIST_DIR, urlPath === '/' ? 'index.html' : urlPath);
+    if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) {
+      filePath = path.join(filePath, 'index.html');
+    }
+    if (!fs.existsSync(filePath)) {
+      const notFoundPath = path.join(DIST_DIR, '404.html');
+      if (fs.existsSync(notFoundPath)) {
+        res.statusCode = 404;
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        fs.createReadStream(notFoundPath).pipe(res);
+        return;
+      }
+      res.statusCode = 404;
+      res.end('Not Found');
+      return;
+    }
+
+    for (const rule of headerRules) {
+      if (rule.regex.test(urlPath)) {
+        for (const h of rule.headers) {
+          res.setHeader(h.key, h.value);
+        }
+      }
+    }
+
+    const ext = path.extname(filePath).toLowerCase();
+    res.setHeader('Content-Type', MIME_TYPES[ext] || 'application/octet-stream');
+    res.setHeader('Accept-Ranges', 'bytes');
+
+    const stat = fs.statSync(filePath);
+    const range = req.headers.range;
+    if (range) {
+      const parts = range.replace(/bytes=/, '').split('-');
+      const start = parseInt(parts[0], 10);
+      const end = parts[1] ? parseInt(parts[1], 10) : stat.size - 1;
+      res.statusCode = 206;
+      res.setHeader('Content-Range', `bytes ${start}-${end}/${stat.size}`);
+      res.setHeader('Content-Length', end - start + 1);
+      fs.createReadStream(filePath, { start, end }).pipe(res);
+      return;
+    }
+
+    res.setHeader('Content-Length', stat.size);
+    fs.createReadStream(filePath).pipe(res);
+  });
+
+  return new Promise((resolve, reject) => {
+    server.on('error', reject);
+    server.listen(port, '127.0.0.1', () => resolve(server));
+  });
+}
 
 function resolveChromePath() {
   const candidates = [
@@ -80,7 +172,7 @@ async function runTestSuite() {
   }
 
   if (!SKIP_BUILD) {
-    console.log('[1/9] Building Next.js production bundle...');
+    console.log('[1/9] Building Astro static production bundle...');
     execSync('npm run build', { cwd: APP_DIR, stdio: 'inherit' });
   } else {
     console.log('[1/9] Skipping build (SKIP_BUILD=1)...');
@@ -88,21 +180,8 @@ async function runTestSuite() {
 
   stopPortProcess(PORT);
 
-  console.log(`\n[2/9] Starting Next.js production server on port ${PORT}...`);
-  const nextBin = path.join(APP_DIR, 'node_modules', 'next', 'dist', 'bin', 'next');
-  const serverProcess = spawn(process.execPath, [nextBin, 'start', '-p', String(PORT)], {
-    cwd: APP_DIR,
-    stdio: 'pipe',
-  });
-
-  serverProcess.stdout.on('data', (chunk) => {
-    const line = chunk.toString().trim();
-    if (line) console.log('  [Server]', line);
-  });
-  serverProcess.stderr.on('data', (chunk) => {
-    const line = chunk.toString().trim();
-    if (line) console.error('  [Server Error]', line);
-  });
+  console.log(`\n[2/9] Starting static production preview server (dist/ + vercel.json headers) on port ${PORT}...`);
+  const serverProcess = await startStaticDistServer(PORT);
 
   let browser = null;
 
@@ -448,7 +527,7 @@ async function runTestSuite() {
       await browser.close().catch(() => {});
     }
     try {
-      serverProcess.kill();
+      serverProcess.close();
     } catch (_) {}
     stopPortProcess(PORT);
   }

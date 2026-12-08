@@ -6,11 +6,11 @@ Production web application for **Parmbeer Singh** (`parmbeeredits.com`), featuri
 
 ## Tech Stack
 
-- **Framework:** Next.js `16.5.0` (App Router, Turbopack) + React `18.3.1` + TypeScript (`strict: true`)
-- **Styling & Typography:** Tailwind CSS `3.4` + self-hosted `Clash Display`, `Satoshi` (`next/font/local` from `public/fonts/*.woff2`), and `Playfair Display` (`next/font/google`)
+- **Framework:** Astro (`output: 'static'`) + React `18.3.1` (`@astrojs/react`) + TypeScript (`strict: true`)
+- **Styling & Typography:** Tailwind CSS `3.4` + self-hosted `Clash Display`, `Satoshi` (`@font-face` from `public/fonts/*.woff2`), and `@fontsource/playfair-display`
 - **Motion & Smooth Scrolling:** Framer Motion `11` + custom damped RAF scroll physics & rest-only section alignment (`SmoothScrollProvider`)
 - **3D & WebGL:** Three.js `0.187.0` (`GLTFLoader`, `DRACOLoader`, `MeshoptDecoder`, `RoomEnvironment`, `THREE.Timer`) and `ogl` (`PatternWaves`)
-- **Verification:** ESLint (`eslint-config-next/core-web-vitals` + `typescript`), TypeScript (`tsc --noEmit`), and headless Chromium integration tests (`tests/runner.cjs`)
+- **Deployment & Verification:** Vercel (`vercel.json` CSP & cache headers), ESLint (`typescript-eslint` + `eslint-plugin-astro` + `react-hooks`), `astro check`, TypeScript (`tsc --noEmit`), and headless Chromium integration tests (`tests/runner.cjs`)
 
 ---
 
@@ -35,14 +35,19 @@ Production web application for **Parmbeer Singh** (`parmbeeredits.com`), featuri
 ## Directory & File Guide
 
 ```text
-├── app/
-│   ├── error.tsx                       # Route-segment React ErrorBoundary (safe recovery, no stack leak)
-│   ├── globals.css                     # Tailwind base, theme CSS tokens, non-static root html rule
-│   ├── layout.tsx                      # Root HTML shell, metadata, local Clash Display / Satoshi & serif fonts
-│   ├── not-found.tsx                   # Custom editorial 404 page
-│   └── page.tsx                        # Client entry orchestrating Intro -> Handoff -> PortfolioHome
-├── components/
-│   ├── PortfolioHome.tsx               # Top-level homepage composition & section transition wrappers
+├── astro.config.mjs                    # Astro static output + @astrojs/react + Vite `@/` alias
+├── vercel.json                         # Vercel CSP, security headers & static asset Cache-Control rules
+├── src/
+│   ├── layouts/
+│   │   └── BaseLayout.astro            # Root HTML shell, metadata & self-hosted Playfair Display import
+│   ├── pages/
+│   │   ├── index.astro                 # Main entry route mounting `<AppEntry client:load />`
+│   │   └── 404.astro                   # Custom editorial 404 page
+│   ├── styles/
+│   │   └── globals.css                 # Tailwind base, self-hosted Clash Display/Satoshi `@font-face` & tokens
+│   ├── components/
+│   │   ├── AppEntry.tsx                # Client shell orchestrating ErrorBoundary, MotionConfig, Intro & PortfolioHome
+│   │   ├── PortfolioHome.tsx           # Top-level homepage composition & section transition wrappers
 │   ├── backgrounds/
 │   │   └── PatternWaves.tsx            # Interactive OGL halftone wave shader background
 │   ├── footer/
@@ -78,8 +83,9 @@ Production web application for **Parmbeer Singh** (`parmbeeredits.com`), featuri
 │   │   └── VerifiedProofSection.tsx    # Scroll runway controller (1-scroll-per-profile discrete stepping)
 │   ├── providers/
 │   │   └── SmoothScrollProvider.tsx    # Damped desktop wheel inertia + rest-only <=2% section alignment
-│   ├── shared/
-│   │   ├── LiquidEditorialCta.tsx      # SVG wave-fill interactive CTA pill
+│   │   └── shared/
+│   │       ├── AppErrorBoundary.tsx    # Client React ErrorBoundary recovery view
+│   │       ├── LiquidEditorialCta.tsx  # SVG wave-fill interactive CTA pill
 │   │   ├── LiquidEditorialCta.module.css
 │   │   └── WorkEditorialDivider.tsx    # Shared hairline section divider (Selected Work / Verified Proof)
 │   ├── transitions/
@@ -140,10 +146,10 @@ All editorial copy, projects, client stats, and contact channels live in `conten
 
 ## Security & Performance Configuration
 
-- **Headers & Strict CSP (`next.config.mjs`):** Sends `Content-Security-Policy` (`default-src 'self'`, `'wasm-unsafe-eval'` for Draco WASM, `object-src 'none'`, `base-uri 'self'`, `frame-ancestors 'self'`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Strict-Transport-Security`, `Referrer-Policy`, `Permissions-Policy`, and `Cross-Origin-Opener-Policy`.
-- **Self-Hosted Fonts (`app/layout.tsx`):** Serves `Clash Display`, `Satoshi`, and `Playfair Display` directly from local bundles (zero third-party font stylesheets or runtime font tracking).
-- **Dynamic Code-Splitting:** Heavy WebGL modules (`IPhoneShowcase3D`, `PatternWaves`) load via `next/dynamic(..., { ssr: false })` to keep initial route hydration lean.
-- **Asset Caching (`next.config.mjs`):** Long-lived `Cache-Control` rules on `/models/*`, `/draco/*`, `/media/*`, `/assets/*`, `/fonts/*`, showreel, and posters.
+- **Headers & Strict CSP (`vercel.json`):** Sends `Content-Security-Policy` (`default-src 'self'`, `'wasm-unsafe-eval'` for Draco WASM, `object-src 'none'`, `base-uri 'self'`, `frame-ancestors 'self'`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Strict-Transport-Security`, `Referrer-Policy`, `Permissions-Policy`, and `Cross-Origin-Opener-Policy`.
+- **Self-Hosted Fonts (`src/styles/globals.css`, `src/layouts/BaseLayout.astro`):** Serves `Clash Display`, `Satoshi`, and `Playfair Display` directly from local bundles (zero third-party font stylesheets or runtime font tracking).
+- **Dynamic Code-Splitting:** Heavy WebGL modules (`IPhoneShowcase3D`, `PatternWaves`) load via `React.lazy` + client-only guards (`useIsClient`) to keep initial hydration lean and SSR-safe.
+- **Asset Caching (`vercel.json`):** Long-lived `Cache-Control` rules on `/models/*`, `/draco/*`, `/media/*`, `/assets/*`, `/fonts/*`, showreel, and posters.
 
 ---
 
@@ -151,11 +157,11 @@ All editorial copy, projects, client stats, and contact channels live in `conten
 
 | Command | Description |
 | :--- | :--- |
-| `npm run dev` | Start Next.js development server on `http://localhost:3000` |
-| `npm run build` | Compile optimized Turbopack production build + run TypeScript verification |
-| `npm run start` | Serve the production build |
-| `npm run typecheck` | Run `tsc --noEmit` across the codebase |
-| `npm run lint` | Run ESLint (Next.js Core Web Vitals + TypeScript rules) |
+| `npm run dev` | Start Astro development server on `http://localhost:4321` |
+| `npm run build` | Build static Astro production bundle into `dist/` |
+| `npm run preview` | Preview the static production bundle |
+| `npm run typecheck` | Run `astro check` and `tsc --noEmit` across the codebase |
+| `npm run lint` | Run ESLint (Astro, TypeScript, and React Hooks rules) |
 | `npm test` | Build production bundle and run headless Chrome integration suite (`tests/runner.cjs`) |
 
 ---

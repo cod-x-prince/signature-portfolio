@@ -1,0 +1,115 @@
+import React, { useState, useEffect, useCallback } from 'react';
+import { motion, MotionConfig } from 'framer-motion';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { EASE_SHUTTER, defaultIntroConfig } from '@/lib/intro-state';
+import { IntroExperience } from '@/components/intro/IntroExperience';
+import { PortfolioHome } from '@/components/PortfolioHome';
+import { SmoothScrollProvider } from '@/components/providers/SmoothScrollProvider';
+import { AppErrorBoundary } from '@/components/shared/AppErrorBoundary';
+import { CookieConsentBanner } from '@/components/shared/CookieConsentBanner';
+
+type AppExperiencePhase = 'INTRO_AND_SHOWREEL' | 'HANDOFF' | 'HOMEPAGE_ACTIVE';
+
+export function AppEntry() {
+  const [phase, setPhase] = useState<AppExperiencePhase>('INTRO_AND_SHOWREEL');
+  const [isIntroMounted, setIsIntroMounted] = useState(true);
+  const prefersReducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    if (phase === 'INTRO_AND_SHOWREEL' || phase === 'HANDOFF') {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [phase]);
+
+  const handleHandoffStart = useCallback(() => {
+    setPhase('HANDOFF');
+  }, []);
+
+  const handleHandoffComplete = useCallback(() => {
+    setPhase('HOMEPAGE_ACTIVE');
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('hero-handoff-complete'));
+      window.requestAnimationFrame(() => {
+        setIsIntroMounted(false);
+      });
+    } else {
+      setIsIntroMounted(false);
+    }
+  }, []);
+
+  const handleComplete = useCallback(() => {
+    setPhase('HOMEPAGE_ACTIVE');
+    setIsIntroMounted(false);
+  }, []);
+
+  const isHomepageMounted = phase === 'HANDOFF' || phase === 'HOMEPAGE_ACTIVE';
+
+  return (
+    <AppErrorBoundary>
+      <MotionConfig reducedMotion={prefersReducedMotion ? 'always' : 'never'}>
+        <SmoothScrollProvider>
+          <main className="relative min-h-screen w-full bg-black">
+            {isIntroMounted && (
+              <IntroExperience
+                onHandoffStart={handleHandoffStart}
+                onComplete={handleComplete}
+              />
+            )}
+
+            {isHomepageMounted && (
+              <motion.div
+                key="portfolio-home-container"
+                id="portfolio-home-container"
+                data-testid="portfolio-home-container"
+                data-handoff-complete={phase === 'HOMEPAGE_ACTIVE' ? 'true' : 'false'}
+                className={
+                  phase === 'HANDOFF'
+                    ? 'fixed inset-0 z-20 w-full h-[100dvh] overflow-hidden bg-[#000000] shadow-[0_-24px_60px_rgba(0,0,0,0.85)]'
+                    : 'relative z-20 w-full min-h-screen bg-[#000000]'
+                }
+                initial={prefersReducedMotion ? { y: '0%', opacity: 0 } : { y: '100%', opacity: 1 }}
+                animate={{ y: '0%', opacity: 1 }}
+                transition={{
+                  duration: prefersReducedMotion ? 0.55 : defaultIntroConfig.curtainDurationSec,
+                  ease: EASE_SHUTTER,
+                }}
+                onAnimationComplete={(definition) => {
+                  const def =
+                    typeof definition === 'object' && definition !== null
+                      ? (definition as Record<string, unknown>)
+                      : null;
+                  const isArrival =
+                    def !== null &&
+                    (prefersReducedMotion ? def.opacity === 1 : def.y === '0%');
+
+                  if (isArrival && phase === 'HANDOFF') {
+                    handleHandoffComplete();
+                  }
+                }}
+                style={{
+                  transform: phase === 'HOMEPAGE_ACTIVE' ? 'none' : undefined,
+                  willChange: phase === 'HANDOFF' ? 'transform' : 'auto',
+                }}
+                transformTemplate={phase === 'HOMEPAGE_ACTIVE' ? () => 'none' : undefined}
+              >
+                <PortfolioHome
+                  isHandoffComplete={phase === 'HOMEPAGE_ACTIVE'}
+                />
+              </motion.div>
+            )}
+
+            <CookieConsentBanner isReady={phase === 'HOMEPAGE_ACTIVE'} />
+          </main>
+        </SmoothScrollProvider>
+      </MotionConfig>
+    </AppErrorBoundary>
+  );
+}
+
+export default AppEntry;

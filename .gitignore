@@ -3,13 +3,12 @@
 /.pnp
 .pnp.*
 
-# Next.js build output & caches
-/.next/
+# Astro build output & caches
+/.astro/
+/dist/
 /out/
 /build/
-/dist/
 *.tsbuildinfo
-next-env.d.ts
 
 # Environment variables & local secrets
 .env
