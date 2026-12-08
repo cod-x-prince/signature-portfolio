@@ -87,67 +87,63 @@ export const founderProfile = {
   portraitFallbackLabel: 'your photo',
   introLabel: 'Who am I',
   introParagraphs: [
-    "Hi! I'm Parmbeer. I'm 20, I live in Bangalore, and I edit video for people who think out loud.",
-    'Founders ramble beautifully. Podcasts run two hours with one brilliant minute hiding inside. I like finding that minute.',
-    'To me, editing is mostly listening. Where does the story breathe, where does it drag, what makes someone stay for one more second? Do that over 100 videos and you start to see the patterns.',
-    "I'd rather be your creative partner than another editor you have to manage. You press record, I take it from there.",
-    'Want to make something together? Say hi.',
+    "Hi, I'm Parmbeer. I'm 20 and I live in Bangalore. I've been working with founders on their content for 1.5+ years.",
+    "I don't see your video as a job to finish and hand back. I treat it like it's my own project. I think about what it needs, I tell you straight away if something feels off, and I care how it does once it's out.",
+    "You've got a business to run, so I take the post-production off your plate. I can help with scripting too. You just shoot, and I handle the rest, so that time goes back into your business.",
+    "I'm reliable and I don't make excuses. If something is going to be late, you'll hear it from me first.",
+    "I also build things. Websites, mobile apps, Windows apps, AI tools, whatever I can think of. So I understand what it's like to build something from nothing.",
+    "Want to work on something together? Let's talk.",
   ] as const,
   servicesHeading: 'What I do',
   services: [
     {
       name: 'Founder content systems',
-      description: 'Strategy and production workflows that keep you publishing',
+      description: 'I handle post-production and scripting so all you have to do is shoot.',
       tag: '',
     },
     {
-      name: 'Short-form retention editing',
-      description: 'Reels and Shorts built around pacing and story',
+      name: 'Short-form editing',
+      description: 'Reels and Shorts made so people watch till the end.',
       tag: '',
     },
     {
       name: 'Podcast to short-form',
-      description: 'Long conversations cut into clips ready to post',
+      description: 'Long conversations turned into clips that are ready to post.',
       tag: '',
     },
     {
       name: 'Personal branding',
-      description: 'Brand kits, visual identity and content direction',
+      description: 'Brand kits, visuals and content direction, built around you.',
       tag: '',
     },
   ] as FounderService[],
   experienceHeading: 'Experience',
   experience: [
     {
-      name: 'Tanmai Agency',
-      description: 'Video editing and production collaboration',
-      tag: '1.5+ yrs',
+      name: 'Artmantram',
+      description: "Edited videos for what's going to be Bangalore's first art village",
+      tag: 'Art village',
       isFeatured: true,
     },
     {
+      name: 'Piyush',
+      description: 'Tech content creator. Made simple content for his SaaS, Freelance Goldmine, and he got his first sale',
+      tag: 'Tech creator',
+    },
+    {
       name: 'BIEC Tech Summit 2026',
-      description: 'AI and Robotics Pavilion coverage, event recaps',
+      description: 'AI and Robotics Pavilion coverage and event recaps',
       tag: 'Events',
     },
     {
-      name: 'Jija Hari Singh',
-      description: 'Personal branding and storytelling content',
-      tag: 'Personal brand',
-    },
-    {
-      name: 'Freelance Goldmine',
-      description: 'SaaS and educational content',
-      tag: 'SaaS',
-    },
-    {
       name: 'Black Mamba Boxing',
-      description: 'Personal branding for a boxing academy',
+      description: 'Shot, edited and branded it myself, and they loved the first cut',
       tag: 'Sports',
     },
   ] as FounderExperience[],
   connectHeading: 'Connect with me',
   connectCopy:
-    'I reply within 24 hours, usually faster. A rough idea and a few raw clips is a perfectly good place to start.',
+    "I reply within 24 hours, usually faster. I'd rather talk than text, so book a 20-min call and tell me what you're working on. A rough idea is enough, and we'll figure out the rest together.",
   contactLinks: [
     { id: 'book', label: 'book a 20-min call', isPrimary: true },
     { id: 'whatsapp', label: 'whatsapp' },
@@ -168,7 +164,7 @@ export const siteConfig = {
   // Real contact credentials
   contactEmail: 'parmbeeredits@gmail.com',
   bookingUrl: 'https://cal.com/parmbeer-edits',
-  instagramUrl: 'https://instagram.com/parmbeeredits',
+  instagramUrl: 'https://instagram.com/parmbeer.creates',
   whatsappNumber: '919906075890',
   get whatsappUrl(): string {
     const text = encodeURIComponent("Hi Parmbeer, let's talk about content.");

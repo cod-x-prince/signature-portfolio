@@ -1,9 +1,66 @@
 "use client";
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
 import { founderProfile, siteConfig, type FounderExperience, type FounderService } from '@/content/site';
+import { EASE_SHUTTER } from '@/lib/intro-state';
 import { LiquidEditorialCta } from '@/components/shared/LiquidEditorialCta';
 import { MultilingualGreetingWipe } from './MultilingualGreetingWipe';
+
+interface HighlightedSectionHeadingProps {
+  id: string;
+  label: string;
+  isHighlighted: boolean;
+  shouldReduceMotion: boolean;
+  order?: number;
+  className?: string;
+}
+
+const HighlightedSectionHeading: React.FC<HighlightedSectionHeadingProps> = ({
+  id,
+  label,
+  isHighlighted,
+  shouldReduceMotion,
+  order = 0,
+  className = 'mb-2.5',
+}) => {
+  // Starts 500ms after shutter settles fully open, staggered per heading
+  const delaySec = shouldReduceMotion ? 0 : 0.5 + order * 0.14;
+  const durationSec = shouldReduceMotion || !isHighlighted ? 0 : 0.68;
+
+  return (
+    <h2
+      id={id}
+      className={`font-mono text-[11.5px] xl:text-[12.5px] tracking-[0.12em] uppercase font-normal ${className}`}
+    >
+      <span className="relative inline-block overflow-hidden px-1.5 py-0.5 -mx-1.5">
+        <motion.span
+          aria-hidden="true"
+          initial={false}
+          animate={{ scaleX: isHighlighted ? 1 : 0 }}
+          transition={{
+            duration: durationSec,
+            delay: isHighlighted ? delaySec : 0,
+            ease: EASE_SHUTTER,
+          }}
+          className="absolute inset-0 bg-text-charcoal origin-left pointer-events-none"
+        />
+        <motion.span
+          initial={false}
+          animate={{ color: isHighlighted ? '#F1EEE7' : 'rgba(21, 21, 21, 0.7)' }}
+          transition={{
+            duration: shouldReduceMotion || !isHighlighted ? 0 : 0.38,
+            delay: isHighlighted ? delaySec + 0.1 : 0,
+            ease: 'easeOut',
+          }}
+          className="relative z-10"
+        >
+          {label}
+        </motion.span>
+      </span>
+    </h2>
+  );
+};
 
 function resolveContactHref(id: 'book' | 'whatsapp' | 'email' | 'instagram'): string {
   switch (id) {
@@ -106,6 +163,7 @@ const AboutTableRows: React.FC<{
 interface HelloAboutPanelProps {
   isOpen: boolean;
   isStageSettledOpen: boolean;
+  isContentVisible?: boolean;
   shouldReduceMotion: boolean;
   portraitFailed: boolean;
   onPortraitError: () => void;
@@ -117,11 +175,23 @@ interface HelloAboutPanelProps {
 export const HelloAboutPanel: React.FC<HelloAboutPanelProps> = ({
   isOpen,
   isStageSettledOpen,
+  isContentVisible = true,
   shouldReduceMotion,
   portraitFailed,
   onPortraitError,
 }) => {
   const showPortraitImage = Boolean(founderProfile.portraitUrl) && !portraitFailed;
+  const [isHighlighted, setIsHighlighted] = useState(false);
+
+  // Trigger highlight when shutter settles fully open; keep highlighted while closing;
+  // only reset once the shutter is completely closed (!isContentVisible).
+  useEffect(() => {
+    if (isStageSettledOpen) {
+      setIsHighlighted(true);
+    } else if (!isContentVisible) {
+      setIsHighlighted(false);
+    }
+  }, [isStageSettledOpen, isContentVisible]);
 
   return (
     <article
@@ -181,12 +251,14 @@ export const HelloAboutPanel: React.FC<HelloAboutPanelProps> = ({
           </div>
 
           <div className="min-w-0">
-            <h2
+            <HighlightedSectionHeading
               id="about-who-heading"
-              className="font-mono text-[11.5px] xl:text-[12.5px] tracking-[0.12em] uppercase text-text-charcoal/70 font-normal mb-3"
-            >
-              {founderProfile.introLabel}
-            </h2>
+              label={founderProfile.introLabel}
+              isHighlighted={isHighlighted}
+              shouldReduceMotion={shouldReduceMotion}
+              order={0}
+              className="mb-3"
+            />
 
             <div className="font-sans text-[13.5px] xl:text-[14.5px] 2xl:text-[15.5px] leading-[1.52] text-text-charcoal max-w-[48ch] space-y-2 xl:space-y-2.5">
               {founderProfile.introParagraphs.map((paragraph) => (
@@ -198,12 +270,14 @@ export const HelloAboutPanel: React.FC<HelloAboutPanelProps> = ({
 
         <div className="min-w-0 lg:border-l lg:border-line-light lg:pl-7 xl:pl-9 2xl:pl-10 flex flex-col gap-5 xl:gap-6">
           <section aria-labelledby="about-services-heading">
-            <h2
+            <HighlightedSectionHeading
               id="about-services-heading"
-              className="font-mono text-[11.5px] xl:text-[12.5px] tracking-[0.12em] uppercase text-text-charcoal/70 font-normal mb-2"
-            >
-              {founderProfile.servicesHeading}
-            </h2>
+              label={founderProfile.servicesHeading}
+              isHighlighted={isHighlighted}
+              shouldReduceMotion={shouldReduceMotion}
+              order={1}
+              className="mb-2"
+            />
             <AboutTableRows rows={founderProfile.services} />
           </section>
 
@@ -211,12 +285,14 @@ export const HelloAboutPanel: React.FC<HelloAboutPanelProps> = ({
             aria-labelledby="about-experience-heading"
             className="pt-4 xl:pt-5 border-t border-line-light"
           >
-            <h2
+            <HighlightedSectionHeading
               id="about-experience-heading"
-              className="font-mono text-[11.5px] xl:text-[12.5px] tracking-[0.12em] uppercase text-text-charcoal/70 font-normal mb-2"
-            >
-              {founderProfile.experienceHeading}
-            </h2>
+              label={founderProfile.experienceHeading}
+              isHighlighted={isHighlighted}
+              shouldReduceMotion={shouldReduceMotion}
+              order={2}
+              className="mb-2"
+            />
             <AboutTableRows rows={founderProfile.experience} splitFeatured />
           </section>
         </div>
@@ -226,12 +302,14 @@ export const HelloAboutPanel: React.FC<HelloAboutPanelProps> = ({
           className="min-w-0 lg:border-l lg:border-line-light lg:pl-7 xl:pl-9 2xl:pl-10 pt-5 lg:pt-0 border-t lg:border-t-0 border-line-light flex flex-col justify-between"
         >
           <div>
-            <h2
+            <HighlightedSectionHeading
               id="about-connect-heading"
-              className="font-mono text-[11.5px] xl:text-[12.5px] tracking-[0.12em] uppercase text-text-charcoal/70 font-normal mb-3"
-            >
-              {founderProfile.connectHeading}
-            </h2>
+              label={founderProfile.connectHeading}
+              isHighlighted={isHighlighted}
+              shouldReduceMotion={shouldReduceMotion}
+              order={3}
+              className="mb-3"
+            />
             <p className="font-sans text-[13.5px] xl:text-[15px] 2xl:text-[16px] leading-[1.54] text-text-charcoal max-w-[34ch]">
               {founderProfile.connectCopy}
             </p>

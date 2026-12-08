@@ -700,6 +700,7 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
             <HelloAboutPanel
               isOpen={isOpen}
               isStageSettledOpen={isStageSettledOpen}
+              isContentVisible={isContentVisible}
               shouldReduceMotion={shouldReduceMotion}
               portraitFailed={portraitFailed}
               onPortraitError={() => setPortraitFailed(true)}
