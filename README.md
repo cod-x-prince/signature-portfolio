@@ -2,7 +2,7 @@
 
 > **I don't just edit videos. I help founders communicate ideas that deserve to be understood.**
 
-Live site: **[parmbeeredits.com](https://parmbeeredits.com)**
+Live site: **[Parmbeer ^⁠_⁠^](https://parmbeersingh.vercel.app/)**
 
 ---
 
