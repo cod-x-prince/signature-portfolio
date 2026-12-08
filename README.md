@@ -1,15 +1,16 @@
 <div align="center">
 
-# Parmbeer Singh — Creative Direction & Content Portfolio
+# Parmbeer Singh
 
-<img src="https://readme-typing-svg.demolab.com?font=Inter&weight=600&size=24&duration=2800&pause=900&color=F4A261&center=true&vCenter=true&width=720&lines=Creative+Direction;Content+Systems;Short-form+Video" alt="Creative direction, content systems, and short-form video" />
+**Video editor for founders. I treat your content like it's my own.**
 
-**I help founders turn strong ideas into clear, memorable content.**
+This is the code for my portfolio site.
 
-A custom portfolio experience for creative direction, content systems, and short-form video — built to make the work easy to explore and the next step easy to take.
+<br />
 
-[![Visit the live portfolio](https://img.shields.io/badge/✨_Live_Portfolio-Visit-111827?style=for-the-badge)](https://parmbeersingh.vercel.app/)
-[![Explore the walkthrough](https://img.shields.io/badge/▶_Interactive_Walkthrough-Explore-E76F51?style=for-the-badge)](https://app.supademo.com/demo/cmxeyffsp02s8qmp96spz3kwe?utm_source=link)
+[![Live site](https://img.shields.io/badge/Live_Site-Visit-111827?style=for-the-badge&logo=vercel&logoColor=white)](https://parmbeersingh.vercel.app/)
+[![Walkthrough](https://img.shields.io/badge/Walkthrough-Watch-E76F51?style=for-the-badge&logo=googlechrome&logoColor=white)](https://app.supademo.com/demo/cmxeyffsp02s8qmp96spz3kwe?utm_source=link)
+[![Book a call](https://img.shields.io/badge/Book_a_Call-20_min-F4A261?style=for-the-badge&logo=googlecalendar&logoColor=white)](https://cal.com/parmbeer-edits)
 
 <br />
 
@@ -18,35 +19,35 @@ A custom portfolio experience for creative direction, content systems, and short
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
 ![Three.js](https://img.shields.io/badge/Three.js-000000?style=flat-square&logo=threedotjs&logoColor=white)
-![Vercel](https://img.shields.io/badge/Deployed_on-Vercel-000000?style=flat-square&logo=vercel&logoColor=white)
+![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white)
 
 </div>
 
----
+<br />
 
-## ✨ The experience
+## 🎬 What's on the site
 
-Editorial storytelling meets interactive visuals to introduce the work, show how it performs, and make it simple to connect.
+| | |
+| --- | --- |
+| **Opening** | A handwritten-style signature reveal that leads into a full-screen showreel. |
+| **Hero** | An interactive WebGL background with an animated "Visibility × Trust × Sales" centerpiece. |
+| **About panel** | Pull down the "HELLO" shutter to see my bio, services, experience and contact details. |
+| **Selected work** | Five projects with vertical video previews. A gallery on desktop, an accordion on mobile. |
+| **Proof** | A 3D iPhone that moves as you scroll, showing client Reels, their numbers and short case studies. |
+| **Contact drawer** | Links to book a call, WhatsApp, email and a project inquiry form. |
 
-- **✍️ Signature opening** — A custom calligraphic reveal hands off to a full-screen showreel.
-- **🌐 Partnership-led hero** — An interactive WebGL backdrop and animated *Visibility × Trust × Sales* centerpiece frame the value proposition.
-- **👋 Interactive identity panel** — A pull-down “HELLO” shutter reveals the bio, services, experience, and contact details.
-- **🎞️ Selected work** — A five-project exhibition adapts from an expanding desktop gallery to a mobile accordion, with vertical video previews.
-- **📈 Proof in context** — A scroll-synchronized 3D iPhone stage presents client Reels, performance metrics, and case-study copy.
-- **💬 Quick connect** — A contact drawer links to booking, WhatsApp, email, and a project inquiry form.
-
-## 🧰 Built with
+## 🧰 Tech stack
 
 | Area | Tools |
 | --- | --- |
 | **Framework** | Astro, React 18, TypeScript |
 | **Styling** | Tailwind CSS, self-hosted Clash Display and Satoshi, Playfair Display |
-| **Animation & 3D** | Framer Motion, Three.js, OGL |
-| **Deployment** | Vercel |
+| **Animation and 3D** | Framer Motion, Three.js, OGL |
+| **Hosting** | Vercel |
 
-## 🚀 Run locally
+## 🚀 Run it locally
 
-**Requirements:** Node.js and npm.
+You need Node.js and npm.
 
 ```bash
 git clone https://github.com/cod-x-prince/signature-portfolio.git
@@ -55,32 +56,36 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Astro to view the site. To create and preview a production build:
+Open the local URL that Astro prints. For a production build:
 
 ```bash
 npm run build
 npm run preview
 ```
 
-### ✅ Project checks
+**Checks**
 
 ```bash
 npm run lint       # ESLint
 npm run typecheck  # Astro and TypeScript checks
-npm test           # Project test runner
+npm test           # tests
 ```
 
 ## 🗂️ Project structure
 
 ```text
-src/      Application pages, components, styles, and supporting code
-public/   Static assets, media, fonts, and 3D models
-docs/     Project notes and implementation documentation
-tests/    Test runner and test files
+src/      pages, components, styles and supporting code
+public/   static assets, media, fonts and 3D models
+docs/     project notes and implementation docs
+tests/    test runner and test files
 ```
 
-## 🤝 Get in touch
+## 📬 Get in touch
 
-- **📅 Book a call:** [cal.com/parmbeer-edits](https://cal.com/parmbeer-edits)
-- **📸 Instagram:** [@parmbeer.creates](https://instagram.com/parmbeer.creates)
-- **✉️ Email:** [parmbeeredits@gmail.com](mailto:parmbeeredits@gmail.com)
+<div align="center">
+
+[![Book a call](https://img.shields.io/badge/Book_a_Call-cal.com-111827?style=flat-square&logo=googlecalendar&logoColor=white)](https://cal.com/parmbeer-edits)
+[![Instagram](https://img.shields.io/badge/Instagram-@parmbeer.creates-E4405F?style=flat-square&logo=instagram&logoColor=white)](https://instagram.com/parmbeer.creates)
+[![Email](https://img.shields.io/badge/Email-parmbeeredits@gmail.com-EA4335?style=flat-square&logo=gmail&logoColor=white)](mailto:parmbeeredits@gmail.com)
+
+</div>
