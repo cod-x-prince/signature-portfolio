@@ -30,6 +30,7 @@ export const YouMeHero: React.FC<YouMeHeroProps> = ({
 }) => {
   // Deterministic initial phase: starts in 'forward' so SSR and frame 0 render the opening state
   const [phase, setPhase] = useState<AnimationPhase>('forward');
+  const [hasCtaRevealed, setHasCtaRevealed] = useState<boolean>(false);
   const sectionRef = useRef<HTMLElement>(null);
   const timerIdsRef = useRef<NodeJS.Timeout[]>([]);
   const prefersReducedMotion = useReducedMotion();
@@ -182,31 +183,29 @@ export const YouMeHero: React.FC<YouMeHeroProps> = ({
         {/* Mobile Intersection Canvas (< 768px) */}
         <YouMeIntersectionMobile phase={effectivePhase} />
 
-        {/* Fluid Liquid-Wipe Editorial Booking CTA (Reveals in Phase 08) */}
+        {/* Fluid Liquid-Wipe Editorial Booking CTA (Reveals once in Phase 08, then stays visible) */}
         <motion.div
           className={styles.ctaRow}
-          initial={{ opacity: 0, y: 10 }}
+          initial={prefersReducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
           animate={
-            effectivePhase === 'reduced'
-              ? { opacity: 1, y: 0, transition: { duration: 0 } }
-              : effectivePhase === 'forward'
-              ? {
-                  opacity: [0, 0, 1, 1],
-                  y: [10, 10, 0, 0],
-                  transition: {
-                    duration: 13.9,
-                    times: [0, 8.00 / 13.9, 8.40 / 13.9, 1], // reveals at t = 8.4s
-                    ease: ['linear', [0.16, 1, 0.3, 1], 'linear'],
-                  },
-                }
-              : effectivePhase === 'resetting'
-              ? {
-                  opacity: 0,
-                  y: 8,
-                  transition: { duration: 0.25, ease: 'easeOut' },
-                }
+            prefersReducedMotion || hasCtaRevealed || effectivePhase === 'forward'
+              ? { opacity: 1, y: 0 }
               : { opacity: 0, y: 10 }
           }
+          transition={
+            prefersReducedMotion || hasCtaRevealed
+              ? { duration: 0 }
+              : {
+                  delay: 8.0,
+                  duration: 0.4,
+                  ease: [0.16, 1, 0.3, 1],
+                }
+          }
+          onAnimationComplete={() => {
+            if (!hasCtaRevealed) {
+              setHasCtaRevealed(true);
+            }
+          }}
         >
           <LiquidEditorialCta />
         </motion.div>
