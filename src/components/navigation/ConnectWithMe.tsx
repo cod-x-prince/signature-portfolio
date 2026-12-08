@@ -5,22 +5,36 @@ import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { useIsClient } from '@/hooks/useIsClient';
+import { EASE_SHUTTER } from '@/lib/intro-state';
 import { siteConfig } from '@/content/site';
+import { LiquidGlassNotch } from '@/components/hello/LiquidGlassNotch';
+import { BracedTwistLabel } from './BracedTwistLabel';
 import { notifyConnectState } from './useConnectState';
+
+const CONNECT_WORD = 'CONNECT';
+const CONNECT_LETTERS = CONNECT_WORD.split('');
+const CONNECT_CENTER_INDEX = (CONNECT_LETTERS.length - 1) / 2;
+const DRAWER_DURATION_SEC = 1.05;
+const REVERSE_WHEEL_THRESHOLD = 120;
+const REVERSE_TOUCH_THRESHOLD = 75;
 
 interface ConnectWithMeProps {
   variant?: 'line-nav' | 'header' | 'standalone';
   surface?: 'dark' | 'light';
   className?: string;
+  tabIndex?: number;
 }
 
 export const ConnectWithMe: React.FC<ConnectWithMeProps> = ({
   variant = 'line-nav',
   surface = 'dark',
   className = '',
+  tabIndex,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const [showInquiryForm, setShowInquiryForm] = useState(false);
+  const [footerHeight, setFooterHeight] = useState<number | null>(null);
+  const [connectFontSizePx, setConnectFontSizePx] = useState<number | null>(null);
+  const [notchPointerRatio, setNotchPointerRatio] = useState({ x: 0.5, y: 0.2 });
   const [inquiryName, setInquiryName] = useState('');
   const [inquiryEmail, setInquiryEmail] = useState('');
   const [inquiryMessage, setInquiryMessage] = useState('');
@@ -29,26 +43,118 @@ export const ConnectWithMe: React.FC<ConnectWithMeProps> = ({
 
   const containerRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
+  const scrollBodyRef = useRef<HTMLDivElement>(null);
+  const wordSlotRef = useRef<HTMLDivElement>(null);
+  const wordProbeRef = useRef<HTMLSpanElement>(null);
   const triggerButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const reverseWheelAccumRef = useRef<number>(0);
+  const reverseWheelDecayRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const touchStartYRef = useRef<number | null>(null);
   const shouldReduceMotion = useReducedMotion();
 
   const handleOpen = () => {
     setIsOpen(true);
-    setShowInquiryForm(false);
     setInquiryStatus(null);
     notifyConnectState(true);
   };
 
-  const handleClose = () => {
+  const handleClose = React.useCallback(() => {
     setIsOpen(false);
-    setShowInquiryForm(false);
     setInquiryStatus(null);
     notifyConnectState(false);
     setTimeout(() => {
       triggerButtonRef.current?.focus();
     }, 50);
-  };
+  }, []);
+
+  // Match drawer height to #contact footer and fit CONNECT wordmark cleanly to its column width
+  useEffect(() => {
+    if (!mounted || typeof window === 'undefined') return;
+
+    const syncGeometry = () => {
+      const footerEl = document.getElementById('contact');
+      if (footerEl) {
+        const h = Math.round(footerEl.getBoundingClientRect().height);
+        if (h > 120) {
+          setFooterHeight(h);
+        }
+      }
+
+      const slot = wordSlotRef.current;
+      const probe = wordProbeRef.current;
+      if (slot && probe) {
+        const slotW = slot.clientWidth;
+        const probeW = probe.getBoundingClientRect().width;
+        if (slotW > 0 && probeW > 0) {
+          const fitted = Math.min(180, (slotW / probeW) * 100);
+          setConnectFontSizePx((prev) =>
+            prev !== null && Math.abs(prev - fitted) < 0.5 ? prev : fitted
+          );
+        }
+      }
+    };
+
+    syncGeometry();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(syncGeometry) : null;
+    if (wordSlotRef.current) ro?.observe(wordSlotRef.current);
+    window.addEventListener('resize', syncGeometry, { passive: true });
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', syncGeometry);
+    };
+  }, [mounted, isOpen]);
+
+  // Lock background page scroll without setting overflow:hidden on body/html,
+  // preserving position:sticky stages (e.g. VerifiedProofSection pages 2 & 3).
+  useEffect(() => {
+    if (!isOpen || typeof window === 'undefined' || typeof document === 'undefined') return;
+
+    const lockedScrollY = window.scrollY;
+    const prevScrollLocked = document.documentElement.dataset.scrollLocked;
+    const prevOverscroll = document.body.style.overscrollBehavior;
+
+    document.documentElement.dataset.scrollLocked = 'true';
+    document.body.style.overscrollBehavior = 'none';
+
+    const handleLockedScroll = () => {
+      if (Math.abs(window.scrollY - lockedScrollY) > 1) {
+        window.scrollTo(0, lockedScrollY);
+      }
+    };
+
+    const handleScrollKeys = (e: KeyboardEvent) => {
+      const scrollKeys = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '];
+      if (!scrollKeys.includes(e.key)) return;
+
+      const target = e.target as HTMLElement | null;
+      if (target) {
+        const tag = target.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable) {
+          return;
+        }
+        if (scrollBodyRef.current?.contains(target)) {
+          const el = scrollBodyRef.current;
+          if (el.scrollHeight > el.clientHeight + 2) return;
+        }
+      }
+      e.preventDefault();
+    };
+
+    window.addEventListener('scroll', handleLockedScroll, { passive: true });
+    window.addEventListener('keydown', handleScrollKeys, { capture: true });
+
+    return () => {
+      if (prevScrollLocked === undefined) {
+        delete document.documentElement.dataset.scrollLocked;
+      } else {
+        document.documentElement.dataset.scrollLocked = prevScrollLocked;
+      }
+      document.body.style.overscrollBehavior = prevOverscroll;
+      window.removeEventListener('scroll', handleLockedScroll);
+      window.removeEventListener('keydown', handleScrollKeys, { capture: true });
+    };
+  }, [isOpen]);
 
   // Keyboard accessibility: Escape to close & initial focus management
   useEffect(() => {
@@ -69,7 +175,7 @@ export const ConnectWithMe: React.FC<ConnectWithMeProps> = ({
       clearTimeout(focusTimer);
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen]);
+  }, [isOpen, handleClose]);
 
   // Click outside to close
   useEffect(() => {
@@ -93,7 +199,105 @@ export const ConnectWithMe: React.FC<ConnectWithMeProps> = ({
       document.removeEventListener('mousedown', handleClickOutside);
       document.removeEventListener('touchstart', handleClickOutside);
     };
-  }, [isOpen]);
+  }, [isOpen, handleClose]);
+
+  // Isolate scroll strictly inside the Connect drawer; reverse scroll at top closes the drawer
+  useEffect(() => {
+    if (!isOpen || typeof window === 'undefined') return;
+
+    const resetAccum = () => {
+      reverseWheelAccumRef.current = 0;
+      if (reverseWheelDecayRef.current) {
+        clearTimeout(reverseWheelDecayRef.current);
+        reverseWheelDecayRef.current = null;
+      }
+    };
+
+    const handleWheel = (e: WheelEvent) => {
+      const scrollEl = scrollBodyRef.current;
+      const target = e.target as Node | null;
+      const insideScrollBody = Boolean(scrollEl && target && scrollEl.contains(target));
+      const canScrollInternally = Boolean(
+        scrollEl && scrollEl.scrollHeight > scrollEl.clientHeight + 2
+      );
+
+      if (insideScrollBody && canScrollInternally && scrollEl) {
+        const atTop = scrollEl.scrollTop <= 1;
+        const atBottom = scrollEl.scrollTop + scrollEl.clientHeight >= scrollEl.scrollHeight - 1;
+
+        if ((e.deltaY > 0 && !atBottom) || (e.deltaY < 0 && !atTop)) {
+          e.stopPropagation();
+          resetAccum();
+          return;
+        }
+      }
+
+      if (e.cancelable) e.preventDefault();
+      e.stopPropagation();
+
+      if (e.deltaY < 0) {
+        reverseWheelAccumRef.current += Math.abs(e.deltaY);
+        if (reverseWheelDecayRef.current) clearTimeout(reverseWheelDecayRef.current);
+        reverseWheelDecayRef.current = setTimeout(resetAccum, 240);
+
+        if (reverseWheelAccumRef.current >= REVERSE_WHEEL_THRESHOLD) {
+          resetAccum();
+          handleClose();
+        }
+      } else if (e.deltaY > 0) {
+        resetAccum();
+      }
+    };
+
+    const handleTouchStart = (e: TouchEvent) => {
+      if (e.touches.length === 1) {
+        touchStartYRef.current = e.touches[0].clientY;
+      }
+    };
+
+    const handleTouchMove = (e: TouchEvent) => {
+      if (touchStartYRef.current === null || e.touches.length !== 1) return;
+      const scrollEl = scrollBodyRef.current;
+      const target = e.target as Node | null;
+      const insideScrollBody = Boolean(scrollEl && target && scrollEl.contains(target));
+      const canScrollInternally = Boolean(
+        scrollEl && scrollEl.scrollHeight > scrollEl.clientHeight + 2
+      );
+
+      if (insideScrollBody && canScrollInternally && scrollEl && scrollEl.scrollTop > 1) {
+        e.stopPropagation();
+        return;
+      }
+
+      if (!insideScrollBody && e.cancelable) {
+        e.preventDefault();
+      }
+      e.stopPropagation();
+
+      const deltaDown = e.touches[0].clientY - touchStartYRef.current;
+      if (deltaDown >= REVERSE_TOUCH_THRESHOLD) {
+        touchStartYRef.current = null;
+        handleClose();
+      }
+    };
+
+    const handleTouchEnd = () => {
+      touchStartYRef.current = null;
+    };
+
+    window.addEventListener('wheel', handleWheel, { passive: false, capture: true });
+    window.addEventListener('touchstart', handleTouchStart, { passive: true, capture: true });
+    window.addEventListener('touchmove', handleTouchMove, { passive: false, capture: true });
+    window.addEventListener('touchend', handleTouchEnd, { passive: true, capture: true });
+
+    return () => {
+      resetAccum();
+      window.removeEventListener('wheel', handleWheel, { capture: true });
+      window.removeEventListener('touchstart', handleTouchStart, { capture: true });
+      window.removeEventListener('touchmove', handleTouchMove, { capture: true });
+      window.removeEventListener('touchend', handleTouchEnd, { capture: true });
+    };
+  }, [isOpen, handleClose]);
 
   // Handle direct inquiry form submission
   const handleInquirySubmit = (e: React.FormEvent) => {
@@ -124,28 +328,24 @@ export const ConnectWithMe: React.FC<ConnectWithMeProps> = ({
           ref={triggerButtonRef}
           type="button"
           onClick={handleOpen}
+          tabIndex={tabIndex}
           aria-haspopup="dialog"
           aria-expanded={isOpen}
           aria-label="Connect With Me"
           data-cursor="open"
-          className={`group relative flex items-center justify-end py-1.5 px-3.5 rounded-full border backdrop-blur-sm transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-1 ${
-            surface === 'light'
-              ? 'border-[rgba(21,21,21,0.18)] hover:border-[#151515] bg-[#EAE6DE]/90 hover:bg-[#F1EEE7] text-[#151515] focus-visible:ring-[#151515]'
-              : 'border-[rgba(247,246,242,0.16)] hover:border-[rgba(247,246,242,0.45)] bg-[#181818]/80 hover:bg-[#1F1F1F] text-[#F1EEE7] focus-visible:ring-[#F1EEE7]'
-          }`}
+          className="editorial-nav-item"
         >
-          <div className="flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#FF8B4D] group-hover:scale-125 transition-transform" />
-            <span
-              className={`font-mono text-[10px] tracking-[0.2em] uppercase transition-colors ${
-                surface === 'light'
-                  ? 'text-[#151515]/80 group-hover:text-[#151515]'
-                  : 'text-[#F1EEE7]/80 group-hover:text-[#F1EEE7]'
-              }`}
-            >
-              CONNECT
+          <span className="editorial-nav-inner">
+            <span className="editorial-nav-brace editorial-nav-brace-left" aria-hidden="true">
+              [
             </span>
-          </div>
+            <span className="editorial-nav-content">
+              <BracedTwistLabel label="CONNECT" />
+            </span>
+            <span className="editorial-nav-brace editorial-nav-brace-right" aria-hidden="true">
+              ]
+            </span>
+          </span>
         </button>
       )}
 
@@ -154,6 +354,7 @@ export const ConnectWithMe: React.FC<ConnectWithMeProps> = ({
           ref={triggerButtonRef}
           type="button"
           onClick={handleOpen}
+          tabIndex={tabIndex}
           aria-haspopup="dialog"
           aria-expanded={isOpen}
           className="rounded-full border border-line-dark px-4 py-1.5 font-sans text-xs uppercase tracking-widest text-off-white hover:border-off-white transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-off-white"
@@ -167,6 +368,7 @@ export const ConnectWithMe: React.FC<ConnectWithMeProps> = ({
           ref={triggerButtonRef}
           type="button"
           onClick={handleOpen}
+          tabIndex={tabIndex}
           aria-haspopup="dialog"
           aria-expanded={isOpen}
           className="rounded-full border border-[rgba(247,246,242,0.18)] bg-[#181818] px-5 py-2 font-sans text-xs uppercase tracking-widest text-[#F1EEE7] hover:border-[#F1EEE7]/60 hover:bg-[#1F1F1F] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F1EEE7]"
@@ -175,175 +377,260 @@ export const ConnectWithMe: React.FC<ConnectWithMeProps> = ({
         </button>
       )}
 
-      {/* ── PORTALED FULL-SCREEN DIALOG ── */}
+      {/* ── PORTALED BOTTOM FOOTER-STYLE CONNECT DRAWER ── */}
       {mounted &&
         createPortal(
           <AnimatePresence>
             {isOpen && (
               <div
-                className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6"
+                className="fixed inset-0 z-[100] flex flex-col justify-end"
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="connect-dialog-title"
               >
-                {/* Backdrop Blur */}
+                {/* Backdrop */}
                 <motion.div
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                  className="fixed inset-0 bg-black/80 backdrop-blur-md"
+                  transition={{ duration: 0.25 }}
+                  className="fixed inset-0 bg-black/65 backdrop-blur-sm"
                   onClick={handleClose}
                 />
 
-                {/* Dialog Body */}
+                {/* Bottom Drawer matching #contact Footer size, EASE_SHUTTER timing & PARMBEER footer typography */}
                 <motion.div
                   ref={dialogRef}
-                  initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 12 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 8 }}
-                  transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                  className="relative w-full max-w-lg overflow-hidden rounded-xl bg-[#181818] border border-[rgba(247,246,242,0.14)] shadow-2xl p-6 sm:p-8 text-[#F1EEE7]"
+                  initial={shouldReduceMotion ? { opacity: 0 } : { y: '100%' }}
+                  animate={shouldReduceMotion ? { opacity: 1 } : { y: '0%' }}
+                  exit={shouldReduceMotion ? { opacity: 0 } : { y: '100%' }}
+                  transition={{
+                    duration: shouldReduceMotion ? 0.35 : DRAWER_DURATION_SEC,
+                    ease: EASE_SHUTTER,
+                  }}
+                  className="relative z-10 w-full bg-[#111111] border-t border-white/15 text-[#F1EEE7] shadow-[0_-24px_60px_rgba(0,0,0,0.85)] overflow-visible"
                 >
-                  {/* Header */}
-                  <div className="flex items-center justify-between pb-6 border-b border-white/10">
-                    <div>
-                      <h2 id="connect-dialog-title" className="font-display text-xl font-bold tracking-tight">
-                        PARMBEER SINGH
-                      </h2>
-                      <span className="font-mono text-xs uppercase tracking-widest text-white/50">
-                        PRIVATE INQUIRY & BOOKING
-                      </span>
-                    </div>
-                    <button
-                      ref={closeButtonRef}
-                      type="button"
-                      onClick={handleClose}
-                      aria-label="Close dialog"
-                      className="min-w-[44px] min-h-[44px] rounded-full border border-white/10 flex items-center justify-center hover:bg-white/10 transition-colors text-white/70 hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                  {/* Top-Centered Liquid Glass CLOSE Pill (slides in from bottom and returns to bottom) */}
+                  <div
+                    className="absolute left-1/2 -translate-x-1/2 z-20 pointer-events-auto"
+                    style={{
+                      bottom: 'calc(100% + 10px)',
+                      width: 'clamp(128px, 12vw, 148px)',
+                      height: '44px',
+                    }}
+                  >
+                    <motion.div
+                      initial={shouldReduceMotion ? { opacity: 0 } : { y: 72, opacity: 0 }}
+                      animate={shouldReduceMotion ? { opacity: 1 } : { y: 0, opacity: 1 }}
+                      exit={shouldReduceMotion ? { opacity: 0 } : { y: 72, opacity: 0 }}
+                      transition={{
+                        duration: shouldReduceMotion ? 0.25 : DRAWER_DURATION_SEC,
+                        ease: EASE_SHUTTER,
+                      }}
+                      className="w-full h-full"
                     >
-                      ✕
-                    </button>
+                      <button
+                        ref={closeButtonRef}
+                        type="button"
+                        onClick={handleClose}
+                        onMouseMove={(e) => {
+                          if (shouldReduceMotion) return;
+                          const rect = e.currentTarget.getBoundingClientRect();
+                          setNotchPointerRatio({
+                            x: Math.max(0, Math.min(1, (e.clientX - rect.left) / (rect.width || 1))),
+                            y: Math.max(0, Math.min(1, (e.clientY - rect.top) / (rect.height || 1))),
+                          });
+                        }}
+                        onMouseLeave={() => setNotchPointerRatio({ x: 0.5, y: 0.2 })}
+                        aria-label="Close connect drawer"
+                        className="group relative block w-full h-full rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F7F6F2]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-black cursor-pointer"
+                      >
+                        <LiquidGlassNotch
+                          label="CLOSE"
+                          isOpen={true}
+                          shouldReduceMotion={shouldReduceMotion}
+                          pointerRatio={notchPointerRatio}
+                          width={144}
+                          height={44}
+                          radius={22}
+                          bevelWidth={17}
+                          refractionScale={38}
+                          chromaticSpread={10}
+                        />
+                      </button>
+                    </motion.div>
                   </div>
 
-                  {/* Channel Selection or Form */}
-                  {!showInquiryForm ? (
-                    <div className="py-6 space-y-4">
-                      <p className="font-serif italic text-base text-white/80 leading-relaxed">
-                        &ldquo;I only take on a select number of partnerships to guarantee intense editorial focus. Choose your preferred channel below.&rdquo;
-                      </p>
-
-                      <div className="space-y-3 pt-2">
-                        {/* 1. Direct Cal.com Booking */}
-                        <a
-                          href={siteConfig.bookingUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="group flex items-center justify-between p-4 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 transition-all cursor-pointer"
+                  {/* Inner Scrollable Footer-Sized Band (isolated scroll container) */}
+                  <div
+                    ref={scrollBodyRef}
+                    data-scroll-prevent="true"
+                    style={
+                      footerHeight !== null
+                        ? { minHeight: `${Math.min(footerHeight, 420)}px` }
+                        : undefined
+                    }
+                    className="w-full max-h-[calc(100dvh-76px)] overflow-y-auto overscroll-contain px-5 sm:px-8 lg:px-12 py-6 sm:py-7 flex flex-col justify-center"
+                  >
+                    <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+                      {/* Left: Full-width fitted CONNECT wordmark with symmetric center-outward reveal */}
+                      <div ref={wordSlotRef} className="lg:col-span-6 relative flex items-center overflow-hidden">
+                        {/* Off-screen measurement probe for exact full-width fit */}
+                        <span
+                          ref={wordProbeRef}
+                          aria-hidden="true"
+                          style={{ fontSize: '100px' }}
+                          className="pointer-events-none invisible fixed -top-[9999px] left-0 font-display font-bold leading-[0.98] tracking-[-0.045em] uppercase whitespace-nowrap inline-flex items-baseline"
                         >
-                          <div>
-                            <span className="block font-sans text-sm font-semibold tracking-wide text-white">
-                              Direct Calendar Booking
+                          {CONNECT_LETTERS.map((char, idx) => (
+                            <span key={`probe-${char}-${idx}`} className="inline-block leading-[0.98] py-[0.02em]">
+                              {char}
                             </span>
-                            <span className="block font-mono text-[11px] text-white/50">
-                              Schedule a 20-min strategy & visual alignment call
-                            </span>
-                          </div>
-                          <span className="text-white/40 group-hover:text-white transition-colors">↗</span>
-                        </a>
+                          ))}
+                        </span>
 
-                        {/* 2. Direct Inquiry Form Trigger */}
-                        <button
-                          type="button"
-                          onClick={() => setShowInquiryForm(true)}
-                          className="w-full text-left group flex items-center justify-between p-4 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 transition-all cursor-pointer"
+                        <h2
+                          id="connect-dialog-title"
+                          aria-label={CONNECT_WORD}
+                          style={
+                            connectFontSizePx !== null
+                              ? { fontSize: `${connectFontSizePx.toFixed(2)}px` }
+                              : undefined
+                          }
+                          className="w-full font-display font-bold text-[clamp(3.2rem,9vw,9rem)] leading-[0.98] tracking-[-0.045em] uppercase text-[#F1EEE7] whitespace-nowrap select-none"
                         >
-                          <div>
-                            <span className="block font-sans text-sm font-semibold tracking-wide text-white">
-                              Send Direct Project Inquiry
-                            </span>
-                            <span className="block font-mono text-[11px] text-white/50">
-                              Write directly to my personal desk inbox
-                            </span>
+                          <span className="sr-only">{CONNECT_WORD}</span>
+                          <span aria-hidden="true" className="inline-flex items-baseline">
+                            {CONNECT_LETTERS.map((char, idx) => {
+                              const distanceRank = Math.floor(Math.abs(idx - CONNECT_CENTER_INDEX));
+                              return (
+                                <span
+                                  key={`${char}-${idx}`}
+                                  className="inline-block overflow-hidden leading-[1.02] py-[0.02em]"
+                                >
+                                  <motion.span
+                                    initial={shouldReduceMotion ? { y: '0%' } : { y: '-112%' }}
+                                    animate={{ y: '0%' }}
+                                    exit={shouldReduceMotion ? { y: '0%' } : { y: '-112%' }}
+                                    transition={
+                                      shouldReduceMotion
+                                        ? { duration: 0 }
+                                        : {
+                                            type: 'spring',
+                                            stiffness: 105,
+                                            damping: 22,
+                                            mass: 0.48,
+                                            delay: 0.24 + distanceRank * 0.085,
+                                          }
+                                    }
+                                    className="inline-block will-change-transform"
+                                  >
+                                    {char}
+                                  </motion.span>
+                                </span>
+                              );
+                            })}
+                          </span>
+                        </h2>
+                      </div>
+
+                      {/* Right: Links aligned top-right, clean 2-row form directly below */}
+                      <div className="lg:col-span-6 lg:border-l lg:border-white/10 lg:pl-8 flex flex-col justify-between gap-5">
+                        <div className="flex flex-wrap items-center justify-start lg:justify-end gap-2.5">
+                          <a
+                            href={siteConfig.bookingUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 py-2 px-4 rounded-full bg-white/5 hover:bg-white/12 border border-white/15 hover:border-white/35 font-sans text-xs font-medium text-[#F1EEE7] transition-colors"
+                          >
+                            <span>Book a Call</span>
+                            <span className="text-white/50 text-[11px]" aria-hidden="true">↗</span>
+                          </a>
+                          <a
+                            href={siteConfig.whatsappUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 py-2 px-4 rounded-full bg-white/5 hover:bg-white/12 border border-white/15 hover:border-white/35 font-sans text-xs font-medium text-[#F1EEE7] transition-colors"
+                          >
+                            <span>WhatsApp</span>
+                            <span className="text-white/50 text-[11px]" aria-hidden="true">↗</span>
+                          </a>
+                          <a
+                            href={`mailto:${siteConfig.contactEmail}`}
+                            className="inline-flex items-center gap-1.5 py-2 px-4 rounded-full bg-white/5 hover:bg-white/12 border border-white/15 hover:border-white/35 font-sans text-xs font-medium text-[#F1EEE7] transition-colors"
+                          >
+                            <span>Email</span>
+                          </a>
+                        </div>
+
+                        <form
+                          onSubmit={handleInquirySubmit}
+                          className="space-y-3 pt-4 border-t border-white/10"
+                        >
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                              <label htmlFor="inquiry-name" className="block font-sans text-[11px] text-white/60 mb-1">
+                                Name
+                              </label>
+                              <input
+                                id="inquiry-name"
+                                type="text"
+                                required
+                                autoComplete="name"
+                                value={inquiryName}
+                                onChange={(e) => setInquiryName(e.target.value)}
+                                placeholder="Your name"
+                                className="w-full px-3.5 py-2 rounded-md bg-black/50 border border-white/15 text-[#F1EEE7] placeholder-white/30 focus:outline-none focus:border-white/45 font-sans text-sm"
+                              />
+                            </div>
+
+                            <div>
+                              <label htmlFor="inquiry-email" className="block font-sans text-[11px] text-white/60 mb-1">
+                                Email
+                              </label>
+                              <input
+                                id="inquiry-email"
+                                type="email"
+                                required
+                                autoComplete="email"
+                                value={inquiryEmail}
+                                onChange={(e) => setInquiryEmail(e.target.value)}
+                                placeholder="you@example.com"
+                                className="w-full px-3.5 py-2 rounded-md bg-black/50 border border-white/15 text-[#F1EEE7] placeholder-white/30 focus:outline-none focus:border-white/45 font-sans text-sm"
+                              />
+                            </div>
                           </div>
-                          <span className="text-white/40 group-hover:text-white transition-colors">→</span>
-                        </button>
+
+                          <div className="flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
+                            <div className="flex-1">
+                              <label htmlFor="inquiry-msg" className="block font-sans text-[11px] text-white/60 mb-1">
+                                Message
+                              </label>
+                              <input
+                                id="inquiry-msg"
+                                type="text"
+                                required
+                                value={inquiryMessage}
+                                onChange={(e) => setInquiryMessage(e.target.value)}
+                                placeholder="What do you need?"
+                                className="w-full px-3.5 py-2 rounded-md bg-black/50 border border-white/15 text-[#F1EEE7] placeholder-white/30 focus:outline-none focus:border-white/45 font-sans text-sm"
+                              />
+                            </div>
+
+                            <button
+                              type="submit"
+                              className="py-2.5 px-5 rounded-full bg-[#F1EEE7] text-[#111111] font-sans text-xs font-semibold tracking-wide hover:bg-white transition-colors cursor-pointer shrink-0"
+                            >
+                              Send Message
+                            </button>
+                          </div>
+
+                          {inquiryStatus && (
+                            <p className="font-sans text-xs text-white/80">{inquiryStatus}</p>
+                          )}
+                        </form>
                       </div>
                     </div>
-                  ) : (
-                    /* Embedded Direct Inquiry Form */
-                    <form onSubmit={handleInquirySubmit} className="py-6 space-y-4">
-                      <div>
-                        <label htmlFor="inquiry-name" className="block font-mono text-xs uppercase tracking-wider text-white/60 mb-1">
-                          Your Name
-                        </label>
-                        <input
-                          id="inquiry-name"
-                          type="text"
-                          required
-                          value={inquiryName}
-                          onChange={(e) => setInquiryName(e.target.value)}
-                          placeholder="e.g. Alex Vance"
-                          className="w-full px-3.5 py-2.5 rounded-md bg-black/40 border border-white/10 text-white placeholder-white/30 focus:outline-none focus:border-white/40 font-sans text-sm"
-                        />
-                      </div>
-
-                      <div>
-                        <label htmlFor="inquiry-email" className="block font-mono text-xs uppercase tracking-wider text-white/60 mb-1">
-                          Email Address
-                        </label>
-                        <input
-                          id="inquiry-email"
-                          type="email"
-                          required
-                          value={inquiryEmail}
-                          onChange={(e) => setInquiryEmail(e.target.value)}
-                          placeholder="alex@company.com"
-                          className="w-full px-3.5 py-2.5 rounded-md bg-black/40 border border-white/10 text-white placeholder-white/30 focus:outline-none focus:border-white/40 font-sans text-sm"
-                        />
-                      </div>
-
-                      <div>
-                        <label htmlFor="inquiry-msg" className="block font-mono text-xs uppercase tracking-wider text-white/60 mb-1">
-                          Project Context / Ambition
-                        </label>
-                        <textarea
-                          id="inquiry-msg"
-                          required
-                          rows={3}
-                          value={inquiryMessage}
-                          onChange={(e) => setInquiryMessage(e.target.value)}
-                          placeholder="Briefly describe what you are looking to communicate or build..."
-                          className="w-full px-3.5 py-2.5 rounded-md bg-black/40 border border-white/10 text-white placeholder-white/30 focus:outline-none focus:border-white/40 font-sans text-sm resize-none"
-                        />
-                      </div>
-
-                      {inquiryStatus && (
-                        <p className="font-mono text-xs text-[#EAE6DE]">{inquiryStatus}</p>
-                      )}
-
-                      <div className="flex items-center justify-between pt-2">
-                        <button
-                          type="button"
-                          onClick={() => setShowInquiryForm(false)}
-                          className="font-mono text-xs uppercase tracking-wider text-[#F1EEE7]/50 hover:text-[#F1EEE7] transition-colors cursor-pointer"
-                        >
-                          ← Back to Channels
-                        </button>
-                        <button
-                          type="submit"
-                          className="px-5 py-2 rounded-full bg-[#F1EEE7] text-[#151515] font-sans text-xs font-semibold tracking-wider uppercase hover:bg-[#EAE6DE] transition-colors cursor-pointer"
-                        >
-                          Send Inquiry
-                        </button>
-                      </div>
-                    </form>
-                  )}
-
-                  {/* Footer */}
-                  <div className="pt-4 border-t border-white/10 flex items-center justify-between font-mono text-[10px] text-white/40 uppercase tracking-widest">
-                    <span>Direct: {siteConfig.contactEmail}</span>
-                    <span>Response within 24h</span>
                   </div>
                 </motion.div>
               </div>

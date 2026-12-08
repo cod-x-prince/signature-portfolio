@@ -18,6 +18,7 @@ export function normalizeWheelDeltaY(e: WheelEvent, multiplier = 1): number {
 export function isDocumentScrollLocked(): boolean {
   if (typeof document === 'undefined') return false;
   return (
+    document.documentElement.dataset.scrollLocked === 'true' ||
     document.documentElement.style.overflow === 'hidden' ||
     document.body.style.overflow === 'hidden'
   );
