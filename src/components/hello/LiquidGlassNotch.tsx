@@ -16,6 +16,7 @@ interface LiquidGlassNotchProps {
   bevelWidth?: number;
   refractionScale?: number;
   chromaticSpread?: number;
+  srOnlyText?: string;
 }
 
 /**
@@ -117,6 +118,7 @@ export const LiquidGlassNotch: React.FC<LiquidGlassNotchProps> = ({
   bevelWidth = 17,
   refractionScale = 38,
   chromaticSpread = 10,
+  srOnlyText,
 }) => {
   const rawId = useId();
   const filterId = `liquid-glass-refraction-${rawId.replace(/[^a-zA-Z0-9-_]/g, '')}`;
@@ -280,7 +282,11 @@ export const LiquidGlassNotch: React.FC<LiquidGlassNotchProps> = ({
           </motion.span>
         </AnimatePresence>
         <span className="sr-only">
-          {isOpen ? ' (Close Identity Shutter)' : ' (Open Identity Shutter)'}
+          {srOnlyText !== undefined
+            ? srOnlyText
+            : isOpen
+            ? ' (Close Identity Shutter)'
+            : ' (Open Identity Shutter)'}
         </span>
       </div>
     </div>

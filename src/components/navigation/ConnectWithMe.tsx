@@ -388,13 +388,9 @@ export const ConnectWithMe: React.FC<ConnectWithMeProps> = ({
                 aria-modal="true"
                 aria-labelledby="connect-dialog-title"
               >
-                {/* Backdrop */}
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.25 }}
-                  className="fixed inset-0 bg-black/65 backdrop-blur-sm"
+                {/* Transparent click-outside overlay (keeps background sections un-dimmed) */}
+                <div
+                  className="fixed inset-0 bg-transparent"
                   onClick={handleClose}
                 />
 
@@ -408,7 +404,7 @@ export const ConnectWithMe: React.FC<ConnectWithMeProps> = ({
                     duration: shouldReduceMotion ? 0.35 : DRAWER_DURATION_SEC,
                     ease: EASE_SHUTTER,
                   }}
-                  className="relative z-10 w-full bg-[#111111] border-t border-white/15 text-[#F1EEE7] shadow-[0_-24px_60px_rgba(0,0,0,0.85)] overflow-visible"
+                  className="relative z-10 w-full bg-[#111111] border-t border-white/15 text-[#F1EEE7] overflow-visible"
                 >
                   {/* Top-Centered Liquid Glass CLOSE Pill (slides in from bottom and returns to bottom) */}
                   <div
