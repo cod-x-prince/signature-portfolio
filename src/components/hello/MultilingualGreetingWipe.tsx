@@ -3,6 +3,8 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { animate, motion, useMotionTemplate, useMotionValue, useTransform } from 'framer-motion';
 
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
+
 interface MultilingualGreetingWipeProps {
   greetings: readonly string[];
   isActive: boolean;
@@ -79,7 +81,7 @@ export const MultilingualGreetingWipe: React.FC<MultilingualGreetingWipeProps> =
 
   // Reset progress synchronously before paint when batchIndex advances so
   // outgoing/incoming layers swap in the exact same frame with zero flicker.
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     progress.set(0);
   }, [batchIndex, progress]);
 

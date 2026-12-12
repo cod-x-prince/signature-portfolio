@@ -14,6 +14,8 @@ const {
   title = 'Parmbeer ^⁠_⁠^',
   description = 'Hello, I edit videos for founders, and I treat your content like it is my own.',
 } = Astro.props;
+const siteUrl = Astro.site ?? new URL('https://parmbeersingh.vercel.app');
+const posterUrl = new URL('/v-poster.jpg', siteUrl).toString();
 ---
 
 <!doctype html>
@@ -23,6 +25,15 @@ const {
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#111111" />
     <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={siteUrl.toString()} />
+    <meta property="og:image" content={posterUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={posterUrl} />
     <link rel="icon" href="/favicon.svg" />
     <title>{title}</title>
   </head>

@@ -48,8 +48,6 @@ export function AppEntry() {
     setIsIntroMounted(false);
   }, []);
 
-  const isHomepageMounted = phase === 'HANDOFF' || phase === 'HOMEPAGE_ACTIVE';
-
   return (
     <AppErrorBoundary>
       <MotionConfig reducedMotion={prefersReducedMotion ? 'always' : 'never'}>
@@ -62,47 +60,56 @@ export function AppEntry() {
               />
             )}
 
-            {isHomepageMounted && (
-              <motion.div
-                key="portfolio-home-container"
-                id="portfolio-home-container"
-                data-testid="portfolio-home-container"
-                data-handoff-complete={phase === 'HOMEPAGE_ACTIVE' ? 'true' : 'false'}
-                className={
-                  phase === 'HANDOFF'
-                    ? 'fixed inset-0 z-20 w-full h-[100dvh] overflow-hidden bg-[#000000] shadow-[0_-24px_60px_rgba(0,0,0,0.85)]'
+            <motion.div
+              key="portfolio-home-container"
+              id="portfolio-home-container"
+              data-testid="portfolio-home-container"
+              data-handoff-complete={phase === 'HOMEPAGE_ACTIVE' ? 'true' : 'false'}
+              aria-hidden={phase === 'INTRO_AND_SHOWREEL'}
+              className={
+                phase === 'HANDOFF'
+                  ? 'fixed inset-0 z-20 w-full h-[100dvh] overflow-hidden bg-[#000000] shadow-[0_-24px_60px_rgba(0,0,0,0.85)]'
+                  : phase === 'INTRO_AND_SHOWREEL'
+                    ? 'fixed inset-0 z-20 w-full h-[100dvh] overflow-hidden bg-[#000000]'
                     : 'relative z-20 w-full min-h-screen bg-[#000000]'
-                }
-                initial={prefersReducedMotion ? { y: '0%', opacity: 0 } : { y: '100%', opacity: 1 }}
-                animate={{ y: '0%', opacity: 1 }}
-                transition={{
-                  duration: prefersReducedMotion ? 0.55 : defaultIntroConfig.curtainDurationSec,
-                  ease: EASE_SHUTTER,
-                }}
-                onAnimationComplete={(definition) => {
-                  const def =
-                    typeof definition === 'object' && definition !== null
-                      ? (definition as Record<string, unknown>)
-                      : null;
-                  const isArrival =
-                    def !== null &&
-                    (prefersReducedMotion ? def.opacity === 1 : def.y === '0%');
+              }
+              initial={prefersReducedMotion ? { y: '0%', opacity: 0 } : { y: '100%', opacity: 1 }}
+              animate={
+                phase === 'INTRO_AND_SHOWREEL'
+                  ? prefersReducedMotion
+                    ? { y: '0%', opacity: 0 }
+                    : { y: '100%', opacity: 1 }
+                  : { y: '0%', opacity: 1 }
+              }
+              transition={{
+                duration: prefersReducedMotion ? 0.55 : defaultIntroConfig.curtainDurationSec,
+                ease: EASE_SHUTTER,
+              }}
+              onAnimationComplete={(definition) => {
+                const def =
+                  typeof definition === 'object' && definition !== null
+                    ? (definition as Record<string, unknown>)
+                    : null;
+                const isArrival =
+                  def !== null &&
+                  (prefersReducedMotion ? def.opacity === 1 : def.y === '0%');
 
-                  if (isArrival && phase === 'HANDOFF') {
-                    handleHandoffComplete();
-                  }
-                }}
-                style={{
-                  transform: phase === 'HOMEPAGE_ACTIVE' ? 'none' : undefined,
-                  willChange: phase === 'HANDOFF' ? 'transform' : 'auto',
-                }}
-                transformTemplate={phase === 'HOMEPAGE_ACTIVE' ? () => 'none' : undefined}
-              >
-                <PortfolioHome
-                  isHandoffComplete={phase === 'HOMEPAGE_ACTIVE'}
-                />
-              </motion.div>
-            )}
+                if (isArrival && phase === 'HANDOFF') {
+                  handleHandoffComplete();
+                }
+              }}
+              style={{
+                visibility: phase === 'INTRO_AND_SHOWREEL' ? 'hidden' : 'visible',
+                pointerEvents: phase === 'INTRO_AND_SHOWREEL' ? 'none' : 'auto',
+                transform: phase === 'HOMEPAGE_ACTIVE' ? 'none' : undefined,
+                willChange: phase === 'HANDOFF' ? 'transform' : 'auto',
+              }}
+              transformTemplate={phase === 'HOMEPAGE_ACTIVE' ? () => 'none' : undefined}
+            >
+              <PortfolioHome
+                isHandoffComplete={phase === 'HOMEPAGE_ACTIVE'}
+              />
+            </motion.div>
 
             <CookieConsentBanner isReady={phase === 'HOMEPAGE_ACTIVE'} />
           </main>

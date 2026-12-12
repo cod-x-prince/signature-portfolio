@@ -80,6 +80,16 @@ export const WorkSection: React.FC = () => {
         {liveText}
       </div>
 
+      <div className="sr-only" aria-label="Project descriptions and poster images">
+        {adaptedPortfolioWork.map((item) => (
+          <article key={item.id}>
+            <h3>{item.title}</h3>
+            <p>{item.summary}</p>
+            <img src={item.posterUrl} alt={`${item.title} project poster`} />
+          </article>
+        ))}
+      </div>
+
       {/* ── EXHIBITION STAGE ────────────────────────────────────────────────── */}
       <div
         className="relative z-10 w-full mx-auto my-auto"
