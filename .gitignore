@@ -5,6 +5,7 @@
 
 # Astro build output & caches
 /.astro/
+/.vercel/
 /dist/
 /out/
 /build/
@@ -45,3 +46,5 @@ desktop.ini
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+antigravity/
