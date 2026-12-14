@@ -10,10 +10,34 @@ import { CookieConsentBanner } from '@/components/shared/CookieConsentBanner';
 
 type AppExperiencePhase = 'INTRO_AND_SHOWREEL' | 'HANDOFF' | 'HOMEPAGE_ACTIVE';
 
+const CRAWLER_UA_PATTERN =
+  /bot|crawler|spider|slurp|facebookexternalhit|twitterbot|linkedinbot|slackbot|discordbot|whatsapp|contra|ahrefs|semrush|googlebot|bingbot|duckduckbot|petalbot|applebot/i;
+
+function shouldAutoBypassIntro(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('skip-intro') === '1' || params.get('view') === 'portfolio') {
+      return true;
+    }
+  } catch {
+    // Ignore malformed query strings
+  }
+  const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
+  return CRAWLER_UA_PATTERN.test(ua);
+}
+
 export function AppEntry() {
   const [phase, setPhase] = useState<AppExperiencePhase>('INTRO_AND_SHOWREEL');
   const [isIntroMounted, setIsIntroMounted] = useState(true);
   const prefersReducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (shouldAutoBypassIntro()) {
+      setPhase('HOMEPAGE_ACTIVE');
+      setIsIntroMounted(false);
+    }
+  }, []);
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
@@ -65,7 +89,6 @@ export function AppEntry() {
               id="portfolio-home-container"
               data-testid="portfolio-home-container"
               data-handoff-complete={phase === 'HOMEPAGE_ACTIVE' ? 'true' : 'false'}
-              aria-hidden={phase === 'INTRO_AND_SHOWREEL'}
               className={
                 phase === 'HANDOFF'
                   ? 'fixed inset-0 z-20 w-full h-[100dvh] overflow-hidden bg-[#000000] shadow-[0_-24px_60px_rgba(0,0,0,0.85)]'
@@ -99,7 +122,6 @@ export function AppEntry() {
                 }
               }}
               style={{
-                visibility: phase === 'INTRO_AND_SHOWREEL' ? 'hidden' : 'visible',
                 pointerEvents: phase === 'INTRO_AND_SHOWREEL' ? 'none' : 'auto',
                 transform: phase === 'HOMEPAGE_ACTIVE' ? 'none' : undefined,
                 willChange: phase === 'HANDOFF' ? 'transform' : 'auto',
