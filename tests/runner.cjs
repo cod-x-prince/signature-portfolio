@@ -417,7 +417,7 @@ async function runTestSuite() {
         bg: section ? window.getComputedStyle(section).backgroundColor : '',
         renderMode: phoneStage ? phoneStage.getAttribute('data-render-mode') : '',
         glbMeshCount: Number(phoneStage ? phoneStage.getAttribute('data-glb-mesh-count') || '0' : '0'),
-        stat: statEl ? (statEl.textContent || '').trim() : '',
+        stat: statEl ? (statEl.getAttribute('aria-label') || '').trim() : '',
         href: reelEl ? reelEl.getAttribute('href') : '',
         sectionHeight: section ? Math.round(section.getBoundingClientRect().height) : 0,
       };
@@ -437,7 +437,7 @@ async function runTestSuite() {
       .waitForFunction(
         () => {
           const stat = document.querySelector('[data-testid="proof-active-stat-value"]');
-          return stat && (stat.textContent || '').trim() === '8,695';
+          return stat && (stat.getAttribute('aria-label') || '').trim() === '8.5K+';
         },
         { timeout: 5000 }
       )
@@ -449,7 +449,7 @@ async function runTestSuite() {
       const statEl = document.querySelector('[data-testid="proof-active-stat-value"]');
       const reelEl = document.querySelector('[data-testid="proof-active-reel-link"]');
       return {
-        stat: statEl ? (statEl.textContent || '').trim() : '',
+        stat: statEl ? (statEl.getAttribute('aria-label') || '').trim() : '',
         href: reelEl ? reelEl.getAttribute('href') : '',
         sectionHeight: section ? Math.round(section.getBoundingClientRect().height) : 0,
       };
@@ -459,8 +459,8 @@ async function runTestSuite() {
       beforeMetrics.bg === 'rgb(17, 17, 17)' &&
       beforeMetrics.renderMode === 'webgl' &&
       beforeMetrics.glbMeshCount >= 1 &&
-      beforeMetrics.stat === '145K' &&
-      afterMetrics.stat === '8,695' &&
+      beforeMetrics.stat === '145K+' &&
+      afterMetrics.stat === '8.5K+' &&
       afterMetrics.href === 'https://www.instagram.com/reel/DgUSQOBM1ro/' &&
       beforeMetrics.sectionHeight === afterMetrics.sectionHeight;
 

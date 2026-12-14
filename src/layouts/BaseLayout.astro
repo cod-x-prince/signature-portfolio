@@ -8,14 +8,26 @@ import '../styles/globals.css';
 interface Props {
   title?: string;
   description?: string;
+  image?: string;
+  video?: string;
+  canonicalPath?: string;
+  ogType?: 'website' | 'article' | 'video.other';
+  jsonLd?: Record<string, unknown>;
 }
 
 const {
   title = 'Parmbeer ^⁠_⁠^',
   description = 'Hello, I edit videos for founders, and I treat your content like it is my own.',
+  image = '/v-poster.jpg',
+  video,
+  canonicalPath,
+  ogType = 'website',
+  jsonLd,
 } = Astro.props;
 const siteUrl = Astro.site ?? new URL('https://parmbeersingh.vercel.app');
-const posterUrl = new URL('/v-poster.jpg', siteUrl).toString();
+const canonicalUrl = new URL(canonicalPath ?? Astro.url.pathname, siteUrl).toString();
+const posterUrl = new URL(image, siteUrl).toString();
+const videoUrl = video ? new URL(video, siteUrl).toString() : undefined;
 ---
 
 <!doctype html>
@@ -24,18 +36,30 @@ const posterUrl = new URL('/v-poster.jpg', siteUrl).toString();
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#111111" />
+    <meta name="robots" content="index, follow" />
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:site_name" content="Parmbeer Singh" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content={siteUrl.toString()} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={posterUrl} />
+    <meta property="og:image:alt" content={title} />
+    {videoUrl && (
+      <>
+        <meta property="og:video" content={videoUrl} />
+        <meta property="og:video:secure_url" content={videoUrl} />
+        <meta property="og:video:type" content="video/mp4" />
+      </>
+    )}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={posterUrl} />
     <link rel="icon" href="/favicon.svg" />
     <title>{title}</title>
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>
   <body class="bg-charcoal text-warm-white antialiased font-sans">
     <slot />

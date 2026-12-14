@@ -103,9 +103,18 @@ export const WorkExpandedContent: React.FC<WorkExpandedContentProps> = ({
         className="w-full shrink-0 pt-2.5 sm:pt-3 border-t border-[rgba(21,21,21,0.08)]"
       >
         {/* Authentic Project Summary Lead */}
-        <p className="font-mono text-[12px] sm:text-[13px] xl:text-[14px] 2xl:text-[15px] tracking-wide uppercase leading-relaxed text-[#151515]/90">
-          {item.narrativeLead}
-        </p>
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
+          <p className="font-mono text-[12px] sm:text-[13px] xl:text-[14px] 2xl:text-[15px] tracking-wide uppercase leading-relaxed text-[#151515]/90 flex-1 min-w-0">
+            {item.narrativeLead}
+          </p>
+          <a
+            href={`/work/${item.id}`}
+            onClick={(e) => e.stopPropagation()}
+            className="shrink-0 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-[#151515] underline underline-offset-4 decoration-[#151515]/40 hover:decoration-[#151515]"
+          >
+            View Case Study ↗
+          </a>
+        </div>
 
         {/* Problem / Contribution / Outcome Grid */}
         {(item.problemText || item.outcomeText) && (

@@ -1,0 +1,178 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { portfolioWork, type WorkItem } from '../../content/work';
+import { founderProfile, siteConfig } from '../../content/site';
+
+export function getStaticPaths() {
+  return portfolioWork.map((item, index) => ({
+    params: { id: item.id },
+    props: { item, index },
+  }));
+}
+
+interface Props {
+  item: WorkItem;
+  index: number;
+}
+
+const { item, index } = Astro.props;
+const siteUrl = Astro.site ?? new URL('https://parmbeersingh.vercel.app');
+const abs = (path: string) => new URL(path, siteUrl).toString();
+const otherItems = portfolioWork.filter((p) => p.id !== item.id);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'VideoObject',
+  name: item.title,
+  description: item.summary,
+  thumbnailUrl: abs(item.posterUrl),
+  contentUrl: abs(item.videoUrl),
+  url: abs(`/work/${item.id}`),
+  genre: item.genre,
+  creator: {
+    '@type': 'Person',
+    name: founderProfile.name,
+    url: siteUrl.toString(),
+  },
+};
+---
+
+<BaseLayout
+  title={`${item.title} — Parmbeer Singh`}
+  description={item.summary}
+  image={item.posterUrl}
+  video={item.videoUrl}
+  canonicalPath={`/work/${item.id}`}
+  ogType="video.other"
+  jsonLd={jsonLd}
+>
+  <main class="min-h-screen w-full bg-[#F1EEE7] text-[#151515] px-5 sm:px-8 lg:px-12 py-10 sm:py-16">
+    <div class="max-w-[1180px] mx-auto">
+      <nav aria-label="Breadcrumb" class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-[rgba(21,21,21,0.16)] mb-10">
+        <div class="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.18em]">
+          <a href="/#work" class="hover:underline underline-offset-4">Portfolio</a>
+          <span aria-hidden="true">/</span>
+          <a href="/work" class="hover:underline underline-offset-4">Selected Work</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-[#151515]/60">00-{index + 1}</span>
+        </div>
+        <a
+          href={siteConfig.bookingUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="font-mono text-xs uppercase tracking-[0.16em] px-4 py-2 rounded-full bg-[#151515] text-[#F1EEE7] hover:opacity-85 transition-opacity"
+        >
+          Book a 20-min call ↗
+        </a>
+      </nav>
+
+      <article class="grid grid-cols-1 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] gap-10 lg:gap-14 items-start">
+        <div class="space-y-8">
+          <header>
+            <p class="font-mono text-xs uppercase tracking-[0.22em] text-[#151515]/60 mb-3">
+              00-{index + 1} · {item.subtitle}
+            </p>
+            <h1 class="font-display font-bold text-4xl sm:text-5xl lg:text-6xl uppercase tracking-tight leading-[1.04] mb-5">
+              {item.title}
+            </h1>
+            <p class="font-sans text-lg sm:text-xl text-[#151515]/85 leading-relaxed">
+              {item.summary}
+            </p>
+          </header>
+
+          <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 py-6 border-y border-[rgba(21,21,21,0.16)]">
+            <div>
+              <dt class="font-mono text-[11px] uppercase tracking-[0.2em] text-[#151515]/55">Format</dt>
+              <dd class="font-sans text-base font-medium mt-1">{item.format}</dd>
+            </div>
+            <div>
+              <dt class="font-mono text-[11px] uppercase tracking-[0.2em] text-[#151515]/55">Genre</dt>
+              <dd class="font-sans text-base font-medium mt-1">{item.genre}</dd>
+            </div>
+            <div class="sm:col-span-2">
+              <dt class="font-mono text-[11px] uppercase tracking-[0.2em] text-[#151515]/55">Role</dt>
+              <dd class="font-sans text-base font-medium mt-1">{item.role}</dd>
+            </div>
+          </dl>
+
+          <section class="space-y-5">
+            <div>
+              <h2 class="font-mono text-xs uppercase tracking-[0.22em] text-[#151515]/60 mb-1.5">
+                // Approach
+              </h2>
+              <p class="font-sans text-base text-[#151515]/85 leading-relaxed">{item.approach}</p>
+            </div>
+
+            {item.problem && (
+              <div>
+                <h2 class="font-mono text-xs uppercase tracking-[0.22em] text-[#151515]/60 mb-1.5">
+                  // Problem
+                </h2>
+                <p class="font-sans text-base text-[#151515]/85 leading-relaxed">{item.problem}</p>
+              </div>
+            )}
+
+            {item.whatIDid && (
+              <div>
+                <h2 class="font-mono text-xs uppercase tracking-[0.22em] text-[#151515]/60 mb-1.5">
+                  // Execution
+                </h2>
+                <p class="font-sans text-base text-[#151515]/85 leading-relaxed">{item.whatIDid}</p>
+              </div>
+            )}
+
+            {item.outcome && (
+              <div>
+                <h2 class="font-mono text-xs uppercase tracking-[0.22em] text-[#151515]/60 mb-1.5">
+                  // Outcome
+                </h2>
+                <p class="font-sans text-base text-[#151515]/85 leading-relaxed">{item.outcome}</p>
+              </div>
+            )}
+          </section>
+        </div>
+
+        <aside class="flex flex-col items-center lg:items-end gap-4">
+          <div class="w-full max-w-[360px] aspect-[9/16] bg-[#111111] border border-[rgba(21,21,21,0.16)] shadow-[0_16px_48px_rgba(0,0,0,0.12)] overflow-hidden">
+            <video
+              controls
+              playsinline
+              preload="metadata"
+              poster={item.posterUrl}
+              class="w-full h-full object-cover"
+              aria-label={`${item.title} video showcase`}
+            >
+              <source src={item.videoUrl} type="video/mp4" />
+            </video>
+          </div>
+          <img
+            src={item.posterUrl}
+            alt={`${item.title} poster thumbnail`}
+            class="sr-only"
+          />
+        </aside>
+      </article>
+
+      <section aria-label="More Projects" class="mt-14 pt-8 border-t border-[rgba(21,21,21,0.16)]">
+        <h2 class="font-mono text-xs uppercase tracking-[0.22em] text-[#151515]/60 mb-5">
+          More Selected Work
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {otherItems.map((other) => (
+            <a
+              href={`/work/${other.id}`}
+              class="block p-4 bg-white border border-[rgba(21,21,21,0.14)] hover:border-[#151515] transition-colors"
+            >
+              <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-[#151515]/55 mb-1">
+                {other.subtitle}
+              </p>
+              <p class="font-display font-semibold text-base uppercase tracking-tight">
+                {other.title}
+              </p>
+            </a>
+          ))}
+        </div>
+      </section>
+    </div>
+  </main>
+</BaseLayout>
