@@ -342,7 +342,7 @@ export function IntroExperience({
             willChange: 'transform, opacity',
             pointerEvents: introState === 'REVEALING_SHOWREEL' ? 'none' : 'auto',
           }}
-          className="absolute inset-0 z-40 bg-[#111111] bg-[radial-gradient(circle_at_50%_45%,#1c1c1c_0%,#111111_75%)] text-[#F7F6F2] overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.85)]"
+          className="absolute inset-0 z-40 bg-[#111111] bg-[radial-gradient(circle_at_50%_45%,#1c1c1c_0%,#111111_75%)] text-[#F7F6F2] overflow-hidden"
         >
           {/* Native Accessible Button Covering the Viewport */}
           <button
