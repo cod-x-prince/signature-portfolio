@@ -78,7 +78,7 @@ export function ShowreelLayer({
         ref={videoRef}
         src={videoSrc}
         poster={posterSrc}
-        preload="auto"
+        preload="metadata"
         playsInline
         muted={isMuted}
         onLoadedData={onLoadedData}
