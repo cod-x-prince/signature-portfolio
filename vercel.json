@@ -1,5 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/media.ts": {
+      "includeFiles": "server-media/**"
+    }
+  },
   "headers": [
     {
       "source": "/(.*)",
@@ -44,7 +49,7 @@
       ]
     },
     {
-      "source": "/(showreel\\.mp4|v-poster\\.jpg|v2-poster\\.jpg|v3-poster\\.jpg|favicon\\.svg)",
+      "source": "/(v-poster\\.jpg|v2-poster\\.jpg|v3-poster\\.jpg|favicon\\.svg)",
       "headers": [
         {
           "key": "Cache-Control",

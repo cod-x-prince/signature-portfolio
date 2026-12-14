@@ -206,7 +206,11 @@ const AnimatedStatValue: React.FC<AnimatedStatValueProps> = ({
       className="inline-flex items-baseline min-w-[3.4em] font-display font-bold tabular-nums text-[clamp(3rem,6.4vw,6.2rem)] leading-[0.9] tracking-[-0.03em] text-[#F1EEE7]"
     >
       <span className="sr-only">{statValue}</span>
-      <span aria-hidden="true" className="inline-flex items-baseline">
+      <span
+        aria-hidden="true"
+        style={{ contain: 'layout' }}
+        className="inline-flex items-baseline"
+      >
         {(reduceMotion ? statValue : displayText).split('').map((ch, idx) => (
           <span
             key={idx}
@@ -255,11 +259,15 @@ const ProofCardBody: React.FC<ProofCardBodyProps> = ({
     <>
       <h3 className="font-display font-semibold text-[clamp(1.35rem,2.2vw,2.1rem)] tracking-tight text-[#F1EEE7] mb-3 break-words min-h-[1.3em]">
         <span className="sr-only">{profile.clientName}</span>
-        <span aria-hidden="true">
+        <span
+          aria-hidden="true"
+          className={
+            isTypingName
+              ? "after:content-[''] after:inline-block after:w-[0.08em] after:h-[0.9em] after:ml-1 after:align-middle after:bg-[#F1EEE7] after:animate-pulse"
+              : undefined
+          }
+        >
           {typedName}
-          {isTypingName && (
-            <span className="inline-block w-[0.08em] h-[0.9em] ml-1 align-middle bg-[#F1EEE7] shadow-[0_0_8px_rgba(241,238,231,0.7)] animate-pulse" />
-          )}
         </span>
       </h3>
 
@@ -310,12 +318,13 @@ const ProofCardBody: React.FC<ProofCardBodyProps> = ({
         ))}
         <p
           aria-hidden="true"
-          className="col-start-1 row-start-1 font-sans text-sm sm:text-base text-[#F1EEE7]/70 leading-relaxed"
+          className={`col-start-1 row-start-1 font-sans text-sm sm:text-base text-[#F1EEE7]/70 leading-relaxed ${
+            isTypingSummary
+              ? "after:content-[''] after:inline-block after:w-[0.12em] after:h-[1em] after:ml-0.5 after:align-text-bottom after:bg-[#F1EEE7] after:animate-pulse"
+              : ''
+          }`}
         >
           {typedSummary}
-          {isTypingSummary && (
-            <span className="inline-block w-[0.12em] h-[1em] ml-0.5 align-text-bottom bg-[#F1EEE7] shadow-[0_0_8px_rgba(241,238,231,0.7)] animate-pulse" />
-          )}
         </p>
       </div>
 

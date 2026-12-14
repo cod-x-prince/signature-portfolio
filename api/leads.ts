@@ -56,9 +56,12 @@ function isAllowedOrigin(req: ApiRequest): boolean {
 }
 
 function sendJson(res: ApiResponse, statusCode: number, data: Record<string, unknown>): void {
-  if (typeof res.status === 'function' && typeof res.json === 'function') {
-    res.status(statusCode).json(data);
-    return;
+  if (typeof res.status === 'function') {
+    const statusRes = res.status(statusCode);
+    if (typeof statusRes.json === 'function') {
+      statusRes.json(data);
+      return;
+    }
   }
   res.statusCode = statusCode;
   res.setHeader('Content-Type', 'application/json; charset=utf-8');

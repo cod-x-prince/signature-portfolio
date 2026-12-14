@@ -49,3 +49,12 @@ desktop.ini
 
 antigravity/
 .vercel
+
+# Clean video masters (watermarked delivery copies live in server-media/)
+/media-originals/
+
+# Ad-hoc diagnostic / audit scripts
+cls_audit.mjs
+*.audit.mjs
+*.audit.cjs
+
