@@ -84,10 +84,8 @@ export const WorkSection: React.FC = () => {
             </p>
             {item.problem && <p>Problem: {item.problem}</p>}
             {item.outcome && <p>Outcome: {item.outcome}</p>}
-            <img src={item.posterUrl} alt={`${item.title} project poster`} />
-            <video preload="metadata" poster={item.posterUrl} aria-label={`${item.title} video`}>
-              <source src={item.videoUrl} type="video/mp4" />
-            </video>
+            <img src={item.posterUrl} alt={`${item.title} project poster`} loading="lazy" decoding="async" />
+            <a href={item.videoUrl}>Watch {item.title} video</a>
           </article>
         ))}
       </div>

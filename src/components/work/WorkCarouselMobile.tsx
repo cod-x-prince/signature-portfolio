@@ -126,7 +126,15 @@ export const WorkCarouselMobile: React.FC<WorkCarouselMobileProps> = ({ items })
       if (e.key === "Escape") closeModal();
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      const v = videoRef.current;
+      if (v) {
+        v.pause();
+        v.removeAttribute("src");
+        v.load();
+      }
+    };
   }, [videoModalItem, closeModal]);
 
   if (!activeItem) return null;
@@ -305,6 +313,7 @@ export const WorkCarouselMobile: React.FC<WorkCarouselMobileProps> = ({ items })
                       ref={videoRef}
                       src={videoModalItem.videoUrl}
                       poster={videoModalItem.posterUrl}
+                      preload="metadata"
                       controls
                       autoPlay
                       playsInline
