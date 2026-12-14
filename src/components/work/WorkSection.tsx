@@ -6,7 +6,7 @@ import { WorkEditorialDivider } from "@/components/shared/WorkEditorialDivider";
 import { adaptedPortfolioWork } from "./workAdapter";
 import { useWorkAccordion } from "./useWorkAccordion";
 import { WorkAccordionDesktop } from "./WorkAccordionDesktop";
-import { WorkAccordionMobile } from "./WorkAccordionMobile";
+import { WorkCarouselMobile } from "./WorkCarouselMobile";
 
 /**
  * Section 02 (`#work`): desktop 5-column expanding film exhibition and mobile
@@ -18,13 +18,7 @@ export const WorkSection: React.FC = () => {
   const [isDesktop, setIsDesktop] = useState<boolean>(true);
 
   const controller = useWorkAccordion(adaptedPortfolioWork.length);
-  const {
-    activeIndex,
-    desiredPlayback,
-    setSectionInView,
-    onColumnClick,
-    clearActive,
-  } = controller;
+  const { activeIndex, setSectionInView } = controller;
 
   // Responsive breakpoint tracking (1024px) via matchMedia
   useEffect(() => {
@@ -112,14 +106,7 @@ export const WorkSection: React.FC = () => {
             shouldReduceMotion={shouldReduceMotion}
           />
         ) : (
-          <WorkAccordionMobile
-            items={adaptedPortfolioWork}
-            activeIndex={activeIndex}
-            desiredPlayback={desiredPlayback}
-            onActivate={onColumnClick}
-            onDeactivate={clearActive}
-            shouldReduceMotion={shouldReduceMotion}
-          />
+          <WorkCarouselMobile items={adaptedPortfolioWork} />
         )}
       </div>
     </section>
