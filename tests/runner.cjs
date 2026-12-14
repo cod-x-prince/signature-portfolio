@@ -358,7 +358,7 @@ async function runTestSuite() {
 
     const helloOk =
       helloOpenState.ariaExpanded === 'true' &&
-      helloOpenState.panelBg === 'rgb(241, 238, 231)' &&
+      helloOpenState.panelBg === 'rgb(250, 249, 246)' &&
       helloOpenState.hasProfile &&
       boundaryState.valid;
     results.push({ name: 'HELLO Shutter Palette, Escape Close & Section 1 Containment', passed: helloOk });
@@ -456,7 +456,7 @@ async function runTestSuite() {
     });
 
     const proofOk =
-      beforeMetrics.bg === 'rgb(17, 17, 17)' &&
+      beforeMetrics.bg === 'rgb(9, 9, 12)' &&
       beforeMetrics.renderMode === 'webgl' &&
       beforeMetrics.glbMeshCount >= 1 &&
       beforeMetrics.stat === '145K+' &&

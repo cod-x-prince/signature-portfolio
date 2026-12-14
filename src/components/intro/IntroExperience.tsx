@@ -11,6 +11,7 @@ import { ShowreelLayer } from './ShowreelLayer';
 import { EnterPrompt } from './EnterPrompt';
 import { SkipIntroButton } from './SkipIntroButton';
 import { AudioRecoveryModal } from './AudioRecoveryModal';
+import { FilmGrainOverlay } from '@/components/shared/FilmGrainOverlay';
 
 export interface IntroExperienceProps {
   onComplete?: (reason: 'ended' | 'skipped') => void;
@@ -279,7 +280,7 @@ export function IntroExperience({
 
   return (
     <div
-      className={`fixed inset-0 ${isHandoffUnderlay ? 'z-10 pointer-events-none' : 'z-50'} w-full h-[100dvh] overflow-hidden bg-[#111111] select-none ${className}`}
+      className={`fixed inset-0 ${isHandoffUnderlay ? 'z-10 pointer-events-none' : 'z-50'} w-full h-[100dvh] overflow-hidden bg-[#09090C] select-none ${className}`}
       role="region"
       aria-label="Portfolio Introduction Experience"
     >
@@ -342,8 +343,9 @@ export function IntroExperience({
             willChange: 'transform, opacity',
             pointerEvents: introState === 'REVEALING_SHOWREEL' ? 'none' : 'auto',
           }}
-          className="absolute inset-0 z-40 bg-[#111111] bg-[radial-gradient(circle_at_50%_45%,#1c1c1c_0%,#111111_75%)] text-[#F7F6F2] overflow-hidden"
+          className="absolute inset-0 z-40 bg-[#09090C] bg-[radial-gradient(circle_at_50%_45%,#15151E_0%,#09090C_76%)] text-[#FAF9F6] overflow-hidden"
         >
+          <FilmGrainOverlay surface="dark" />
           {/* Native Accessible Button Covering the Viewport */}
           <button
             type="button"

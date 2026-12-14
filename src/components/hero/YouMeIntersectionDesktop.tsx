@@ -65,16 +65,16 @@ export const YouMeIntersectionDesktop: React.FC<YouMeIntersectionDesktopProps> =
         <defs>
           {/* Subtle architectural radial depth for YOU circle */}
           <radialGradient id="youInnerDepth" cx="45%" cy="45%" r="55%">
-            <stop offset="0%" stopColor="#141414" stopOpacity="0.85" />
-            <stop offset="75%" stopColor="#0E0E0E" stopOpacity="0.96" />
-            <stop offset="100%" stopColor="#0A0A0A" stopOpacity="1" />
+            <stop offset="0%" stopColor="#13131A" stopOpacity="0.88" />
+            <stop offset="75%" stopColor="#0D0D12" stopOpacity="0.96" />
+            <stop offset="100%" stopColor="#09090C" stopOpacity="1" />
           </radialGradient>
 
-          {/* Warm ivory gradient fill for ME circle */}
+          {/* Royal white gradient fill for ME circle */}
           <radialGradient id="meIvoryFill" cx="45%" cy="40%" r="65%">
-            <stop offset="0%" stopColor="#FAF7F0" stopOpacity="1" />
-            <stop offset="65%" stopColor="#F1EEE7" stopOpacity="1" />
-            <stop offset="100%" stopColor="#E4DFD5" stopOpacity="1" />
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="1" />
+            <stop offset="65%" stopColor="#FAF9F6" stopOpacity="1" />
+            <stop offset="100%" stopColor="#EFECE6" stopOpacity="1" />
           </radialGradient>
 
           {/* Phase 03: Circular clip mask expanding from ME center for ivory fill */}
@@ -288,7 +288,7 @@ export const YouMeIntersectionDesktop: React.FC<YouMeIntersectionDesktopProps> =
             cx={c1Apart}
             cy={cy}
             r={r}
-            stroke="#F1EEE7"
+            stroke="#FAF9F6"
             strokeWidth="1.8"
             strokeOpacity="0.45"
             strokeLinecap="butt"
@@ -552,7 +552,7 @@ export const YouMeIntersectionDesktop: React.FC<YouMeIntersectionDesktopProps> =
             textAnchor="middle"
             dominantBaseline="central"
             className={styles.circleHeading}
-            fill="#F1EEE7"
+            fill="#FAF9F6"
             initial={{ opacity: 0, y: 10 }}
             animate={
               phase === 'reduced'
@@ -590,7 +590,7 @@ export const YouMeIntersectionDesktop: React.FC<YouMeIntersectionDesktopProps> =
             textAnchor="middle"
             dominantBaseline="central"
             className={styles.circleHeading}
-            fill="#F1EEE7"
+            fill="#FAF9F6"
             initial={{ opacity: 0, y: 10 }}
             animate={
               phase === 'reduced'
@@ -628,7 +628,7 @@ export const YouMeIntersectionDesktop: React.FC<YouMeIntersectionDesktopProps> =
             textAnchor="middle"
             dominantBaseline="central"
             className={styles.circleHeading}
-            fill="#F1EEE7"
+            fill="#FAF9F6"
             initial={{ opacity: 0, y: 10 }}
             animate={
               phase === 'reduced'
@@ -732,15 +732,15 @@ export const YouMeIntersectionDesktop: React.FC<YouMeIntersectionDesktopProps> =
             textAnchor="middle"
             dominantBaseline="central"
             className={styles.circleHeading}
-            initial={{ opacity: 0, y: 10, fill: '#F1EEE7' }}
+            initial={{ opacity: 0, y: 10, fill: '#FAF9F6' }}
             animate={
               phase === 'reduced'
-                ? { opacity: 1, y: 0, fill: '#111111', transition: { duration: 0 } }
+                ? { opacity: 1, y: 0, fill: '#09090C', transition: { duration: 0 } }
                 : phase === 'forward'
                 ? {
                     opacity: [0, 0, 1, 1],
                     y: [10, 10, 0, 0],
-                    fill: ['#F1EEE7', '#F1EEE7', '#111111', '#111111'],
+                    fill: ['#FAF9F6', '#FAF9F6', '#09090C', '#09090C'],
                     transition: {
                       duration: FORWARD_DURATION,
                       opacity: {
@@ -763,7 +763,7 @@ export const YouMeIntersectionDesktop: React.FC<YouMeIntersectionDesktopProps> =
                 : phase === 'resetting'
                 ? {
                     opacity: [1, 1, 0],
-                    fill: ['#111111', '#F1EEE7', '#F1EEE7'],
+                    fill: ['#09090C', '#FAF9F6', '#FAF9F6'],
                     y: 0,
                     transition: {
                       duration: 1.8,
@@ -772,7 +772,7 @@ export const YouMeIntersectionDesktop: React.FC<YouMeIntersectionDesktopProps> =
                       opacity: { duration: 1.8, times: [0, 0.72, 1], ease: 'easeInOut' },
                     },
                   }
-                : { opacity: 0, y: 10, fill: '#F1EEE7' }
+                : { opacity: 0, y: 10, fill: '#FAF9F6' }
             }
           >
             M
@@ -785,15 +785,15 @@ export const YouMeIntersectionDesktop: React.FC<YouMeIntersectionDesktopProps> =
             textAnchor="middle"
             dominantBaseline="central"
             className={styles.circleHeading}
-            initial={{ opacity: 0, y: 10, fill: '#F1EEE7' }}
+            initial={{ opacity: 0, y: 10, fill: '#FAF9F6' }}
             animate={
               phase === 'reduced'
-                ? { opacity: 1, y: 0, fill: '#111111', transition: { duration: 0 } }
+                ? { opacity: 1, y: 0, fill: '#09090C', transition: { duration: 0 } }
                 : phase === 'forward'
                 ? {
                     opacity: [0, 0, 1, 1],
                     y: [10, 10, 0, 0],
-                    fill: ['#F1EEE7', '#F1EEE7', '#111111', '#111111'],
+                    fill: ['#FAF9F6', '#FAF9F6', '#09090C', '#09090C'],
                     transition: {
                       duration: FORWARD_DURATION,
                       opacity: {
@@ -816,7 +816,7 @@ export const YouMeIntersectionDesktop: React.FC<YouMeIntersectionDesktopProps> =
                 : phase === 'resetting'
                 ? {
                     opacity: [1, 1, 0],
-                    fill: ['#111111', '#F1EEE7', '#F1EEE7'],
+                    fill: ['#09090C', '#FAF9F6', '#FAF9F6'],
                     y: 0,
                     transition: {
                       duration: 1.8,
@@ -825,7 +825,7 @@ export const YouMeIntersectionDesktop: React.FC<YouMeIntersectionDesktopProps> =
                       opacity: { duration: 1.8, times: [0, 0.72, 1], ease: 'easeInOut' },
                     },
                   }
-                : { opacity: 0, y: 10, fill: '#F1EEE7' }
+                : { opacity: 0, y: 10, fill: '#FAF9F6' }
             }
           >
             E

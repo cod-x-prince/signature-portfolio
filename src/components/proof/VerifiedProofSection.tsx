@@ -8,6 +8,7 @@ import { isDocumentScrollLocked, normalizeWheelDeltaY } from '@/lib/scroll-utils
 import { clientProofProfiles } from '@/content/results';
 import { WorkEditorialDivider } from '@/components/shared/WorkEditorialDivider';
 import { ProofClientCard } from './ProofClientCard';
+import { FilmGrainOverlay } from '@/components/shared/FilmGrainOverlay';
 
 const IPhoneShowcase3D = lazy(() =>
   import('./IPhoneShowcase3D').then((m) => ({ default: m.IPhoneShowcase3D }))
@@ -362,7 +363,7 @@ export const VerifiedProofSection: React.FC = () => {
       ref={sectionRef}
       id="how-i-work"
       aria-label="03 HOW I WORK — Verified Client Results & Craft"
-      className="relative w-full bg-[#111111] text-[#F1EEE7] pt-0 pb-0 selection:bg-[#F1EEE7] selection:text-[#111111]"
+      className="relative w-full bg-[#09090C] text-[#FAF9F6] pt-0 pb-0 selection:bg-[#FAF9F6] selection:text-[#09090C]"
     >
       {/* Anchor alias to support legacy #method URLs */}
       <div id="method" className="absolute top-0 left-0 pointer-events-none" />
@@ -389,12 +390,13 @@ export const VerifiedProofSection: React.FC = () => {
         <div
           ref={pinnedStageRef}
           data-testid="proof-iphone-showcase"
-          className="lg:sticky lg:top-0 lg:h-[100svh] lg:min-h-[620px] w-full flex flex-col items-stretch overflow-hidden"
+          className="relative isolate lg:sticky lg:top-0 lg:h-[100svh] lg:min-h-[620px] w-full flex flex-col items-stretch overflow-hidden"
           style={{
             position: isMounted && isDesktop ? 'sticky' : undefined,
             top: isMounted && isDesktop ? 0 : undefined,
           }}
         >
+          <FilmGrainOverlay surface="dark" />
           {/* Editorial Top Hairline framed inside the 100svh stage so the entire Proof section sits within one viewport */}
           <div className="w-full shrink-0 pt-5 sm:pt-6 lg:pt-7 pb-2 sm:pb-3 px-3 sm:px-6 md:px-8 lg:px-10 overflow-x-clip">
             <div
