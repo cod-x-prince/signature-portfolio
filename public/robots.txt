@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://parmbeersingh.vercel.app/sitemap.xml
+Sitemap: https://parmbeer.cv/sitemap.xml

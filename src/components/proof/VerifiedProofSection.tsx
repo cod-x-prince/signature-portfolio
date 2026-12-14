@@ -46,9 +46,12 @@ export const VerifiedProofSection: React.FC = () => {
   const isDesktopRef = useRef<boolean>(true);
 
   const [activeIndex, setActiveIndex] = useState<number>(0);
+  const [isSectionInView, setIsSectionInView] = useState<boolean>(false);
   const activeIndexRef = useRef<number>(0);
+  const sectionRef = useRef<HTMLElement | null>(null);
   const runwayRef = useRef<HTMLDivElement | null>(null);
   const pinnedStageRef = useRef<HTMLDivElement | null>(null);
+  const lastUserInteractionAtRef = useRef<number>(0);
   const scrollProgressRef = useRef<number>(0);
   const manualLockUntilRef = useRef<number>(0);
   const cooldownUntilRef = useRef<number>(0);
@@ -318,10 +321,37 @@ export const VerifiedProofSection: React.FC = () => {
 
   const handleSelectProfile = useCallback(
     (index: number) => {
+      lastUserInteractionAtRef.current = Date.now();
       snapToPage(index, STEP_DURATION_SEC);
     },
     [snapToPage]
   );
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return undefined;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        setIsSectionInView(Boolean(entry?.isIntersecting));
+      },
+      { threshold: 0.25 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // Mobile auto-advance every 8s while visible so visitors discover all client profiles automatically
+  useEffect(() => {
+    if (isDesktop || !isSectionInView) return undefined;
+
+    const intervalId = window.setInterval(() => {
+      if (Date.now() - lastUserInteractionAtRef.current < 8000) return;
+      const nextIdx = (activeIndexRef.current + 1) % clientProofProfiles.length;
+      snapToPageRef.current(nextIdx, STEP_DURATION_SEC);
+    }, 8000);
+
+    return () => window.clearInterval(intervalId);
+  }, [isDesktop, isSectionInView]);
 
   const containerWidth = isDesktop
     ? 'min(calc(100% - clamp(24px, 3.5vw, 64px) * 2 - 96px), 2200px)'
@@ -329,6 +359,7 @@ export const VerifiedProofSection: React.FC = () => {
 
   return (
     <section
+      ref={sectionRef}
       id="how-i-work"
       aria-label="03 HOW I WORK — Verified Client Results & Craft"
       className="relative w-full bg-[#111111] text-[#F1EEE7] pt-0 pb-0 selection:bg-[#F1EEE7] selection:text-[#111111]"

@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { useSmoothScroll } from '@/components/providers/SmoothScrollProvider';
 import { EASE_SHUTTER } from '@/lib/intro-state';
+import { normalizeWheelDeltaY } from '@/lib/scroll-utils';
 import { HelloAboutPanel } from './HelloAboutPanel';
 import { LiquidGlassNotch } from './LiquidGlassNotch';
 
@@ -424,6 +425,22 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
       }
 
       if (!canAttemptDismiss) {
+        if (container && container.scrollHeight > container.clientHeight + 4 && !shouldReduceMotion) {
+          const delta = normalizeWheelDeltaY(e, 0.86);
+          if (delta !== 0) {
+            if (e.cancelable) e.preventDefault();
+            const maxTop = Math.max(0, container.scrollHeight - container.clientHeight);
+            if (!scrollRafId) {
+              scrollCurrentTop = container.scrollTop;
+              scrollTargetTop = scrollCurrentTop;
+            }
+            scrollTargetTop = Math.max(0, Math.min(maxTop, scrollTargetTop + delta));
+            if (!scrollRafId) {
+              scrollLastFrame = performance.now();
+              scrollRafId = window.requestAnimationFrame(runTouchScrollFrame);
+            }
+          }
+        }
         resetWheelGesture();
         return;
       }
@@ -448,7 +465,130 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
       }
     };
 
-    // 2. MOBILE & TABLET TOUCH (Forward upward swipe only, guarded from cards)
+    const handleWheelReverseSmooth = (e: WheelEvent) => {
+      if (panelStateRef.current !== 'manually-open' && panelStateRef.current !== 'auto-holding') return;
+      if (e.deltaY >= 0 || shouldReduceMotion) return;
+      if (!container || container.scrollHeight <= container.clientHeight + 4) return;
+      if (isReadingOrInteracting(e.target)) return;
+
+      const delta = normalizeWheelDeltaY(e, 0.86);
+      if (delta === 0) return;
+      if (e.cancelable) e.preventDefault();
+      const maxTop = Math.max(0, container.scrollHeight - container.clientHeight);
+      if (!scrollRafId) {
+        scrollCurrentTop = container.scrollTop;
+        scrollTargetTop = scrollCurrentTop;
+      }
+      scrollTargetTop = Math.max(0, Math.min(maxTop, scrollTargetTop + delta));
+      if (!scrollRafId) {
+        scrollLastFrame = performance.now();
+        scrollRafId = window.requestAnimationFrame(runTouchScrollFrame);
+      }
+    };
+
+    // 2. MOBILE & TABLET WEIGHTED DELAYED SCROLL + FORWARD UPWARD SWIPE TO CLOSE
+    let scrollCurrentTop = container ? container.scrollTop : 0;
+    let scrollTargetTop = scrollCurrentTop;
+    let scrollVelocity = 0;
+    let scrollRafId = 0;
+    let scrollLastFrame = 0;
+    let prevTouchY = 0;
+    let prevTouchTime = 0;
+    let movedEnoughToScroll = false;
+
+    const cancelTouchScroll = () => {
+      if (scrollRafId) {
+        window.cancelAnimationFrame(scrollRafId);
+        scrollRafId = 0;
+      }
+    };
+
+    const runTouchScrollFrame = (now: number) => {
+      if (!container) {
+        scrollRafId = 0;
+        return;
+      }
+      const dt = scrollLastFrame ? Math.min(0.05, Math.max(0.001, (now - scrollLastFrame) / 1000)) : 1 / 60;
+      scrollLastFrame = now;
+
+      const maxTop = Math.max(0, container.scrollHeight - container.clientHeight);
+      scrollTargetTop = Math.max(0, Math.min(maxTop, scrollTargetTop));
+
+      const rate = isTouchActiveRef.current ? 10 : 5.4;
+      const alpha = 1 - Math.exp(-dt * rate);
+      scrollCurrentTop += (scrollTargetTop - scrollCurrentTop) * alpha;
+      container.scrollTop = scrollCurrentTop;
+      lastInternalScrollAtRef.current = Date.now();
+
+      if (Math.abs(scrollTargetTop - scrollCurrentTop) > 0.35 || isTouchActiveRef.current) {
+        scrollRafId = window.requestAnimationFrame(runTouchScrollFrame);
+      } else {
+        container.scrollTop = scrollTargetTop;
+        scrollCurrentTop = scrollTargetTop;
+        scrollRafId = 0;
+      }
+    };
+
+    const handleContainerTouchStart = (e: TouchEvent) => {
+      if (!container || e.touches.length !== 1) return;
+      if (panelStateRef.current !== 'manually-open' && panelStateRef.current !== 'auto-holding') return;
+      cancelTouchScroll();
+      scrollCurrentTop = container.scrollTop;
+      scrollTargetTop = scrollCurrentTop;
+      scrollVelocity = 0;
+      prevTouchY = e.touches[0].clientY;
+      prevTouchTime = performance.now();
+      movedEnoughToScroll = false;
+    };
+
+    const handleContainerTouchMove = (e: TouchEvent) => {
+      if (!container || e.touches.length !== 1 || shouldReduceMotion) return;
+      if (panelStateRef.current !== 'manually-open' && panelStateRef.current !== 'auto-holding') return;
+
+      const maxTop = container.scrollHeight - container.clientHeight;
+      if (maxTop <= 4) return;
+
+      const touchY = e.touches[0].clientY;
+      const now = performance.now();
+      const dy = prevTouchY - touchY;
+      const dt = Math.max(4, now - prevTouchTime);
+
+      if (!movedEnoughToScroll && Math.abs(touchStartYRef.current - touchY) > 5) {
+        movedEnoughToScroll = true;
+      }
+
+      const canScrollDown = dy > 0 && scrollCurrentTop < maxTop - 1;
+      const canScrollUp = dy < 0 && scrollCurrentTop > 1;
+      if (movedEnoughToScroll && (canScrollDown || canScrollUp)) {
+        if (e.cancelable) e.preventDefault();
+        scrollTargetTop = Math.max(0, Math.min(maxTop, scrollTargetTop + dy));
+        scrollVelocity = (dy / dt) * 1000;
+        if (!scrollRafId) {
+          scrollLastFrame = performance.now();
+          scrollRafId = window.requestAnimationFrame(runTouchScrollFrame);
+        }
+      }
+
+      prevTouchY = touchY;
+      prevTouchTime = now;
+    };
+
+    const handleContainerTouchEnd = () => {
+      if (!container || shouldReduceMotion) return;
+      const maxTop = container.scrollHeight - container.clientHeight;
+      if (maxTop <= 4 || !movedEnoughToScroll) return;
+
+      const clampedVel = Math.max(-1400, Math.min(1400, scrollVelocity));
+      if (Math.abs(clampedVel) > 60) {
+        scrollTargetTop = Math.max(0, Math.min(maxTop, scrollTargetTop + clampedVel * 0.24));
+        if (!scrollRafId) {
+          scrollLastFrame = performance.now();
+          scrollRafId = window.requestAnimationFrame(runTouchScrollFrame);
+        }
+      }
+      scrollVelocity = 0;
+    };
+
     const handleTouchStart = (e: TouchEvent) => {
       if (panelStateRef.current !== 'manually-open' && panelStateRef.current !== 'auto-holding') return;
       if (e.touches.length !== 1) return;
@@ -501,27 +641,38 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
       container.addEventListener('scroll', handleInternalScroll, { passive: true });
       container.addEventListener('pointermove', markCardActivity, { passive: true });
       container.addEventListener('pointerdown', markCardActivity, { passive: true });
+      container.addEventListener('touchstart', handleContainerTouchStart, { passive: true });
+      container.addEventListener('touchmove', handleContainerTouchMove, { passive: false });
+      container.addEventListener('touchend', handleContainerTouchEnd, { passive: true });
+      container.addEventListener('touchcancel', handleContainerTouchEnd, { passive: true });
     }
     window.addEventListener('wheel', handleWheel, { passive: false });
+    window.addEventListener('wheel', handleWheelReverseSmooth, { passive: false });
     window.addEventListener('touchstart', handleTouchStart, { passive: true });
     window.addEventListener('touchmove', handleTouchMove, { passive: true });
     window.addEventListener('touchend', handleTouchEnd, { passive: true });
     window.addEventListener('touchcancel', handleTouchEnd, { passive: true });
 
     return () => {
+      cancelTouchScroll();
       if (container) {
         container.removeEventListener('scroll', handleInternalScroll);
         container.removeEventListener('pointermove', markCardActivity);
         container.removeEventListener('pointerdown', markCardActivity);
+        container.removeEventListener('touchstart', handleContainerTouchStart);
+        container.removeEventListener('touchmove', handleContainerTouchMove);
+        container.removeEventListener('touchend', handleContainerTouchEnd);
+        container.removeEventListener('touchcancel', handleContainerTouchEnd);
       }
       window.removeEventListener('wheel', handleWheel);
+      window.removeEventListener('wheel', handleWheelReverseSmooth);
       window.removeEventListener('touchstart', handleTouchStart);
       window.removeEventListener('touchmove', handleTouchMove);
       window.removeEventListener('touchend', handleTouchEnd);
       window.removeEventListener('touchcancel', handleTouchEnd);
       resetWheelGesture();
     };
-  }, [panelState, closeManually]);
+  }, [panelState, closeManually, shouldReduceMotion]);
 
   // ─── OPTICAL GLASS NOTCH TACTILE INTERACTIONS ────────────────────────────
   const handleTriggerMouseMove = (e: React.MouseEvent<HTMLButtonElement>) => {

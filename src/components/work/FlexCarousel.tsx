@@ -41,6 +41,8 @@ export interface FlexCarouselProps extends Partial<PresetValues> {
   focusOnClick?: boolean;
   autoplay?: boolean;
   interval?: number;
+  autoScrollSpeed?: number;
+  paused?: boolean;
   captions?: boolean;
   captureWheel?: boolean;
   onChange?: (index: number, item: FlexCarouselItem) => void;
@@ -59,6 +61,8 @@ interface Settings extends PresetValues {
   focusOnClick: boolean;
   autoplay: boolean;
   interval: number;
+  autoScrollSpeed: number;
+  paused: boolean;
   captureWheel: boolean;
 }
 
@@ -370,6 +374,8 @@ export const FlexCarousel = ({
   focusOnClick = true,
   autoplay = false,
   interval = 4,
+  autoScrollSpeed = 0,
+  paused = false,
   captions = true,
   captureWheel = true,
   onChange,
@@ -419,6 +425,8 @@ export const FlexCarousel = ({
       focusOnClick,
       autoplay,
       interval,
+      autoScrollSpeed,
+      paused,
       captureWheel,
     };
     engineRef.current?.wake();
@@ -443,6 +451,8 @@ export const FlexCarousel = ({
     focusOnClick,
     autoplay,
     interval,
+    autoScrollSpeed,
+    paused,
     captureWheel,
   ]);
 
@@ -938,6 +948,24 @@ export const FlexCarousel = ({
       }
       if (s.autoplay && !reducedMotion) animating = true;
 
+      if (
+        s.autoScrollSpeed > 0 &&
+        !s.paused &&
+        introState.done &&
+        focus.target === 0 &&
+        focus.t < 0.01 &&
+        !pointer.dragging &&
+        !pointer.down
+      ) {
+        if (mode === 'spring' && Math.abs(goal - pos) < 1 && now - interactedAt > 1200) {
+          const speed = s.autoScrollSpeed * (reducedMotion ? 0.65 : 1);
+          const stepPx = speed * dt;
+          pos += stepPx;
+          goal += stepPx;
+        }
+        animating = true;
+      }
+
       const travel = Math.abs(pos - lastPos) / dt;
       lastPos = pos;
       const energyTarget = reducedMotion ? 0 : Math.min(travel / 2600, 1);
@@ -1134,7 +1162,9 @@ export const FlexCarousel = ({
       pointer.startPos = pos;
       pointer.dragging = false;
       pointer.samples = [{ x, t: performance.now() }];
-      interactedAt = performance.now();
+      if (!pointer.touch) {
+        interactedAt = performance.now();
+      }
       if (Math.abs(vel) > 40) {
         goal = pos;
         vel *= 0.25;
@@ -1155,10 +1185,12 @@ export const FlexCarousel = ({
         if (!pointer.dragging) {
           if (pointer.touch && Math.abs(dy) > slop && Math.abs(dy) > Math.abs(dx)) {
             pointer.down = false;
+            start();
             return;
           }
           if (Math.abs(dx) > slop) {
             pointer.dragging = true;
+            interactedAt = performance.now();
             pointer.startX = x;
             pointer.startPos = pos;
             closeFocus();
