@@ -7,6 +7,105 @@ import { EASE_SHUTTER } from '@/lib/intro-state';
 import { LiquidEditorialCta } from '@/components/shared/LiquidEditorialCta';
 import { MultilingualGreetingWipe } from './MultilingualGreetingWipe';
 
+interface IntroPhraseEffect {
+  phrase: string;
+  effect: 'highlight' | 'underline';
+  order: number;
+  highlightColor?: string;
+}
+
+const INTRO_PHRASE_EFFECTS: readonly IntroPhraseEffect[] = [
+  { phrase: 'Bangalore', effect: 'underline', order: 0 },
+  { phrase: '1.5+ years', effect: 'highlight', order: 1, highlightColor: 'rgba(255, 196, 112, 0.38)' },
+  { phrase: "I treat it like it's my own project", effect: 'highlight', order: 2, highlightColor: 'rgba(167, 219, 184, 0.42)' },
+  { phrase: "You've got a business to run", effect: 'highlight', order: 3, highlightColor: 'rgba(162, 206, 245, 0.42)' },
+  { phrase: 'so I take the post-production off your plate', effect: 'underline', order: 4 },
+  { phrase: 'I can help with scripting too', effect: 'highlight', order: 5, highlightColor: 'rgba(211, 186, 245, 0.40)' },
+  { phrase: "I'm reliable", effect: 'highlight', order: 6, highlightColor: 'rgba(248, 178, 172, 0.40)' },
+  { phrase: "If something is going to be late, you'll hear it from me first.", effect: 'underline', order: 7 },
+];
+
+const INTRO_PHRASE_REGEX = new RegExp(
+  `(${INTRO_PHRASE_EFFECTS.map((item) => item.phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`,
+  'g'
+);
+
+const INTRO_PHRASE_MAP = new Map<string, IntroPhraseEffect>(
+  INTRO_PHRASE_EFFECTS.map((item) => [item.phrase, item])
+);
+
+const IntroAnnotatedParagraph: React.FC<{
+  text: string;
+  isHighlighted: boolean;
+  shouldReduceMotion: boolean;
+}> = ({ text, isHighlighted, shouldReduceMotion }) => {
+  const parts = text.split(INTRO_PHRASE_REGEX);
+
+  return (
+    <p>
+      {parts.map((part, idx) => {
+        const match = INTRO_PHRASE_MAP.get(part);
+        if (!match) {
+          return <React.Fragment key={idx}>{part}</React.Fragment>;
+        }
+
+        const delayMs = shouldReduceMotion ? 0 : 120 + match.order * 65;
+        const durationMs = shouldReduceMotion || !isHighlighted ? 0 : 450;
+
+        if (match.effect === 'highlight') {
+          const bg = match.highlightColor ?? 'rgba(21, 21, 21, 0.09)';
+
+          return (
+            <span
+              key={idx}
+              style={{
+                display: 'inline',
+                padding: '1px 4px',
+                borderRadius: '3px',
+                boxDecorationBreak: 'clone',
+                WebkitBoxDecorationBreak: 'clone',
+                backgroundImage: `linear-gradient(${bg}, ${bg})`,
+                backgroundRepeat: 'no-repeat',
+                backgroundPosition: '0 0',
+                backgroundSize: isHighlighted ? '100% 100%' : '0% 100%',
+                color: '#151515',
+                fontWeight: 500,
+                transitionProperty: 'background-size',
+                transitionDuration: `${durationMs}ms`,
+                transitionTimingFunction: 'cubic-bezier(0.76, 0, 0.24, 1)',
+                transitionDelay: isHighlighted ? `${delayMs}ms` : '0ms',
+              }}
+            >
+              {part}
+            </span>
+          );
+        }
+
+        return (
+          <span
+            key={idx}
+            style={{
+              display: 'inline',
+              paddingBottom: '2px',
+              backgroundImage: 'linear-gradient(currentColor, currentColor)',
+              backgroundRepeat: 'no-repeat',
+              backgroundPosition: '0 100%',
+              backgroundSize: isHighlighted ? '100% 1.5px' : '0% 1.5px',
+              fontWeight: 500,
+              transitionProperty: 'background-size',
+              transitionDuration: `${durationMs}ms`,
+              transitionTimingFunction: 'cubic-bezier(0.76, 0, 0.24, 1)',
+              transitionDelay: isHighlighted ? `${delayMs}ms` : '0ms',
+            }}
+          >
+            {part}
+          </span>
+        );
+      })}
+    </p>
+  );
+};
+
 interface HighlightedSectionHeadingProps {
   id: string;
   label: string;
@@ -262,7 +361,12 @@ export const HelloAboutPanel: React.FC<HelloAboutPanelProps> = ({
 
             <div className="font-sans text-[13.5px] xl:text-[14.5px] 2xl:text-[15.5px] leading-[1.52] text-text-charcoal max-w-[48ch] space-y-2 xl:space-y-2.5">
               {founderProfile.introParagraphs.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
+                <IntroAnnotatedParagraph
+                  key={paragraph}
+                  text={paragraph}
+                  isHighlighted={isHighlighted}
+                  shouldReduceMotion={shouldReduceMotion}
+                />
               ))}
             </div>
           </div>

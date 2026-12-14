@@ -24,7 +24,7 @@ export const PortfolioHome: React.FC<PortfolioHomeProps> = ({
     <div className="relative w-full min-h-screen bg-[#000000] text-[#F1EEE7] selection:bg-[#F1EEE7] selection:text-[#151515]">
       {/* ── GLOBAL NAVIGATION SYSTEMS ── */}
       {/* Desktop Authoritative Right-Rail Navigation (lg:flex) */}
-      <EditorialLineNavigation />
+      <EditorialLineNavigation isHandoffComplete={isHandoffComplete} />
 
       {/* ── SECTION 1: THE YOU × ME HERO EXPERIENCE ── */}
       <section
