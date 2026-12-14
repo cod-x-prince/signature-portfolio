@@ -163,7 +163,7 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({ isRead
           animate={{ opacity: 1, y: 0 }}
           exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 14 }}
           transition={{ duration: shouldReduceMotion ? 0.15 : 0.3, ease: [0.16, 1, 0.3, 1] }}
-          className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:w-[376px] max-w-[calc(100vw-2rem)] z-30 rounded-xl bg-[#151515]/95 backdrop-blur-md border border-white/15 p-4 sm:p-5 text-[#F1EEE7] shadow-[0_20px_50px_rgba(0,0,0,0.65)]"
+          className="fixed bottom-14 lg:bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:w-[376px] max-w-[calc(100vw-2rem)] z-30 rounded-xl bg-[#151515]/95 backdrop-blur-md border border-white/15 p-4 sm:p-5 text-[#F1EEE7] shadow-[0_20px_50px_rgba(0,0,0,0.65)]"
         >
           {stage === 'consent' && (
             <div className="space-y-3.5">
