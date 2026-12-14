@@ -3,6 +3,8 @@
 import React, { useRef, useEffect, useCallback, useState } from "react";
 import type { FormattedWorkItem } from "./workAdapter";
 import type { PlaybackIntent } from "./useWorkAccordion";
+import { VideoWatermarkOverlay } from "@/components/shared/VideoWatermarkOverlay";
+import { useSignedMediaUrl } from "@/hooks/useSignedMediaUrl";
 
 interface WorkMediaPreviewProps {
   item: FormattedWorkItem;
@@ -18,6 +20,8 @@ export const WorkMediaPreview: React.FC<WorkMediaPreviewProps> = ({
   userGestureUnlocked,
 }) => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const { signedUrl, refresh } = useSignedMediaUrl(item.videoUrl, { enabled: true });
+  const retriedTokenRef = useRef<boolean>(false);
   const [isLoaded, setIsLoaded] = useState<boolean>(false);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [isHovered, setIsHovered] = useState<boolean>(false);
@@ -85,7 +89,7 @@ export const WorkMediaPreview: React.FC<WorkMediaPreviewProps> = ({
   // Playback gate: 70ms synchronized with column expansion
   useEffect(() => {
     const v = videoRef.current;
-    if (!v) return;
+    if (!v || !signedUrl) return;
 
     if (desiredPlayback !== "PLAY") {
       v.pause();
@@ -119,7 +123,11 @@ export const WorkMediaPreview: React.FC<WorkMediaPreviewProps> = ({
       v.removeEventListener("canplay", onCanPlay);
       v.pause();
     };
-  }, [item.id, desiredPlayback, requestPlayback]);
+  }, [item.id, signedUrl, desiredPlayback, requestPlayback]);
+
+  useEffect(() => {
+    retriedTokenRef.current = false;
+  }, [item.id]);
 
   // Manual Play/Pause Control
   const togglePlayPause = (e: React.MouseEvent) => {
@@ -158,6 +166,7 @@ export const WorkMediaPreview: React.FC<WorkMediaPreviewProps> = ({
       role="button"
       tabIndex={0}
       onClick={togglePlayPause}
+      onContextMenu={(e) => e.preventDefault()}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       onKeyDown={(e) => {
@@ -172,11 +181,20 @@ export const WorkMediaPreview: React.FC<WorkMediaPreviewProps> = ({
       {/* 9:16 Video Canvas */}
       <video
         ref={videoRef}
-        src={item.videoUrl}
+        src={signedUrl}
         poster={item.posterUrl}
         playsInline
         loop
         preload="metadata"
+        controlsList="nodownload"
+        disablePictureInPicture
+        onContextMenu={(e) => e.preventDefault()}
+        onError={() => {
+          if (!retriedTokenRef.current) {
+            retriedTokenRef.current = true;
+            refresh();
+          }
+        }}
         onLoadedData={() => setIsLoaded(true)}
         onPlaying={() => {
           setIsLoaded(true);
@@ -204,9 +222,12 @@ export const WorkMediaPreview: React.FC<WorkMediaPreviewProps> = ({
       <span className="absolute bottom-1.5 left-1.5 text-[8px] font-mono text-white/30 pointer-events-none leading-none select-none">└</span>
       <span className="absolute bottom-1.5 right-1.5 text-[8px] font-mono text-white/30 pointer-events-none leading-none select-none">┘</span>
 
+      {/* Live non-interactive watermark */}
+      <VideoWatermarkOverlay className="bottom-2.5 right-3 z-[15]" />
+
       {/* Micro Status Cue on Hover */}
       <div
-        className={`absolute bottom-2 right-2 z-20 px-1.5 py-0.5 bg-black/80 backdrop-blur-sm border border-white/20 font-mono text-[8px] uppercase tracking-[0.2em] text-white/80 rounded-[2px] transition-all duration-200 pointer-events-none flex items-center gap-1 ${
+        className={`absolute bottom-8 right-3 z-20 px-1.5 py-0.5 bg-black/80 backdrop-blur-sm border border-white/20 font-mono text-[8px] uppercase tracking-[0.2em] text-white/80 rounded-[2px] transition-all duration-200 pointer-events-none flex items-center gap-1 ${
           isHovered || !isPlaying ? "opacity-100 translate-y-0" : "opacity-0 translate-y-1"
         }`}
       >

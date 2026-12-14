@@ -6,6 +6,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import type { FormattedWorkItem } from "./workAdapter";
 import { FlexCarousel, type FlexCarouselItem } from "./FlexCarousel";
+import { VideoWatermarkOverlay } from "@/components/shared/VideoWatermarkOverlay";
+import { useSignedMediaUrl } from "@/hooks/useSignedMediaUrl";
 
 interface WorkCarouselMobileProps {
   items: FormattedWorkItem[];
@@ -26,6 +28,11 @@ export const WorkCarouselMobile: React.FC<WorkCarouselMobileProps> = ({ items })
   const [showTapHint, setShowTapHint] = useState(false);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const retriedModalTokenRef = useRef(false);
+  const { signedUrl: modalSignedUrl, refresh: refreshModalUrl } = useSignedMediaUrl(
+    videoModalItem?.videoUrl,
+    { enabled: Boolean(videoModalItem) }
+  );
 
   const carouselItems: FlexCarouselItem[] = useMemo(
     () =>
@@ -121,14 +128,23 @@ export const WorkCarouselMobile: React.FC<WorkCarouselMobileProps> = ({ items })
   );
 
   useEffect(() => {
+    retriedModalTokenRef.current = false;
+  }, [videoModalItem?.id]);
+
+  useEffect(() => {
+    if (!modalSignedUrl || !videoRef.current) return;
+    videoRef.current.play().catch(() => {});
+  }, [modalSignedUrl]);
+
+  useEffect(() => {
     if (!videoModalItem) return;
+    const v = videoRef.current;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") closeModal();
     };
     window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("keydown", onKey);
-      const v = videoRef.current;
       if (v) {
         v.pause();
         v.removeAttribute("src");
@@ -308,17 +324,30 @@ export const WorkCarouselMobile: React.FC<WorkCarouselMobileProps> = ({ items })
                       Close ✕
                     </button>
                   </div>
-                  <div className="w-[min(86vw,340px,calc(74dvh*9/16))] aspect-[9/16] bg-[#111111] border border-white/15 rounded-md overflow-hidden shadow-2xl">
+                  <div
+                    onContextMenu={(e) => e.preventDefault()}
+                    className="relative w-[min(86vw,340px,calc(74dvh*9/16))] aspect-[9/16] bg-[#111111] border border-white/15 rounded-md overflow-hidden shadow-2xl"
+                  >
                     <video
                       ref={videoRef}
-                      src={videoModalItem.videoUrl}
+                      src={modalSignedUrl}
                       poster={videoModalItem.posterUrl}
                       preload="metadata"
                       controls
+                      controlsList="nodownload"
+                      disablePictureInPicture
                       autoPlay
                       playsInline
+                      onContextMenu={(e) => e.preventDefault()}
+                      onError={() => {
+                        if (!retriedModalTokenRef.current) {
+                          retriedModalTokenRef.current = true;
+                          refreshModalUrl();
+                        }
+                      }}
                       className="w-full h-full object-cover"
                     />
+                    <VideoWatermarkOverlay className="bottom-12 right-3 z-[15]" />
                   </div>
                 </motion.div>
               </motion.div>

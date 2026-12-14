@@ -1,8 +1,31 @@
 const path = require('path');
 const fs = require('fs');
 const http = require('http');
+const crypto = require('crypto');
 const { spawn, execSync } = require('child_process');
 const puppeteer = require('puppeteer-core');
+const { createServer: createViteServer } = require('vite');
+
+function loadEnvLocalSecret() {
+  if (process.env.MEDIA_SIGNING_SECRET) return;
+  const envLocalPath = path.join(process.cwd(), '.env.local');
+  if (!fs.existsSync(envLocalPath)) return;
+  const lines = fs.readFileSync(envLocalPath, 'utf8').split(/\r?\n/);
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith('#')) continue;
+    const eqIdx = trimmed.indexOf('=');
+    if (eqIdx === -1) continue;
+    const key = trimmed.slice(0, eqIdx).trim();
+    if (key === 'MEDIA_SIGNING_SECRET' && !process.env.MEDIA_SIGNING_SECRET) {
+      let val = trimmed.slice(eqIdx + 1).trim();
+      if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+        val = val.slice(1, -1);
+      }
+      process.env.MEDIA_SIGNING_SECRET = val;
+    }
+  }
+}
 
 const APP_DIR = process.cwd();
 const DIST_DIR = path.join(APP_DIR, 'dist');
@@ -44,11 +67,30 @@ function compileVercelHeaderRules() {
   });
 }
 
-function startStaticDistServer(port) {
+async function startStaticDistServer(port) {
+  loadEnvLocalSecret();
+  const vite = await createViteServer({
+    root: APP_DIR,
+    server: { middlewareMode: true },
+    appType: 'custom',
+    logLevel: 'silent',
+  });
   const headerRules = compileVercelHeaderRules();
-  const server = http.createServer((req, res) => {
+  const server = http.createServer(async (req, res) => {
     const reqUrl = new URL(req.url || '/', `http://127.0.0.1:${port}`);
     let urlPath = decodeURIComponent(reqUrl.pathname);
+
+    if (urlPath === '/api/media-token' || urlPath === '/api/media') {
+      try {
+        const modPath = urlPath === '/api/media-token' ? '/api/media-token.ts' : '/api/media.ts';
+        const mod = await vite.ssrLoadModule(modPath);
+        await mod.default(req, res);
+      } catch (err) {
+        res.statusCode = 500;
+        res.end(err instanceof Error ? err.message : 'Internal Server Error');
+      }
+      return;
+    }
 
     let filePath = path.join(DIST_DIR, urlPath === '/' ? 'index.html' : urlPath);
     if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) {
@@ -98,7 +140,7 @@ function startStaticDistServer(port) {
 
   return new Promise((resolve, reject) => {
     server.on('error', reject);
-    server.listen(port, '127.0.0.1', () => resolve(server));
+    server.listen(port, '127.0.0.1', () => resolve({ server, vite }));
   });
 }
 
@@ -125,6 +167,34 @@ function resolveChromePath() {
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function httpRequest(url, headers = {}) {
+  return new Promise((resolve, reject) => {
+    const parsed = new URL(url);
+    const req = http.request(
+      {
+        hostname: parsed.hostname,
+        port: parsed.port,
+        path: parsed.pathname + parsed.search,
+        method: 'GET',
+        headers,
+      },
+      (res) => {
+        const chunks = [];
+        res.on('data', (c) => chunks.push(c));
+        res.on('end', () => {
+          resolve({
+            statusCode: res.statusCode,
+            headers: res.headers,
+            body: Buffer.concat(chunks),
+          });
+        });
+      }
+    );
+    req.on('error', reject);
+    req.end();
+  });
 }
 
 function fetchHeaders(url) {
@@ -180,8 +250,8 @@ async function runTestSuite() {
 
   stopPortProcess(PORT);
 
-  console.log(`\n[2/9] Starting static production preview server (dist/ + vercel.json headers) on port ${PORT}...`);
-  const serverProcess = await startStaticDistServer(PORT);
+  console.log(`\n[2/9] Starting static production preview server (dist/ + vercel.json headers + /api/media*) on port ${PORT}...`);
+  const { server: serverProcess, vite: viteRuntime } = await startStaticDistServer(PORT);
 
   let browser = null;
 
@@ -230,19 +300,41 @@ async function runTestSuite() {
     });
 
     // --- TEST 1: Initial Intro Signature ---
-    console.log('\n[4/9] TEST 1: Intro Signature Curtain & Showreel Layer...');
+    console.log('\n[4/9] TEST 1: Intro Signature Curtain & Signed Showreel Layer...');
     await page.goto(BASE_URL, { waitUntil: 'domcontentloaded' });
-    await sleep(500);
+    await page.waitForFunction(
+      () => {
+        const v = document.querySelector('video');
+        return Boolean(v && v.getAttribute('src')?.startsWith('/api/media?') && v.readyState >= 1);
+      },
+      { timeout: 10000 }
+    );
 
-    const introState = await page.evaluate(() => ({
-      curtainExists: Boolean(document.querySelector('#signature-curtain')),
-      svgExists: Boolean(document.querySelector('svg[viewBox="100 20 2000 660"]')),
-      videoExists: Boolean(document.querySelector('video[src="/showreel.mp4"]')),
-    }));
+    const introState = await page.evaluate(() => {
+      const video = document.querySelector('video');
+      const src = video ? video.getAttribute('src') || '' : '';
+      const watermark = document.querySelector('[data-testid="video-watermark-overlay"]');
+      return {
+        curtainExists: Boolean(document.querySelector('#signature-curtain')),
+        svgExists: Boolean(document.querySelector('svg[viewBox="100 20 2000 660"]')),
+        videoExists: Boolean(video && /^\/api\/media\?file=showreel\.mp4&exp=\d+&sig=[a-f0-9]{64}$/.test(src)),
+        controlsListNoDownload: Boolean(video && video.getAttribute('controlsList') === 'nodownload'),
+        disablePiP: Boolean(video && video.disablePictureInPicture),
+        watermarkVisible: Boolean(watermark && watermark.textContent?.includes('© parmbeer.cv')),
+        readyState: video ? video.readyState : 0,
+      };
+    });
 
-    const introOk = introState.curtainExists && introState.svgExists && introState.videoExists;
-    results.push({ name: 'Intro Signature Vector & Pre-mounted Showreel', passed: introOk });
-    console.log(`  -> Intro Curtain: ${introOk ? 'PASSED ✓' : 'FAILED ✗'}`);
+    const introOk =
+      introState.curtainExists &&
+      introState.svgExists &&
+      introState.videoExists &&
+      introState.controlsListNoDownload &&
+      introState.disablePiP &&
+      introState.watermarkVisible &&
+      introState.readyState >= 1;
+    results.push({ name: 'Intro Signature Vector & Signed Hardened Showreel', passed: introOk });
+    console.log(`  -> Intro Curtain: ${introOk ? 'PASSED ✓' : 'FAILED ✗'} (${JSON.stringify(introState)})`);
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, '01_intro_signature.png') });
 
     // --- TEST 2: Ready to Enter & Transition to YOU x ME Hero ---
@@ -389,6 +481,50 @@ async function runTestSuite() {
     console.log(`  -> Selected Work: ${workOk ? 'PASSED ✓' : 'FAILED ✗'} (columns=${workState.columnCount})`);
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, '04_selected_work.png') });
 
+    // --- TEST 4B: Work Video Signed Playback, Watermark & Range Scrubbing ---
+    await page.evaluate(() => {
+      const work = document.querySelector('#work');
+      if (work) work.scrollIntoView({ behavior: 'instant', block: 'start' });
+      const btn = document.querySelector('#work [role="region"][aria-label="Selected Work Exhibition"] [role="button"]');
+      if (btn instanceof HTMLElement) btn.click();
+    });
+    await page.waitForFunction(
+      () => {
+        const v = document.querySelector('#work video');
+        return Boolean(v && v.getAttribute('src')?.startsWith('/api/media?') && v.readyState >= 1);
+      },
+      { timeout: 10000 }
+    );
+    await page.evaluate(() => {
+      const v = document.querySelector('#work video');
+      if (v && Number.isFinite(v.duration) && v.duration > 2) {
+        v.currentTime = 2;
+      }
+    });
+    await sleep(400);
+    const workVideoState = await page.evaluate(() => {
+      const v = document.querySelector('#work video');
+      const src = v ? v.getAttribute('src') || '' : '';
+      const watermark = document.querySelector('#work [data-testid="video-watermark-overlay"]');
+      return {
+        signedSrc: /^\/api\/media\?file=media%2Fdelivery%2F/.test(src),
+        controlsListNoDownload: Boolean(v && v.getAttribute('controlsList') === 'nodownload'),
+        disablePiP: Boolean(v && v.disablePictureInPicture),
+        watermarkVisible: Boolean(watermark && watermark.textContent?.includes('© parmbeer.cv')),
+        readyState: v ? v.readyState : 0,
+        currentTime: v ? v.currentTime : 0,
+      };
+    });
+    const workVideoOk =
+      workVideoState.signedSrc &&
+      workVideoState.controlsListNoDownload &&
+      workVideoState.disablePiP &&
+      workVideoState.watermarkVisible &&
+      workVideoState.readyState >= 1 &&
+      workVideoState.currentTime >= 1.5;
+    results.push({ name: 'Work Video Signed Playback, Hardening & Range Scrubbing', passed: workVideoOk });
+    console.log(`  -> Work Video: ${workVideoOk ? 'PASSED ✓' : 'FAILED ✗'} (${JSON.stringify(workVideoState)})`);
+
     // --- TEST 5: Verified Proof 3D iPhone Stage & Synced Metrics ---
     console.log('\n[8/9] TEST 5: Verified Proof 3D iPhone GLB & Dynamic Sync...');
     await page.evaluate(() => {
@@ -510,6 +646,68 @@ async function runTestSuite() {
     await rmPage.close();
     results.push({ name: 'OS prefers-reduced-motion Support', passed: true });
 
+    // --- TEST 7: Media Protection & Byte-Range Endpoint Verification ---
+    const directShowreel = await httpRequest(`${BASE_URL}/showreel.mp4`);
+    const directClip = await httpRequest(`${BASE_URL}/media/delivery/145k-viral-reel.mp4`);
+    const noTokenMedia = await httpRequest(`${BASE_URL}/api/media?file=showreel.mp4`, {
+      Referer: `${BASE_URL}/`,
+      'Sec-Fetch-Dest': 'video',
+    });
+    const tokenRes = await httpRequest(`${BASE_URL}/api/media-token?file=showreel.mp4`, {
+      Referer: `${BASE_URL}/`,
+    });
+    const tokenJson = JSON.parse(tokenRes.body.toString('utf8') || '{}');
+    const signedPath = tokenJson.url || '';
+
+    const missingFetchDest = await httpRequest(`${BASE_URL}${signedPath}`, {
+      Referer: `${BASE_URL}/`,
+    });
+    const documentFetchDest = await httpRequest(`${BASE_URL}${signedPath}`, {
+      Referer: `${BASE_URL}/`,
+      'Sec-Fetch-Dest': 'document',
+    });
+    const missingReferer = await httpRequest(`${BASE_URL}${signedPath}`, {
+      'Sec-Fetch-Dest': 'video',
+    });
+
+    const expiredExp = Math.floor(Date.now() / 1000) - 10;
+    const expiredSig = crypto
+      .createHmac('sha256', process.env.MEDIA_SIGNING_SECRET || 'dev-only-insecure-media-signing-secret-do-not-use-in-prod')
+      .update(`showreel.mp4:${expiredExp}`)
+      .digest('hex');
+    const expiredRes = await httpRequest(
+      `${BASE_URL}/api/media?file=showreel.mp4&exp=${expiredExp}&sig=${expiredSig}`,
+      {
+        Referer: `${BASE_URL}/`,
+        'Sec-Fetch-Dest': 'video',
+      }
+    );
+
+    const validRangeRes = await httpRequest(`${BASE_URL}${signedPath}`, {
+      Referer: `${BASE_URL}/`,
+      'Sec-Fetch-Dest': 'video',
+      Range: 'bytes=0-1023',
+    });
+
+    const mediaSecurityOk =
+      directShowreel.statusCode === 404 &&
+      directClip.statusCode === 404 &&
+      noTokenMedia.statusCode === 403 &&
+      tokenRes.statusCode === 200 &&
+      missingFetchDest.statusCode === 403 &&
+      documentFetchDest.statusCode === 403 &&
+      missingReferer.statusCode === 403 &&
+      expiredRes.statusCode === 403 &&
+      validRangeRes.statusCode === 206 &&
+      String(validRangeRes.headers['content-range'] || '').startsWith('bytes 0-1023/') &&
+      validRangeRes.body.length === 1024 &&
+      validRangeRes.headers['cache-control'] === 'private, no-store';
+
+    results.push({ name: 'Token-Gated Media Security & 206 Byte-Range Streaming', passed: mediaSecurityOk });
+    console.log(
+      `  -> Media Security: ${mediaSecurityOk ? 'PASSED ✓' : 'FAILED ✗'} (static=${directShowreel.statusCode}/${directClip.statusCode}, noToken=${noTokenMedia.statusCode}, noSecFetch=${missingFetchDest.statusCode}, expired=${expiredRes.statusCode}, validRange=${validRangeRes.statusCode})`
+    );
+
     console.log('\n================ TEST SUMMARY ================');
     let allPassed = true;
     for (const r of results) {
@@ -528,6 +726,9 @@ async function runTestSuite() {
     }
     try {
       serverProcess.close();
+    } catch (_) {}
+    try {
+      await viteRuntime.close();
     } catch (_) {}
     stopPortProcess(PORT);
   }
