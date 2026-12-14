@@ -82,7 +82,7 @@ export const founderProfile = {
     "გამარჯობა", // Georgian (Georgia)
     "Բարև", // Armenian (Armenia)
   ] as const,
-  portraitUrl: "/assets/delivery/p1.webp",
+  portraitUrl: "/assets/delivery/me.webp",
   portraitAlt:
     "Parmbeer Singh, 20-year-old video editor and creative partner in Bangalore",
   portraitFallbackLabel: "your photo",
@@ -161,7 +161,7 @@ export const founderProfile = {
 
 export const siteConfig = {
   name: "PARMBEER SINGH",
-  siteUrl: "https://parmbeeredits.com",
+  siteUrl: "https://parmbeer.cv",
   title: "Parmbeer ^⁠_⁠^",
   description:
     "I don't edit videos. I help people communicate ideas that deserve to be understood.",
@@ -183,5 +183,5 @@ export const siteConfig = {
   },
 
   // Personal portrait image path
-  portraitUrl: "/assets/delivery/p1.webp",
+  portraitUrl: "/assets/delivery/me.webp",
 };
