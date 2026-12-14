@@ -140,8 +140,17 @@ export const WorkAccordionMobile: React.FC<WorkAccordionMobileProps> = ({
                   className="px-4 pb-6 pt-1 bg-[#FFFFFF] border-t border-[rgba(21,21,21,0.08)]"
                 >
                   {/* Active Header Tag */}
-                  <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#151515]/60 mb-4 pt-2">
-                    {item.headerLabel}
+                  <div className="flex items-center justify-between gap-3 mb-4 pt-2">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#151515]/60">
+                      {item.headerLabel}
+                    </span>
+                    <a
+                      href={`/work/${item.id}`}
+                      onClick={(e) => e.stopPropagation()}
+                      className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#151515] underline underline-offset-4 decoration-[#151515]/40 hover:decoration-[#151515]"
+                    >
+                      View Case Study ↗
+                    </a>
                   </div>
 
                   {/* 9:16 Video Preview Stage (Scaled for prominence) */}

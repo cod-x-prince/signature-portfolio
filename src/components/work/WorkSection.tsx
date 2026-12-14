@@ -81,11 +81,24 @@ export const WorkSection: React.FC = () => {
       </div>
 
       <div className="sr-only" aria-label="Project descriptions and poster images">
+        <a href="/work">All Selected Work</a>
         {adaptedPortfolioWork.map((item) => (
           <article key={item.id}>
-            <h3>{item.title}</h3>
+            <h3>
+              <a href={`/work/${item.id}`}>{item.title}</a>
+            </h3>
+            <p>{item.subtitle}</p>
             <p>{item.summary}</p>
+            <p>
+              Format: {item.format}. Genre: {item.genre}. Role: {item.role}. Approach: {item.approach}
+            </p>
+            {item.problem && <p>Problem: {item.problem}</p>}
+            {item.whatIDid && <p>What I Did: {item.whatIDid}</p>}
+            {item.outcome && <p>Outcome: {item.outcome}</p>}
             <img src={item.posterUrl} alt={`${item.title} project poster`} />
+            <video preload="metadata" poster={item.posterUrl} aria-label={`${item.title} video`}>
+              <source src={item.videoUrl} type="video/mp4" />
+            </video>
           </article>
         ))}
       </div>
