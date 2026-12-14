@@ -22,10 +22,10 @@ const FooterLetter: React.FC<FooterLetterProps> = ({
   progress,
   reduceMotion,
 }) => {
-  // Symmetric center-outward stagger finishing by 0.88 so outer edges always settle cleanly
+  // Symmetric center-outward stagger with pronounced per-character delay, settling by 0.92
   const distanceRank = Math.floor(Math.abs(index - CENTER_INDEX));
-  const start = 0.04 + distanceRank * 0.095;
-  const end = Math.min(0.88, start + 0.52);
+  const start = 0.02 + distanceRank * 0.14;
+  const end = Math.min(0.92, start + 0.48);
   const span = end - start;
 
   // Numeric eased keyframes -> independent per-letter spring -> percentage string
@@ -43,17 +43,17 @@ const FooterLetter: React.FC<FooterLetterProps> = ({
 
   if (reduceMotion) {
     return (
-      <span className="inline-block overflow-hidden leading-[1.08] py-[0.02em]">
-        <span className="inline-block">{char}</span>
+      <span className="inline-flex items-center justify-center overflow-hidden leading-[0.94] py-[0.03em]">
+        <span className="inline-block leading-[0.94]">{char}</span>
       </span>
     );
   }
 
   return (
-    <span className="inline-block overflow-hidden leading-[1.08] py-[0.02em]">
+    <span className="inline-flex items-center justify-center overflow-hidden leading-[0.94] py-[0.03em]">
       <motion.span
         style={{ y }}
-        className="inline-block will-change-transform"
+        className="inline-block leading-[0.94] will-change-transform"
       >
         {char}
       </motion.span>
@@ -71,7 +71,7 @@ export const TypographyFooter: React.FC = () => {
   const [fittedFontSizePx, setFittedFontSizePx] = useState<number | null>(null);
   const reduceMotion = useReducedMotion() ?? false;
 
-  // Measure Clash Display wordmark width at 100px and scale proportionally to touch both viewport edges
+  // Measure tight-tracked Clash Display wordmark width at 100px so PARMBEER fills the full viewport width
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
 
@@ -83,7 +83,7 @@ export const TypographyFooter: React.FC = () => {
       const containerWidth = container.clientWidth;
       const probeWidth = probe.getBoundingClientRect().width;
       if (containerWidth > 0 && probeWidth > 0) {
-        const nextSize = (containerWidth / probeWidth) * PROBE_FONT_SIZE_PX;
+        const nextSize = ((containerWidth * 0.995) / probeWidth) * PROBE_FONT_SIZE_PX;
         setFittedFontSizePx((prev) =>
           prev !== null && Math.abs(prev - nextSize) < 0.25 ? prev : nextSize
         );
@@ -121,17 +121,17 @@ export const TypographyFooter: React.FC = () => {
       id="contact"
       role="contentinfo"
       aria-label="PARMBEER Footer"
-      className="relative z-10 w-full bg-[#111111] px-0 pt-0 pb-2 sm:pb-3 flex items-center justify-center overflow-x-clip select-none"
+      className="relative z-10 w-full bg-[#111111] px-0 pt-0 pb-14 lg:pb-3 flex items-center justify-center overflow-x-clip select-none"
     >
-      {/* Off-screen measurement probe mirroring exact letter span layout at 100px */}
+      {/* Off-screen measurement probe mirroring tight wordmark layout at 100px */}
       <span
         ref={probeRef}
         aria-hidden="true"
         style={{ fontSize: `${PROBE_FONT_SIZE_PX}px` }}
-        className="pointer-events-none invisible fixed -top-[9999px] left-0 font-display font-bold leading-[1.08] tracking-[-0.045em] uppercase whitespace-nowrap inline-flex items-baseline"
+        className="pointer-events-none invisible fixed -top-[9999px] left-0 font-display font-bold leading-[0.94] tracking-[-0.06em] uppercase whitespace-nowrap inline-flex items-baseline"
       >
         {LETTERS.map((char, idx) => (
-          <span key={`probe-${char}-${idx}`} className="inline-block leading-[1.08] py-[0.02em]">
+          <span key={`probe-${char}-${idx}`} className="inline-block leading-[0.94] py-[0.03em]">
             {char}
           </span>
         ))}
@@ -145,7 +145,7 @@ export const TypographyFooter: React.FC = () => {
               ? { fontSize: `${fittedFontSizePx.toFixed(2)}px` }
               : undefined
           }
-          className="w-full font-display font-bold text-[clamp(3.6rem,19.4vw,32rem)] leading-[1.08] tracking-[-0.045em] uppercase text-[#F1EEE7] whitespace-nowrap flex items-center justify-center -mt-[0.09em] -mb-[0.11em]"
+          className="w-full font-display font-bold text-[clamp(3.8rem,20vw,34rem)] leading-[0.94] tracking-[-0.06em] uppercase text-[#F1EEE7] whitespace-nowrap flex items-center justify-center"
         >
           <span className="sr-only">{WORDMARK}</span>
           <span aria-hidden="true" className="inline-flex items-baseline justify-center">

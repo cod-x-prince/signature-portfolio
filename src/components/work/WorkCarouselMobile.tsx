@@ -16,11 +16,14 @@ interface ZoomOrigin {
   scale: number;
 }
 
+const TAP_HINT_SESSION_KEY = "parmbeer_work_tap_hint_seen";
+
 export const WorkCarouselMobile: React.FC<WorkCarouselMobileProps> = ({ items }) => {
   const shouldReduceMotion = useReducedMotion() ?? false;
   const [activeIndex, setActiveIndex] = useState(0);
   const [videoModalItem, setVideoModalItem] = useState<FormattedWorkItem | null>(null);
   const [zoomOrigin, setZoomOrigin] = useState<ZoomOrigin>({ deltaY: -40, scale: 0.65 });
+  const [showTapHint, setShowTapHint] = useState(false);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
@@ -37,20 +40,66 @@ export const WorkCarouselMobile: React.FC<WorkCarouselMobileProps> = ({ items })
 
   const activeItem = items[activeIndex] ?? items[0];
 
-  const openModalWithZoom = useCallback((target: FormattedWorkItem) => {
-    if (typeof window !== "undefined" && stageRef.current) {
-      const stageRect = stageRef.current.getBoundingClientRect();
-      const cardH = stageRect.height * 0.78;
-      const stageCenterY = stageRect.top + stageRect.height / 2;
-      const modalVideoW = Math.min(window.innerWidth * 0.86, 340, window.innerHeight * 0.74 * (9 / 16));
-      const modalVideoH = modalVideoW * (16 / 9);
-      const modalCenterY = window.innerHeight / 2 + 22;
-      const deltaY = Math.round(stageCenterY - modalCenterY);
-      const scale = Math.max(0.38, Math.min(0.86, cardH / Math.max(modalVideoH, 1)));
-      setZoomOrigin({ deltaY, scale });
+  const dismissTapHint = useCallback(() => {
+    setShowTapHint(false);
+    try {
+      sessionStorage.setItem(TAP_HINT_SESSION_KEY, "1");
+    } catch {
+      // Ignore storage failures in private browsing
     }
-    setVideoModalItem(target);
   }, []);
+
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+
+    let alreadySeen: boolean;
+    try {
+      alreadySeen = sessionStorage.getItem(TAP_HINT_SESSION_KEY) === "1";
+    } catch {
+      alreadySeen = false;
+    }
+    if (alreadySeen) return;
+
+    let autoHideTimer: ReturnType<typeof setTimeout> | null = null;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setShowTapHint(true);
+          autoHideTimer = setTimeout(() => {
+            dismissTapHint();
+          }, 6500);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.35 }
+    );
+
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      if (autoHideTimer) clearTimeout(autoHideTimer);
+    };
+  }, [dismissTapHint]);
+
+  const openModalWithZoom = useCallback(
+    (target: FormattedWorkItem) => {
+      dismissTapHint();
+      if (typeof window !== "undefined" && stageRef.current) {
+        const stageRect = stageRef.current.getBoundingClientRect();
+        const cardH = stageRect.height * 0.78;
+        const stageCenterY = stageRect.top + stageRect.height / 2;
+        const modalVideoW = Math.min(window.innerWidth * 0.86, 340, window.innerHeight * 0.74 * (9 / 16));
+        const modalVideoH = modalVideoW * (16 / 9);
+        const modalCenterY = window.innerHeight / 2 + 22;
+        const deltaY = Math.round(stageCenterY - modalCenterY);
+        const scale = Math.max(0.38, Math.min(0.86, cardH / Math.max(modalVideoH, 1)));
+        setZoomOrigin({ deltaY, scale });
+      }
+      setVideoModalItem(target);
+    },
+    [dismissTapHint]
+  );
 
   const closeModal = useCallback(() => {
     if (videoRef.current) {
@@ -88,10 +137,13 @@ export const WorkCarouselMobile: React.FC<WorkCarouselMobileProps> = ({ items })
       aria-label="Selected Work Exhibition"
       className="w-full flex flex-col gap-4 pb-6"
     >
-      {/* ── LIQUID BEND WEBGL CAROUSEL STAGE ── */}
+      {/* ── EDGE-TO-EDGE LIQUID BEND WEBGL CAROUSEL STAGE ── */}
       <div
         ref={stageRef}
-        className="relative w-full h-[clamp(270px,42vh,380px)] border-y border-[rgba(21,21,21,0.14)] bg-[#ECE8DF]"
+        onPointerDown={() => {
+          if (showTapHint) dismissTapHint();
+        }}
+        className="relative -mx-3 sm:-mx-6 md:-mx-8 w-[calc(100%+1.5rem)] sm:w-[calc(100%+3rem)] md:w-[calc(100%+4rem)] h-[clamp(270px,42vh,380px)] bg-transparent"
       >
         <FlexCarousel
           items={carouselItems}
@@ -102,12 +154,47 @@ export const WorkCarouselMobile: React.FC<WorkCarouselMobileProps> = ({ items })
           gap={14}
           radius={6}
           squeeze={0}
+          autoScrollSpeed={28}
+          paused={Boolean(videoModalItem)}
           focusOnClick={false}
           captions={false}
           captureWheel={false}
           onChange={handleCarouselChange}
           onSelect={handleCarouselSelect}
         />
+
+        {/* First-time Tap-to-Watch Demo Tutorial */}
+        <AnimatePresence>
+          {showTapHint && !videoModalItem && (
+            <motion.div
+              key="work-tap-tutorial"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 4 }}
+              transition={{ duration: shouldReduceMotion ? 0.15 : 0.28, ease: [0.22, 1, 0.36, 1] }}
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-4 z-10 flex flex-col items-center justify-center gap-2"
+            >
+              <div className="relative flex items-center justify-center w-8 h-8">
+                {!shouldReduceMotion && (
+                  <motion.span
+                    animate={{ scale: [0.85, 1.65], opacity: [0.75, 0] }}
+                    transition={{ duration: 1.5, repeat: Infinity, ease: "easeOut" }}
+                    className="absolute inset-0 rounded-full border border-[#151515]/70 bg-[#151515]/10"
+                  />
+                )}
+                <motion.span
+                  animate={shouldReduceMotion ? undefined : { scale: [1, 0.84, 1] }}
+                  transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+                  className="w-3.5 h-3.5 rounded-full bg-[#151515] ring-2 ring-[#F1EEE7] shadow-md"
+                />
+              </div>
+              <span className="px-3 py-1 rounded-full bg-[#151515]/90 text-[#F1EEE7] font-mono text-[9.5px] uppercase tracking-[0.16em] shadow-lg backdrop-blur-sm">
+                Tap card to watch reel
+              </span>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       {/* ── SYNCED ACTIVE PROJECT READOUT ── */}
