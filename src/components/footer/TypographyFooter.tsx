@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, useScroll, useSpring, useTransform, type MotionValue } from 'framer-motion';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { FilmGrainOverlay } from '@/components/shared/FilmGrainOverlay';
 
 const WORDMARK = 'PARMBEER';
 const LETTERS = WORDMARK.split('');
@@ -121,8 +122,9 @@ export const TypographyFooter: React.FC = () => {
       id="contact"
       role="contentinfo"
       aria-label="PARMBEER Footer"
-      className="relative z-10 w-full bg-[#111111] px-0 pt-0 pb-14 lg:pb-3 flex items-center justify-center overflow-x-clip select-none"
+      className="relative z-10 w-full bg-[#09090C] px-0 pt-0 pb-14 lg:pb-3 flex items-center justify-center overflow-x-clip select-none"
     >
+      <FilmGrainOverlay surface="dark" />
       {/* Off-screen measurement probe mirroring tight wordmark layout at 100px */}
       <span
         ref={probeRef}

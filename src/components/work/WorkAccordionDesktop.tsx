@@ -37,7 +37,7 @@ export const WorkAccordionDesktop: React.FC<WorkAccordionDesktopProps> = ({
     <div
       role="region"
       aria-label="Selected Work Exhibition"
-      className="relative flex flex-row items-stretch w-full mx-auto border-y border-[rgba(21,21,21,0.16)] bg-[#F1EEE7] overflow-hidden select-none shadow-[0_24px_64px_rgba(0,0,0,0.06)]"
+      className="relative flex flex-row items-stretch w-full mx-auto border-y border-[rgba(21,21,21,0.16)] bg-transparent overflow-hidden select-none shadow-[0_24px_64px_rgba(0,0,0,0.06)]"
       style={{
         minHeight: "clamp(500px, 74vh, 860px)",
         height: "clamp(500px, 76vh, 860px)",

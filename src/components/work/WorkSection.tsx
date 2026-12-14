@@ -7,6 +7,7 @@ import { adaptedPortfolioWork } from "./workAdapter";
 import { useWorkAccordion } from "./useWorkAccordion";
 import { WorkAccordionDesktop } from "./WorkAccordionDesktop";
 import { WorkCarouselMobile } from "./WorkCarouselMobile";
+import { FilmGrainOverlay } from "@/components/shared/FilmGrainOverlay";
 
 /**
  * Section 02 (`#work`): desktop 5-column expanding film exhibition and mobile
@@ -56,8 +57,9 @@ export const WorkSection: React.FC = () => {
       ref={containerRef}
       id="work"
       aria-label="Selected Work & Films"
-      className="relative w-full min-h-screen lg:h-[100svh] lg:min-h-[620px] flex flex-col justify-center items-center bg-[#F1EEE7] text-[#151515] px-3 sm:px-6 md:px-8 lg:pl-10 lg:pr-32 xl:pr-40 py-8 sm:py-10 lg:py-6 xl:py-8 overflow-hidden selection:bg-[#151515] selection:text-[#F1EEE7]"
+      className="relative isolate w-full min-h-screen lg:h-[100svh] lg:min-h-[620px] flex flex-col justify-center items-center bg-[#FAF9F6] text-[#151515] px-3 sm:px-6 md:px-8 lg:pl-10 lg:pr-32 xl:pr-40 py-8 sm:py-10 lg:py-6 xl:py-8 overflow-hidden selection:bg-[#151515] selection:text-[#FAF9F6]"
     >
+      <FilmGrainOverlay surface="light" />
       {/* Editorial Section Header: Hairlines with Breathing Label */}
       <div
         className="w-full mx-auto mb-4 sm:mb-5 lg:mb-4 shrink-0"
