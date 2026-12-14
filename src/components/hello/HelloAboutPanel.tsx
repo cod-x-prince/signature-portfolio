@@ -285,11 +285,14 @@ export const HelloAboutPanel: React.FC<HelloAboutPanelProps> = ({
   // Trigger highlight when shutter settles fully open; keep highlighted while closing;
   // only reset once the shutter is completely closed (!isContentVisible).
   useEffect(() => {
-    if (isStageSettledOpen) {
-      setIsHighlighted(true);
-    } else if (!isContentVisible) {
-      setIsHighlighted(false);
-    }
+    const rafId = window.requestAnimationFrame(() => {
+      if (isStageSettledOpen) {
+        setIsHighlighted(true);
+      } else if (!isContentVisible) {
+        setIsHighlighted(false);
+      }
+    });
+    return () => window.cancelAnimationFrame(rafId);
   }, [isStageSettledOpen, isContentVisible]);
 
   return (
