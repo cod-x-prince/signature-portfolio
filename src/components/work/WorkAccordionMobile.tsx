@@ -4,6 +4,8 @@ import React, { useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { FormattedWorkItem } from "./workAdapter";
 import type { PlaybackIntent } from "./useWorkAccordion";
+import { VideoWatermarkOverlay } from "@/components/shared/VideoWatermarkOverlay";
+import { useSignedMediaUrl } from "@/hooks/useSignedMediaUrl";
 
 interface MobileVideoProps {
   videoUrl: string;
@@ -14,16 +16,17 @@ interface MobileVideoProps {
 
 const MobileVideo: React.FC<MobileVideoProps> = ({ videoUrl, posterUrl, shouldPlay, title }) => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const { signedUrl } = useSignedMediaUrl(videoUrl, { enabled: true });
 
   useEffect(() => {
     const v = videoRef.current;
-    if (!v) return;
+    if (!v || !signedUrl) return;
     if (shouldPlay) {
       v.play().catch(() => {});
     } else {
       v.pause();
     }
-  }, [shouldPlay]);
+  }, [shouldPlay, signedUrl]);
 
   // Teardown on unmount to prevent iOS WebKit decoder exhaustion
   useEffect(() => {
@@ -38,17 +41,26 @@ const MobileVideo: React.FC<MobileVideoProps> = ({ videoUrl, posterUrl, shouldPl
   }, []);
 
   return (
-    <video
-      ref={videoRef}
-      src={videoUrl}
-      poster={posterUrl}
-      playsInline
-      loop
-      muted
-      preload="metadata"
-      className="w-full h-full object-cover transition-opacity duration-300"
-      aria-label={`Preview video for ${title}`}
-    />
+    <div
+      onContextMenu={(e) => e.preventDefault()}
+      className="relative w-full h-full"
+    >
+      <video
+        ref={videoRef}
+        src={signedUrl}
+        poster={posterUrl}
+        playsInline
+        loop
+        muted
+        preload="metadata"
+        controlsList="nodownload"
+        disablePictureInPicture
+        onContextMenu={(e) => e.preventDefault()}
+        className="w-full h-full object-cover transition-opacity duration-300"
+        aria-label={`Preview video for ${title}`}
+      />
+      <VideoWatermarkOverlay className="bottom-2.5 right-3 z-[15]" />
+    </div>
   );
 };
 
@@ -142,6 +154,7 @@ export const WorkAccordionMobile: React.FC<WorkAccordionMobileProps> = ({
                   {/* 9:16 Video Preview Stage */}
                   <div className="flex justify-center mb-5">
                     <div
+                      onContextMenu={(e) => e.preventDefault()}
                       className="relative overflow-hidden bg-[#111111] border border-[rgba(21,21,21,0.16)] shadow-lg"
                       style={{
                         width: "min(78vw, 320px)",
