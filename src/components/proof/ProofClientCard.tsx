@@ -61,14 +61,11 @@ function useSmartTypewriter(
   useEffect(() => {
     if (!enabled || reduceMotion) {
       currentTextRef.current = targetText;
-      setText(targetText);
-      setIsTyping(false);
       return;
     }
 
     const fromText = currentTextRef.current;
     if (fromText === targetText) {
-      setIsTyping(false);
       return;
     }
 
@@ -81,10 +78,10 @@ function useSmartTypewriter(
 
     let rafId = 0;
     const startTime = performance.now();
-    setIsTyping(true);
 
     const tick = (now: number) => {
       const elapsed = now - startTime;
+      setIsTyping(true);
 
       if (elapsed < deleteDuration && deleteCount > 0) {
         const p = Math.min(1, elapsed / deleteDuration);
@@ -115,9 +112,15 @@ function useSmartTypewriter(
     };
 
     rafId = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(rafId);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      setIsTyping(false);
+    };
   }, [targetText, reduceMotion, durationMs, enabled]);
 
+  if (!enabled || reduceMotion) {
+    return { text: targetText, isTyping: false };
+  }
   return { text, isTyping };
 }
 
@@ -155,12 +158,11 @@ const AnimatedStatValue: React.FC<AnimatedStatValueProps> = ({
 
   useEffect(() => {
     if (reduceMotion) {
-      setDisplayText(statValue);
       prevActiveIndexRef.current = activeIndex;
       return;
     }
 
-    if (isDesktop && !isActive) {
+    if (!isActive) {
       prevActiveIndexRef.current = activeIndex;
       return;
     }
@@ -169,24 +171,17 @@ const AnimatedStatValue: React.FC<AnimatedStatValueProps> = ({
       return;
     }
 
-    let startViews = 0;
-    if (isDesktop) {
-      if (!hasAnimatedInitialRef.current || prevActiveIndexRef.current === activeIndex) {
-        startViews = 0;
-      } else {
-        const prevProfile = clientProofProfiles[prevActiveIndexRef.current];
-        startViews = prevProfile ? parseStatViews(prevProfile.statValue) : 0;
-      }
-      hasAnimatedInitialRef.current = true;
-    } else {
-      if (hasAnimatedInitialRef.current) return;
-      hasAnimatedInitialRef.current = true;
+    let startViews: number;
+    if (!hasAnimatedInitialRef.current || prevActiveIndexRef.current === activeIndex) {
       startViews = 0;
+    } else {
+      const prevProfile = clientProofProfiles[prevActiveIndexRef.current];
+      startViews = prevProfile ? parseStatViews(prevProfile.statValue) : 0;
     }
+    hasAnimatedInitialRef.current = true;
 
     prevActiveIndexRef.current = activeIndex;
     motionVal.set(startViews);
-    setDisplayText(formatAnimatedStat(startViews, statValue, false));
 
     const controls = animate(motionVal, targetViews, {
       duration: Math.min(1.1, Math.max(0.55, stepDurationSec * 0.85)),
@@ -211,7 +206,7 @@ const AnimatedStatValue: React.FC<AnimatedStatValueProps> = ({
     >
       <span className="sr-only">{statValue}</span>
       <span aria-hidden="true" className="inline-flex items-baseline">
-        {displayText.split('').map((ch, idx) => (
+        {(reduceMotion ? statValue : displayText).split('').map((ch, idx) => (
           <span
             key={idx}
             className={`inline-flex justify-center ${getStatCharWidthClass(ch)}`}
@@ -246,13 +241,13 @@ const ProofCardBody: React.FC<ProofCardBodyProps> = ({
     profile.clientName,
     reduceMotion,
     620,
-    isDesktop
+    true
   );
   const { text: typedSummary, isTyping: isTypingSummary } = useSmartTypewriter(
     profile.summary,
     reduceMotion,
     980,
-    isDesktop
+    true
   );
 
   return (
@@ -261,7 +256,7 @@ const ProofCardBody: React.FC<ProofCardBodyProps> = ({
         <span className="sr-only">{profile.clientName}</span>
         <span aria-hidden="true">
           {typedName}
-          {isDesktop && isTypingName && (
+          {isTypingName && (
             <span className="inline-block w-[0.08em] h-[0.9em] ml-1 align-middle bg-[#F1EEE7] shadow-[0_0_8px_rgba(241,238,231,0.7)] animate-pulse" />
           )}
         </span>
@@ -303,22 +298,21 @@ const ProofCardBody: React.FC<ProofCardBodyProps> = ({
       {/* Grid-stacked invisible sizer reserves max summary height so CTA never shifts vertically */}
       <div className="grid max-w-[54ch] mb-6">
         <span className="sr-only">{profile.summary}</span>
-        {isDesktop &&
-          clientProofProfiles.map((p) => (
-            <p
-              key={p.id}
-              aria-hidden="true"
-              className="col-start-1 row-start-1 invisible pointer-events-none font-sans text-sm sm:text-base leading-relaxed"
-            >
-              {p.summary}
-            </p>
-          ))}
+        {clientProofProfiles.map((p) => (
+          <p
+            key={p.id}
+            aria-hidden="true"
+            className="col-start-1 row-start-1 invisible pointer-events-none font-sans text-sm sm:text-base leading-relaxed"
+          >
+            {p.summary}
+          </p>
+        ))}
         <p
           aria-hidden="true"
           className="col-start-1 row-start-1 font-sans text-sm sm:text-base text-[#F1EEE7]/70 leading-relaxed"
         >
           {typedSummary}
-          {isDesktop && isTypingSummary && (
+          {isTypingSummary && (
             <span className="inline-block w-[0.12em] h-[1em] ml-0.5 align-text-bottom bg-[#F1EEE7] shadow-[0_0_8px_rgba(241,238,231,0.7)] animate-pulse" />
           )}
         </p>
@@ -361,28 +355,13 @@ export const ProofClientCard: React.FC<ProofClientCardProps> = ({
 }) => {
   const isActive = index === activeIndex;
 
-  if (!isDesktop) {
-    return (
-      <div className="min-w-0 py-6 border-b border-white/10 last:border-b-0">
-        <ProofCardBody
-          profile={profile}
-          activeIndex={activeIndex}
-          isActive={true}
-          isDesktop={false}
-          reduceMotion={reduceMotion}
-          stepDurationSec={stepDurationSec}
-        />
-      </div>
-    );
-  }
-
   return (
     <div className="w-full min-w-0">
       <ProofCardBody
         profile={profile}
         activeIndex={activeIndex}
         isActive={isActive}
-        isDesktop={true}
+        isDesktop={isDesktop}
         reduceMotion={reduceMotion}
         stepDurationSec={stepDurationSec}
       />
