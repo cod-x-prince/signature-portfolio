@@ -35,7 +35,7 @@ export const editorialNavItems: EditorialNavItem[] = [
   {
     index: 3,
     num: '04',
-    label: 'TESTIMONIALS',
+    label: 'RESULTS',
     href: '/#how-i-work',
     sectionId: 'how-i-work',
     route: '/#how-i-work',
