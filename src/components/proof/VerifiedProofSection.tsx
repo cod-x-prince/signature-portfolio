@@ -58,6 +58,7 @@ export const VerifiedProofSection: React.FC = () => {
   const wasBelowRunwayRef = useRef<boolean>(false);
   const touchStartYRef = useRef<number | null>(null);
   const touchHandledRef = useRef<boolean>(false);
+  const mobileSwipeRef = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -377,10 +378,28 @@ export const VerifiedProofSection: React.FC = () => {
             </div>
           </div>
 
-          <div className="w-full flex-1 min-h-0 max-w-[2200px] mx-auto px-3 sm:px-6 md:px-8 lg:pl-6 xl:pl-12 lg:pr-28 xl:pr-44">
-            <div className="w-full h-full grid grid-cols-1 lg:grid-cols-12 items-stretch gap-6 lg:gap-10">
-              {/* LEFT / BOTTOM-LEFT ZONE: Full-Height Zoomed Hero 3D iPhone Cropped at Bottom */}
-              <div className="lg:col-span-6 relative h-[470px] sm:h-[560px] lg:h-full min-h-[470px] flex items-end justify-start overflow-hidden">
+          <div className="w-full flex-1 min-h-0 max-w-[2200px] mx-auto px-3 sm:px-6 md:px-8 lg:pl-6 xl:pl-12 lg:pr-28 xl:pr-44 pb-16 lg:pb-0">
+            <div className="w-full h-full grid grid-cols-1 lg:grid-cols-12 items-stretch gap-3 lg:gap-10">
+              {/* LEFT / TOP ZONE: 3D iPhone Showcase (swipe left/right on mobile to switch clients) */}
+              <div
+                onTouchStart={(e) => {
+                  if (isDesktop || e.touches.length !== 1) return;
+                  mobileSwipeRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                }}
+                onTouchEnd={(e) => {
+                  if (isDesktop || !mobileSwipeRef.current || e.changedTouches.length === 0) return;
+                  const start = mobileSwipeRef.current;
+                  mobileSwipeRef.current = null;
+                  const dx = e.changedTouches[0].clientX - start.x;
+                  const dy = e.changedTouches[0].clientY - start.y;
+                  if (Math.abs(dx) > 38 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+                    const count = clientProofProfiles.length;
+                    const nextIdx = dx < 0 ? (activeIndex + 1) % count : (activeIndex - 1 + count) % count;
+                    handleSelectProfile(nextIdx);
+                  }
+                }}
+                className="lg:col-span-6 relative h-[390px] sm:h-[490px] lg:h-full min-h-[360px] flex items-end justify-start overflow-hidden touch-pan-y"
+              >
                 {isMounted ? (
                   <Suspense fallback={iPhoneLoadingFallback}>
                     <IPhoneShowcase3D
@@ -397,31 +416,42 @@ export const VerifiedProofSection: React.FC = () => {
                 )}
               </div>
 
-              {/* RIGHT ZONE: Scroll-Synchronized Proof Readouts for All 3 Profiles */}
-              <div className="lg:col-span-6 flex flex-col justify-center py-4 sm:py-6 lg:py-8 min-w-0">
+              {/* MOBILE CLIENT SWITCHER BAR (< 1024px ONLY) */}
+              <div className="flex lg:hidden items-center justify-center gap-3 pt-2 border-t border-white/10">
+                <button
+                  type="button"
+                  aria-label="Previous client result"
+                  onClick={() =>
+                    handleSelectProfile((activeIndex - 1 + clientProofProfiles.length) % clientProofProfiles.length)
+                  }
+                  className="w-8 h-8 rounded-full border border-white/15 bg-white/5 text-[#F1EEE7] flex items-center justify-center font-mono text-xs hover:bg-white/15 cursor-pointer"
+                >
+                  ←
+                </button>
+                <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-[#F1EEE7]/55 tabular-nums">
+                  {String(activeIndex + 1).padStart(2, '0')} / {String(clientProofProfiles.length).padStart(2, '0')}
+                </span>
+                <button
+                  type="button"
+                  aria-label="Next client result"
+                  onClick={() => handleSelectProfile((activeIndex + 1) % clientProofProfiles.length)}
+                  className="w-8 h-8 rounded-full border border-white/15 bg-white/5 text-[#F1EEE7] flex items-center justify-center font-mono text-xs hover:bg-white/15 cursor-pointer"
+                >
+                  →
+                </button>
+              </div>
+
+              {/* RIGHT / BOTTOM ZONE: Synchronized Active Proof Readout */}
+              <div className="lg:col-span-6 flex flex-col justify-center py-3 sm:py-6 lg:py-8 min-w-0">
                 <div className="relative w-full lg:h-full lg:min-h-[400px] flex flex-col justify-center overflow-hidden">
-                  {isDesktop ? (
-                    <ProofClientCard
-                      profile={clientProofProfiles[activeIndex] ?? clientProofProfiles[0]}
-                      index={activeIndex}
-                      activeIndex={activeIndex}
-                      isDesktop={true}
-                      reduceMotion={effectiveReduceMotion}
-                      stepDurationSec={STEP_DURATION_SEC}
-                    />
-                  ) : (
-                    clientProofProfiles.map((profile, idx) => (
-                      <ProofClientCard
-                        key={profile.id}
-                        profile={profile}
-                        index={idx}
-                        activeIndex={activeIndex}
-                        isDesktop={false}
-                        reduceMotion={effectiveReduceMotion}
-                        stepDurationSec={STEP_DURATION_SEC}
-                      />
-                    ))
-                  )}
+                  <ProofClientCard
+                    profile={clientProofProfiles[activeIndex] ?? clientProofProfiles[0]}
+                    index={activeIndex}
+                    activeIndex={activeIndex}
+                    isDesktop={isDesktop}
+                    reduceMotion={effectiveReduceMotion}
+                    stepDurationSec={STEP_DURATION_SEC}
+                  />
                 </div>
               </div>
             </div>
