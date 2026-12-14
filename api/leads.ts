@@ -20,6 +20,40 @@ type ApiResponse = ServerResponse & {
 };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MAX_BODY_BYTES = 128 * 1024;
+const ALLOWED_ORIGINS = new Set([
+  'https://parmbeer.cv',
+  'https://www.parmbeer.cv',
+  'https://parmbeersingh.vercel.app',
+]);
+
+class PayloadTooLargeError extends Error {
+  constructor() {
+    super('Payload too large');
+    this.name = 'PayloadTooLargeError';
+  }
+}
+
+function getHeaderValue(header: string | string[] | undefined): string {
+  if (Array.isArray(header)) return header[0] ?? '';
+  return header ?? '';
+}
+
+function isAllowedOrigin(req: ApiRequest): boolean {
+  const rawSource = getHeaderValue(req.headers.origin) || getHeaderValue(req.headers.referer);
+  if (!rawSource) return false;
+
+  try {
+    const parsed = new URL(rawSource);
+    if (ALLOWED_ORIGINS.has(parsed.origin)) return true;
+    return (
+      parsed.protocol === 'http:' &&
+      (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1')
+    );
+  } catch {
+    return false;
+  }
+}
 
 function sendJson(res: ApiResponse, statusCode: number, data: Record<string, unknown>): void {
   if (typeof res.status === 'function' && typeof res.json === 'function') {
@@ -32,16 +66,33 @@ function sendJson(res: ApiResponse, statusCode: number, data: Record<string, unk
 }
 
 async function readJsonBody(req: ApiRequest): Promise<LeadPayload> {
+  const contentLength = Number(getHeaderValue(req.headers['content-length']));
+  if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
+    throw new PayloadTooLargeError();
+  }
+
   if (req.body && typeof req.body === 'object') {
+    if (Buffer.byteLength(JSON.stringify(req.body), 'utf8') > MAX_BODY_BYTES) {
+      throw new PayloadTooLargeError();
+    }
     return req.body as LeadPayload;
   }
   if (typeof req.body === 'string') {
+    if (Buffer.byteLength(req.body, 'utf8') > MAX_BODY_BYTES) {
+      throw new PayloadTooLargeError();
+    }
     return JSON.parse(req.body) as LeadPayload;
   }
 
   const chunks: Buffer[] = [];
+  let totalBytes = 0;
   for await (const chunk of req) {
-    chunks.push(typeof chunk === 'string' ? Buffer.from(chunk) : chunk);
+    const buf = typeof chunk === 'string' ? Buffer.from(chunk) : chunk;
+    totalBytes += buf.length;
+    if (totalBytes > MAX_BODY_BYTES) {
+      throw new PayloadTooLargeError();
+    }
+    chunks.push(buf);
   }
   const raw = Buffer.concat(chunks).toString('utf8').trim();
   return raw ? (JSON.parse(raw) as LeadPayload) : {};
@@ -62,10 +113,19 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
     return;
   }
 
+  if (!isAllowedOrigin(req)) {
+    sendJson(res, 403, { error: 'Forbidden origin' });
+    return;
+  }
+
   let body: LeadPayload;
   try {
     body = await readJsonBody(req);
-  } catch {
+  } catch (err) {
+    if (err instanceof PayloadTooLargeError) {
+      sendJson(res, 413, { error: 'Payload too large' });
+      return;
+    }
     sendJson(res, 400, { error: 'Invalid JSON request body' });
     return;
   }
@@ -106,9 +166,20 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
 
   const webhookUrl = process.env.GOOGLE_SHEETS_WEBHOOK_URL;
   if (!webhookUrl) {
-    sendJson(res, 503, {
-      error: 'Google Sheets webhook is not configured yet (missing GOOGLE_SHEETS_WEBHOOK_URL).',
-    });
+    sendJson(res, 503, { error: 'Lead submission endpoint is not configured.' });
+    return;
+  }
+
+  let parsedWebhookUrl: URL;
+  try {
+    parsedWebhookUrl = new URL(webhookUrl);
+  } catch {
+    sendJson(res, 503, { error: 'Lead submission endpoint is misconfigured.' });
+    return;
+  }
+
+  if (parsedWebhookUrl.protocol !== 'https:') {
+    sendJson(res, 503, { error: 'Lead submission endpoint is misconfigured.' });
     return;
   }
 
@@ -129,7 +200,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
   const timeout = setTimeout(() => controller.abort(), 10000);
 
   try {
-    const upstream = await fetch(webhookUrl, {
+    const upstream = await fetch(parsedWebhookUrl.toString(), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(sheetPayload),
