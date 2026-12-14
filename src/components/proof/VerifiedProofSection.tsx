@@ -335,6 +335,19 @@ export const VerifiedProofSection: React.FC = () => {
       {/* Anchor alias to support legacy #method URLs */}
       <div id="method" className="absolute top-0 left-0 pointer-events-none" />
 
+      {/* Semantic proof list for crawlers and screen readers */}
+      <div className="sr-only" aria-label="Verified client proof case studies">
+        {clientProofProfiles.map((profile) => (
+          <article key={profile.id}>
+            <h3>{profile.clientName} ({profile.handle})</h3>
+            <p>{profile.category} — {profile.primaryStat}</p>
+            <p>{profile.summary}</p>
+            <img src={profile.imageUrl} alt={`${profile.clientName} verified proof`} />
+            <a href={profile.reelUrl}>Watch {profile.clientName} Reel on Instagram</a>
+          </article>
+        ))}
+      </div>
+
       {/* ── DESKTOP SCROLL-LINKED RUNWAY / MOBILE NATURAL FLOW ── */}
       <div
         ref={runwayRef}

@@ -1,8 +1,50 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { AppEntry } from '../components/AppEntry';
+import { portfolioWork } from '../content/work';
+import { founderProfile, siteConfig } from '../content/site';
+
+const siteUrl = Astro.site ?? new URL('https://parmbeersingh.vercel.app');
+const abs = (path: string) => new URL(path, siteUrl).toString();
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Person',
+      name: founderProfile.name,
+      url: siteUrl.toString(),
+      image: abs(founderProfile.portraitUrl),
+      jobTitle: 'Video Editor & Creative Partner for Founders',
+      email: `mailto:${siteConfig.contactEmail}`,
+      sameAs: [siteConfig.instagramUrl, siteConfig.bookingUrl],
+    },
+    {
+      '@type': 'ItemList',
+      name: 'Selected Work & Films',
+      itemListElement: portfolioWork.map((item, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        url: abs(`/work/${item.id}`),
+        item: {
+          '@type': 'VideoObject',
+          name: item.title,
+          description: item.summary,
+          thumbnailUrl: abs(item.posterUrl),
+          contentUrl: abs(item.videoUrl),
+          url: abs(`/work/${item.id}`),
+          genre: item.genre,
+          creator: {
+            '@type': 'Person',
+            name: founderProfile.name,
+          },
+        },
+      })),
+    },
+  ],
+};
 ---
 
-<BaseLayout>
+<BaseLayout canonicalPath="/" jsonLd={jsonLd}>
   <AppEntry client:load />
 </BaseLayout>
