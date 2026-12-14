@@ -367,7 +367,7 @@ async function runTestSuite() {
     );
 
     // --- TEST 4: Selected Work Exhibition ---
-    console.log('\n[7/9] TEST 4: Selected Work 5-Column Exhibition...');
+    console.log('\n[7/9] TEST 4: Selected Work 8-Column Exhibition...');
     const workState = await page.evaluate(() => {
       const work = document.querySelector('#work');
       const headingText = (work ? work.textContent : '') || '';
@@ -383,9 +383,9 @@ async function runTestSuite() {
     const workOk =
       workState.workExists &&
       workState.hasSelectedWorkHeader &&
-      workState.columnCount === 5 &&
+      workState.columnCount === 8 &&
       workState.noOverflow;
-    results.push({ name: 'Selected Work 5-Column Exhibition & Zero Overflow', passed: workOk });
+    results.push({ name: 'Selected Work 8-Column Exhibition & Zero Overflow', passed: workOk });
     console.log(`  -> Selected Work: ${workOk ? 'PASSED ✓' : 'FAILED ✗'} (columns=${workState.columnCount})`);
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, '04_selected_work.png') });
 

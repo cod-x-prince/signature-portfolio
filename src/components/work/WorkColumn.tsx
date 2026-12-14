@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence } from "framer-motion";
 import type { FormattedWorkItem } from "./workAdapter";
 import type { PlaybackIntent } from "./useWorkAccordion";
 import { WorkExpandedContent } from "./WorkExpandedContent";
@@ -23,11 +23,10 @@ interface WorkColumnProps {
   onClick: (index: number) => void;
 }
 
-const ACTIVE_FLEX = 2.4;
+// With 8 columns, 4.5 vs 1.0 allocates ~39% width to the active column
+const ACTIVE_FLEX = 4.5;
 const INACTIVE_FLEX = 1.0;
 const RESTING_FLEX = 1.0;
-
-const MOTION_EASE = [0.22, 1, 0.36, 1] as const;
 
 export const WorkColumn: React.FC<WorkColumnProps> = ({
   item,
@@ -44,9 +43,8 @@ export const WorkColumn: React.FC<WorkColumnProps> = ({
   onFocus,
   onClick,
 }) => {
-  // Proportional horizontal redistribution:
-  // Active column expands to ~37.5-40% (2.4 flex), inactive columns contract to ~15.6% (1.0 flex).
-  // When no column is active, all columns rest at equal width (1.0 flex each = 20%).
+  const cardNumber = String(index + 1).padStart(2, "0");
+
   const flexValue = isActive
     ? ACTIVE_FLEX
     : hasAnyActive
@@ -58,7 +56,7 @@ export const WorkColumn: React.FC<WorkColumnProps> = ({
       role="button"
       tabIndex={0}
       aria-expanded={isActive}
-      aria-label={`Project ${item.indexLabel}: ${item.title}`}
+      aria-label={`Project: ${item.title}`}
       className={`group/col relative h-full flex flex-col min-w-0 overflow-hidden cursor-pointer outline-none border-r border-[rgba(21,21,21,0.16)] last:border-r-0 focus-visible:ring-inset focus-visible:ring-1 focus-visible:ring-[#151515] ${
         isActive
           ? "z-10 bg-[#FFFFFF] shadow-[0_12px_40px_rgba(0,0,0,0.06),inset_0_0_0_1px_rgba(21,21,21,0.14)]"
@@ -69,7 +67,7 @@ export const WorkColumn: React.FC<WorkColumnProps> = ({
         flexShrink: 1,
         flexBasis: "0%",
         transition:
-          "flex-grow 700ms cubic-bezier(0.22, 1, 0.36, 1), background-color 450ms cubic-bezier(0.22, 1, 0.36, 1), border-color 450ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 400ms cubic-bezier(0.22, 1, 0.36, 1)",
+          "flex-grow 450ms cubic-bezier(0.22, 1, 0.36, 1), background-color 350ms cubic-bezier(0.22, 1, 0.36, 1), border-color 350ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 350ms cubic-bezier(0.22, 1, 0.36, 1)",
         willChange: "flex-grow",
       }}
       onPointerEnter={() => onPointerEnter(index)}
@@ -77,79 +75,49 @@ export const WorkColumn: React.FC<WorkColumnProps> = ({
       onFocus={() => onFocus(index)}
       onClick={() => onClick(index)}
     >
-      <div className="relative h-full flex flex-col justify-between p-4 sm:p-5 lg:p-6 xl:p-8 2xl:p-9 select-none overflow-hidden w-full">
-        {/* ── UPPER CONTENT REGION (Index Numeral, Header Label, Resting Title) ── */}
-        <div className="w-full flex items-start justify-between gap-4 shrink-0">
-          <div className="flex flex-col items-start min-w-0">
-            {/* Sequence A: Active Index Numeral (Starts ~0ms) */}
-            <motion.div
-              initial={false}
-              animate={{
-                scale: isActive ? 1.0 : 0.82,
-              }}
-              transition={{ duration: 0.45, ease: MOTION_EASE }}
-              className="origin-top-left shrink-0"
-            >
-              <span
-                className={`leading-none block transition-colors duration-300 ${
-                  isActive
-                    ? "font-display font-semibold text-[38px] sm:text-[46px] lg:text-[54px] xl:text-[62px] tracking-tight text-[#151515]"
-                    : hasAnyActive
-                    ? "font-mono font-medium text-[11px] xl:text-[12px] tracking-[0.18em] text-[#151515]/40"
-                    : "font-mono font-medium text-[12px] xl:text-[13px] tracking-[0.2em] text-[#151515]/65"
-                }`}
-              >
-                {item.indexLabel}
-              </span>
-            </motion.div>
-
-            {/* Resting Project Title (Visible only when column is not active) */}
-            <motion.div
-              initial={false}
-              animate={{
-                opacity: isActive ? 0 : 1,
-                y: isActive ? -6 : 0,
-              }}
-              transition={{
-                duration: isActive ? 0.15 : 0.35,
-                delay: isActive ? 0 : 0.14,
-                ease: MOTION_EASE,
-              }}
-              className={isActive ? "pointer-events-none absolute" : "mt-2 sm:mt-3"}
-            >
-              <h3
-                className={`font-display font-semibold uppercase leading-[1.12] tracking-tight transition-colors duration-200 break-words ${
-                  hasAnyActive
-                    ? "text-[14px] sm:text-[15px] lg:text-[16px] xl:text-[17px] text-[#151515]/45 group-hover/col:text-[#151515]/80"
-                    : "text-[18px] sm:text-[20px] lg:text-[22px] xl:text-[24px] 2xl:text-[26px] text-[#151515] group-hover/col:text-black"
-                }`}
-              >
-                {item.titleUppercase}
-              </h3>
-            </motion.div>
-          </div>
-
-          {/* Sequence B: Project Heading at Top-Right (Starts ~80ms) */}
-          <motion.div
-            initial={false}
-            animate={{
-              opacity: isActive ? 1 : 0,
-              x: isActive ? 0 : 14,
-            }}
-            transition={{
-              duration: isActive ? 0.45 : 0.16,
-              delay: isActive ? 0.08 : 0,
-              ease: MOTION_EASE,
-            }}
-            className="pt-1.5 shrink-0"
+      <div
+        style={{ containerType: "inline-size" }}
+        className="relative h-full flex flex-col justify-between p-3.5 sm:p-4 lg:p-5 xl:p-6 2xl:p-7 select-none overflow-hidden w-full"
+      >
+        {/* ── GIANT CENTERED CARD NUMBER (Zero-lag container-query sizing, light outline stroke) ── */}
+        {!isActive && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
           >
-            <span className="font-mono text-[13px] sm:text-[15px] lg:text-[17px] xl:text-[19px] 2xl:text-[21px] font-semibold tracking-[0.2em] text-[#151515] uppercase">
-              {item.headerLabel}
+            <span
+              style={{
+                fontSize: "clamp(2.4rem, 50cqw, 8.5rem)",
+                color: "transparent",
+                WebkitTextFillColor: "transparent",
+                WebkitTextStroke: "1.25px #000000",
+                opacity: 0.4,
+              }}
+              className="font-display font-bold leading-[0.88] tracking-[-0.045em] tabular-nums select-none"
+            >
+              {cardNumber}
             </span>
-          </motion.div>
+          </div>
+        )}
+
+        {/* ── UPPER CONTENT REGION (Project Heading) ── */}
+        <div className="relative z-10 w-full flex items-start justify-between gap-4 shrink-0">
+          <div className="min-w-0 flex-1">
+            <h3
+              className={`font-display font-semibold uppercase transition-colors duration-200 break-normal ${
+                isActive
+                  ? "text-[18px] sm:text-[21px] lg:text-[24px] xl:text-[28px] leading-[1.12] tracking-tight text-[#151515]"
+                  : hasAnyActive
+                  ? "text-[12px] sm:text-[13px] lg:text-[12.5px] xl:text-[14px] leading-[1.18] tracking-[0.01em] [word-spacing:0.12em] text-[#151515]/45 group-hover/col:text-[#151515]/80"
+                  : "text-[13px] sm:text-[14px] lg:text-[13.5px] xl:text-[15.5px] 2xl:text-[18px] leading-[1.18] tracking-[0.01em] [word-spacing:0.12em] text-[#151515] group-hover/col:text-black"
+              }`}
+            >
+              {item.titleUppercase}
+            </h3>
+          </div>
         </div>
 
-        {/* ── EXPANDED CONTENT AREA (Sequences C, D, E) ── */}
+        {/* ── EXPANDED CONTENT AREA ── */}
         <AnimatePresence>
           {isActive && (
             <WorkExpandedContent

@@ -25,15 +25,15 @@ const jsonLd = {
       itemListElement: portfolioWork.map((item, idx) => ({
         '@type': 'ListItem',
         position: idx + 1,
-        url: abs(`/work/${item.id}`),
+        url: abs(`/#work`),
         item: {
           '@type': 'VideoObject',
           name: item.title,
           description: item.summary,
           thumbnailUrl: abs(item.posterUrl),
           contentUrl: abs(item.videoUrl),
-          url: abs(`/work/${item.id}`),
-          genre: item.genre,
+          url: abs(`/#work`),
+          genre: item.niche,
           creator: {
             '@type': 'Person',
             name: founderProfile.name,
