@@ -30,12 +30,13 @@ export const SkipIntroButton: React.FC<SkipIntroButtonProps> = ({ onSkip }) => {
     <div
       style={{
         position: 'absolute',
-        left: '50%',
-        transform: 'translateX(-50%)',
+        left: 0,
+        right: 0,
+        marginInline: 'auto',
         bottom: 'max(clamp(24px, 4vh, 40px), calc(env(safe-area-inset-bottom, 0px) + 16px))',
         width: 'clamp(198px, 18vw, 224px)',
         height: '44px',
-        zIndex: 60,
+        zIndex: 20,
         pointerEvents: 'auto',
       }}
     >
@@ -69,6 +70,9 @@ export const SkipIntroButton: React.FC<SkipIntroButtonProps> = ({ onSkip }) => {
           refractionScale={38}
           chromaticSpread={10}
           srOnlyText=""
+          showCenterVignette={false}
+          showTextShadow={false}
+          labelBlendMode="difference"
         />
       </button>
     </div>

@@ -33,10 +33,12 @@ export function AppEntry() {
   const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
-    if (shouldAutoBypassIntro()) {
+    if (!shouldAutoBypassIntro() || typeof window === 'undefined') return;
+    const rafId = window.requestAnimationFrame(() => {
       setPhase('HOMEPAGE_ACTIVE');
       setIsIntroMounted(false);
-    }
+    });
+    return () => window.cancelAnimationFrame(rafId);
   }, []);
 
   useEffect(() => {
@@ -91,7 +93,7 @@ export function AppEntry() {
               data-handoff-complete={phase === 'HOMEPAGE_ACTIVE' ? 'true' : 'false'}
               className={
                 phase === 'HANDOFF'
-                  ? 'fixed inset-0 z-20 w-full h-[100dvh] overflow-hidden bg-[#000000] shadow-[0_-24px_60px_rgba(0,0,0,0.85)]'
+                  ? 'fixed inset-0 z-20 w-full h-[100dvh] overflow-hidden bg-[#000000]'
                   : phase === 'INTRO_AND_SHOWREEL'
                     ? 'fixed inset-0 z-20 w-full h-[100dvh] overflow-hidden bg-[#000000]'
                     : 'relative z-20 w-full min-h-screen bg-[#000000]'

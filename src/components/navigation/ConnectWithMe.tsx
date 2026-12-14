@@ -27,7 +27,6 @@ interface ConnectWithMeProps {
 
 export const ConnectWithMe: React.FC<ConnectWithMeProps> = ({
   variant = 'line-nav',
-  surface = 'dark',
   className = '',
   tabIndex,
 }) => {
@@ -39,7 +38,9 @@ export const ConnectWithMe: React.FC<ConnectWithMeProps> = ({
   const [inquiryEmail, setInquiryEmail] = useState('');
   const [inquiryMessage, setInquiryMessage] = useState('');
   const [inquiryStatus, setInquiryStatus] = useState<string | null>(null);
+  const [isTriggerGlitching, setIsTriggerGlitching] = useState(false);
   const mounted = useIsClient();
+  const glitchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -54,10 +55,26 @@ export const ConnectWithMe: React.FC<ConnectWithMeProps> = ({
   const shouldReduceMotion = useReducedMotion();
 
   const handleOpen = () => {
+    if (typeof window !== 'undefined') {
+      if (glitchTimerRef.current) clearTimeout(glitchTimerRef.current);
+      setIsTriggerGlitching(false);
+      window.requestAnimationFrame(() => {
+        setIsTriggerGlitching(true);
+        glitchTimerRef.current = setTimeout(() => {
+          setIsTriggerGlitching(false);
+        }, 440);
+      });
+    }
     setIsOpen(true);
     setInquiryStatus(null);
     notifyConnectState(true);
   };
+
+  useEffect(() => {
+    return () => {
+      if (glitchTimerRef.current) clearTimeout(glitchTimerRef.current);
+    };
+  }, []);
 
   const handleClose = React.useCallback(() => {
     setIsOpen(false);
@@ -87,7 +104,7 @@ export const ConnectWithMe: React.FC<ConnectWithMeProps> = ({
         const slotW = slot.clientWidth;
         const probeW = probe.getBoundingClientRect().width;
         if (slotW > 0 && probeW > 0) {
-          const fitted = Math.min(180, (slotW / probeW) * 100);
+          const fitted = Math.min(340, (slotW / probeW) * 100);
           setConnectFontSizePx((prev) =>
             prev !== null && Math.abs(prev - fitted) < 0.5 ? prev : fitted
           );
@@ -333,7 +350,7 @@ export const ConnectWithMe: React.FC<ConnectWithMeProps> = ({
           aria-expanded={isOpen}
           aria-label="Connect With Me"
           data-cursor="open"
-          className="editorial-nav-item"
+          className={`editorial-nav-item ${isTriggerGlitching ? 'is-glitching' : ''}`}
         >
           <span className="editorial-nav-inner">
             <span className="editorial-nav-brace editorial-nav-brace-left" aria-hidden="true">
@@ -470,16 +487,16 @@ export const ConnectWithMe: React.FC<ConnectWithMeProps> = ({
                   >
                     <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
                       {/* Left: Full-width fitted CONNECT wordmark with symmetric center-outward reveal */}
-                      <div ref={wordSlotRef} className="lg:col-span-6 relative flex items-center overflow-hidden">
+                      <div ref={wordSlotRef} className="lg:col-span-7 relative flex items-center overflow-hidden py-2">
                         {/* Off-screen measurement probe for exact full-width fit */}
                         <span
                           ref={wordProbeRef}
                           aria-hidden="true"
                           style={{ fontSize: '100px' }}
-                          className="pointer-events-none invisible fixed -top-[9999px] left-0 font-display font-bold leading-[0.98] tracking-[-0.045em] uppercase whitespace-nowrap inline-flex items-baseline"
+                          className="pointer-events-none invisible fixed -top-[9999px] left-0 font-display font-bold leading-[0.88] tracking-[-0.045em] uppercase whitespace-nowrap inline-flex items-baseline"
                         >
                           {CONNECT_LETTERS.map((char, idx) => (
-                            <span key={`probe-${char}-${idx}`} className="inline-block leading-[0.98] py-[0.02em]">
+                            <span key={`probe-${char}-${idx}`} className="inline-block leading-[0.88] py-[0.02em]">
                               {char}
                             </span>
                           ))}
@@ -493,7 +510,7 @@ export const ConnectWithMe: React.FC<ConnectWithMeProps> = ({
                               ? { fontSize: `${connectFontSizePx.toFixed(2)}px` }
                               : undefined
                           }
-                          className="w-full font-display font-bold text-[clamp(3.2rem,9vw,9rem)] leading-[0.98] tracking-[-0.045em] uppercase text-[#F1EEE7] whitespace-nowrap select-none"
+                          className="w-full font-display font-bold text-[clamp(3.6rem,11vw,14rem)] leading-[0.88] tracking-[-0.045em] uppercase text-[#F1EEE7] whitespace-nowrap select-none"
                         >
                           <span className="sr-only">{CONNECT_WORD}</span>
                           <span aria-hidden="true" className="inline-flex items-baseline">
@@ -530,30 +547,30 @@ export const ConnectWithMe: React.FC<ConnectWithMeProps> = ({
                         </h2>
                       </div>
 
-                      {/* Right: Links aligned top-right, clean 2-row form directly below */}
-                      <div className="lg:col-span-6 lg:border-l lg:border-white/10 lg:pl-8 flex flex-col justify-between gap-5">
-                        <div className="flex flex-wrap items-center justify-start lg:justify-end gap-2.5">
+                      {/* Right: Centered larger CTAs, clean 2-row form directly below */}
+                      <div className="lg:col-span-5 lg:border-l lg:border-white/10 lg:pl-8 flex flex-col justify-between gap-6">
+                        <div className="flex flex-wrap items-center justify-center gap-3">
                           <a
                             href={siteConfig.bookingUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 py-2 px-4 rounded-full bg-white/5 hover:bg-white/12 border border-white/15 hover:border-white/35 font-sans text-xs font-medium text-[#F1EEE7] transition-colors"
+                            className="inline-flex items-center gap-2 py-3 px-6 rounded-full bg-[#F1EEE7] hover:bg-white text-[#111111] font-sans text-sm sm:text-[15px] font-semibold transition-colors"
                           >
                             <span>Book a Call</span>
-                            <span className="text-white/50 text-[11px]" aria-hidden="true">↗</span>
+                            <span className="text-[#111111]/70 text-xs" aria-hidden="true">↗</span>
                           </a>
                           <a
                             href={siteConfig.whatsappUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 py-2 px-4 rounded-full bg-white/5 hover:bg-white/12 border border-white/15 hover:border-white/35 font-sans text-xs font-medium text-[#F1EEE7] transition-colors"
+                            className="inline-flex items-center gap-2 py-3 px-6 rounded-full bg-white/8 hover:bg-white/15 border border-white/20 hover:border-white/40 font-sans text-sm sm:text-[15px] font-medium text-[#F1EEE7] transition-colors"
                           >
                             <span>WhatsApp</span>
-                            <span className="text-white/50 text-[11px]" aria-hidden="true">↗</span>
+                            <span className="text-white/60 text-xs" aria-hidden="true">↗</span>
                           </a>
                           <a
                             href={`mailto:${siteConfig.contactEmail}`}
-                            className="inline-flex items-center gap-1.5 py-2 px-4 rounded-full bg-white/5 hover:bg-white/12 border border-white/15 hover:border-white/35 font-sans text-xs font-medium text-[#F1EEE7] transition-colors"
+                            className="inline-flex items-center gap-2 py-3 px-6 rounded-full bg-white/8 hover:bg-white/15 border border-white/20 hover:border-white/40 font-sans text-sm sm:text-[15px] font-medium text-[#F1EEE7] transition-colors"
                           >
                             <span>Email</span>
                           </a>

@@ -1,7 +1,9 @@
 "use client";
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
 import { editorialNavItems, type EditorialNavItem } from '@/content/navigation';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { useActiveSection } from './useActiveSection';
 import { BracedTwistLabel } from './BracedTwistLabel';
 import { ConnectWithMe } from './ConnectWithMe';
@@ -10,15 +12,30 @@ import './EditorialLineNavigation.css';
 
 const SECTION_IDS = editorialNavItems.map((item) => item.sectionId);
 
+interface EditorialLineNavigationProps {
+  isHandoffComplete?: boolean;
+}
+
 /**
  * Desktop floating right-rail navigation using mix-blend-mode: difference silver ink,
  * full-height equal distribution, square-brace expansion, per-letter 3D twist, and HELLO-sheet fade.
  */
-export const EditorialLineNavigation: React.FC = () => {
+export const EditorialLineNavigation: React.FC<EditorialLineNavigationProps> = ({
+  isHandoffComplete = true,
+}) => {
   const { scrollTo } = useSmoothScroll();
+  const shouldReduceMotion = useReducedMotion() ?? false;
   const [isWhoSheetOpen, setIsWhoSheetOpen] = useState(false);
+  const [glitchingId, setGlitchingId] = useState<string | null>(null);
+  const glitchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const { activeSection } = useActiveSection(SECTION_IDS);
+
+  useEffect(() => {
+    return () => {
+      if (glitchTimerRef.current) clearTimeout(glitchTimerRef.current);
+    };
+  }, []);
 
   // Synchronize with HELLO identity sheet open/close state
   useEffect(() => {
@@ -35,6 +52,17 @@ export const EditorialLineNavigation: React.FC = () => {
 
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>, item: EditorialNavItem) => {
     e.preventDefault();
+
+    if (typeof window !== 'undefined') {
+      if (glitchTimerRef.current) clearTimeout(glitchTimerRef.current);
+      setGlitchingId(null);
+      window.requestAnimationFrame(() => {
+        setGlitchingId(item.sectionId);
+        glitchTimerRef.current = setTimeout(() => {
+          setGlitchingId(null);
+        }, 440);
+      });
+    }
 
     const el =
       document.getElementById(item.sectionId) ||
@@ -67,7 +95,22 @@ export const EditorialLineNavigation: React.FC = () => {
       className="z-40 hidden lg:flex flex-col select-none items-end"
       aria-label="Editorial Spatial Wayfinding Index"
     >
-      <nav className="editorial-line-nav h-full">
+      <motion.nav
+        className="editorial-line-nav h-full"
+        initial={shouldReduceMotion ? { opacity: 0 } : { x: 36, opacity: 0 }}
+        animate={
+          isHandoffComplete
+            ? { x: 0, opacity: 1 }
+            : shouldReduceMotion
+            ? { opacity: 0 }
+            : { x: 36, opacity: 0 }
+        }
+        transition={{
+          duration: shouldReduceMotion ? 0.25 : 0.75,
+          delay: isHandoffComplete ? 0.1 : 0,
+          ease: [0.22, 1, 0.36, 1],
+        }}
+      >
         <div className="editorial-nav-list">
           {editorialNavItems.map((item) => {
             const isActive = activeSection === item.sectionId;
@@ -82,7 +125,7 @@ export const EditorialLineNavigation: React.FC = () => {
                 aria-label={item.label}
                 aria-current={isActive ? 'page' : undefined}
                 data-cursor="open"
-                className={`editorial-nav-item ${isActive ? 'is-active' : ''}`}
+                className={`editorial-nav-item ${isActive ? 'is-active' : ''} ${glitchingId === item.sectionId ? 'is-glitching' : ''}`}
               >
                 <span className="editorial-nav-inner">
                   <span className="editorial-nav-brace editorial-nav-brace-left" aria-hidden="true">
@@ -102,7 +145,7 @@ export const EditorialLineNavigation: React.FC = () => {
           {/* Persistent Integrated Action: CONNECT (matching braced silver style & equal distribution) */}
           <ConnectWithMe variant="line-nav" tabIndex={isWhoSheetOpen ? -1 : 0} />
         </div>
-      </nav>
+      </motion.nav>
     </aside>
   );
 };

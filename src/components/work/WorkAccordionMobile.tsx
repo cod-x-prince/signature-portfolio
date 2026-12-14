@@ -99,14 +99,7 @@ export const WorkAccordionMobile: React.FC<WorkAccordionMobileProps> = ({
               onClick={() => handleToggle(i)}
               className="w-full flex items-center justify-between py-5 px-4 text-left outline-none group cursor-pointer focus-visible:ring-1 focus-visible:ring-[#151515]"
             >
-              <div className="flex items-center gap-3.5 min-w-0">
-                <span
-                  className={`font-mono text-[11px] tabular-nums tracking-[0.2em] uppercase shrink-0 transition-colors duration-200 ${
-                    isActive ? "text-[#151515] font-semibold" : "text-[#151515]/50 font-medium"
-                  }`}
-                >
-                  {item.indexLabel}
-                </span>
+              <div className="min-w-0">
                 <h4
                   className={`font-display text-[16px] sm:text-[18px] uppercase tracking-tight leading-tight transition-colors duration-200 truncate ${
                     isActive ? "text-[#151515] font-semibold" : "text-[#151515]/75 group-hover:text-[#151515]"
@@ -140,20 +133,13 @@ export const WorkAccordionMobile: React.FC<WorkAccordionMobileProps> = ({
                   className="px-4 pb-6 pt-1 bg-[#FFFFFF] border-t border-[rgba(21,21,21,0.08)]"
                 >
                   {/* Active Header Tag */}
-                  <div className="flex items-center justify-between gap-3 mb-4 pt-2">
+                  <div className="mb-4 pt-2">
                     <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#151515]/60">
-                      {item.headerLabel}
+                      {item.subtitle}
                     </span>
-                    <a
-                      href={`/work/${item.id}`}
-                      onClick={(e) => e.stopPropagation()}
-                      className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#151515] underline underline-offset-4 decoration-[#151515]/40 hover:decoration-[#151515]"
-                    >
-                      View Case Study ↗
-                    </a>
                   </div>
 
-                  {/* 9:16 Video Preview Stage (Scaled for prominence) */}
+                  {/* 9:16 Video Preview Stage */}
                   <div className="flex justify-center mb-5">
                     <div
                       className="relative overflow-hidden bg-[#111111] border border-[rgba(21,21,21,0.16)] shadow-lg"
@@ -172,49 +158,45 @@ export const WorkAccordionMobile: React.FC<WorkAccordionMobileProps> = ({
                     </div>
                   </div>
 
-                  {/* Metadata Descriptors */}
+                  {/* Structured Spec List */}
                   <div className="mb-4">
-                    <ul className="space-y-1.5">
-                      {item.descriptors.map((desc, idx) => (
+                    <ul className="divide-y divide-[rgba(21,21,21,0.1)] border-y border-[rgba(21,21,21,0.1)]">
+                      {item.specs.map((spec) => (
                         <li
-                          key={`mobile-desc-${item.id}-${idx}`}
-                          className="font-display font-semibold text-[12px] sm:text-[13px] tracking-tight leading-snug text-[#151515] uppercase"
+                          key={`mobile-spec-${item.id}-${spec.label}`}
+                          className="py-2 flex items-baseline justify-between gap-4"
                         >
-                          {desc}
+                          <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#151515]/50 shrink-0">
+                            {spec.label}
+                          </span>
+                          <span className="font-sans font-medium text-[13px] text-[#151515] text-right">
+                            {spec.value}
+                          </span>
                         </li>
                       ))}
                     </ul>
                   </div>
 
-                  {/* Editorial Narrative */}
-                  <div className="pt-3 border-t border-[rgba(21,21,21,0.08)]">
-                    <p className="font-mono text-[11px] uppercase tracking-wide leading-relaxed text-[#151515]/85">
-                      {item.narrativeLead}
-                    </p>
-                    {(item.problemText || item.outcomeText) && (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2 pt-2 border-t border-[rgba(21,21,21,0.06)]">
-                        {item.problemText && (
-                          <div>
-                            <span className="font-mono text-[8px] uppercase tracking-widest text-[#151515]/45 block">
-                              {'// PROBLEM'}
-                            </span>
-                            <p className="font-mono text-[9.5px] uppercase tracking-wider leading-snug text-[#151515]/75 mt-0.5">
-                              {item.problemText}
-                            </p>
-                          </div>
-                        )}
-                        {item.outcomeText && (
-                          <div>
-                            <span className="font-mono text-[8px] uppercase tracking-widest text-[#151515]/45 block">
-                              {'// OUTCOME'}
-                            </span>
-                            <p className="font-mono text-[9.5px] uppercase tracking-wider leading-snug text-[#151515]/75 mt-0.5">
-                              {item.outcomeText}
-                            </p>
-                          </div>
-                        )}
+                  {/* Problem & Outcome */}
+                  <div className="pt-3 border-t border-[rgba(21,21,21,0.1)]">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <span className="inline-block px-2 py-0.5 rounded-[2px] bg-[#151515] text-[#F1EEE7] font-mono text-[10px] font-semibold uppercase tracking-[0.18em] mb-1.5">
+                          Problem
+                        </span>
+                        <p className="font-sans text-[13px] leading-[1.5] text-[#151515]/85">
+                          {item.problem}
+                        </p>
                       </div>
-                    )}
+                      <div>
+                        <span className="inline-block px-2 py-0.5 rounded-[2px] bg-[#151515] text-[#F1EEE7] font-mono text-[10px] font-semibold uppercase tracking-[0.18em] mb-1.5">
+                          Outcome
+                        </span>
+                        <p className="font-sans text-[13px] leading-[1.5] text-[#151515]/85">
+                          {item.outcome || item.solution}
+                        </p>
+                      </div>
+                    </div>
                   </div>
                 </motion.div>
               )}
