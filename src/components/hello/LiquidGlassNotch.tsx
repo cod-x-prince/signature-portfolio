@@ -17,6 +17,9 @@ interface LiquidGlassNotchProps {
   refractionScale?: number;
   chromaticSpread?: number;
   srOnlyText?: string;
+  showCenterVignette?: boolean;
+  showTextShadow?: boolean;
+  labelBlendMode?: 'normal' | 'difference';
 }
 
 /**
@@ -119,6 +122,9 @@ export const LiquidGlassNotch: React.FC<LiquidGlassNotchProps> = ({
   refractionScale = 38,
   chromaticSpread = 10,
   srOnlyText,
+  showCenterVignette = true,
+  showTextShadow = true,
+  labelBlendMode = 'normal',
 }) => {
   const rawId = useId();
   const filterId = `liquid-glass-refraction-${rawId.replace(/[^a-zA-Z0-9-_]/g, '')}`;
@@ -241,14 +247,16 @@ export const LiquidGlassNotch: React.FC<LiquidGlassNotchProps> = ({
       />
 
       {/* Layer 3: Subtle optical contrast vignette strictly behind centered label */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 pointer-events-none rounded-full"
-        style={{
-          background:
-            'radial-gradient(ellipse 64% 58% at 50% 50%, rgba(10, 10, 12, 0.42) 0%, rgba(10, 10, 12, 0) 100%)',
-        }}
-      />
+      {showCenterVignette && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none rounded-full"
+          style={{
+            background:
+              'radial-gradient(ellipse 64% 58% at 50% 50%, rgba(10, 10, 12, 0.42) 0%, rgba(10, 10, 12, 0) 100%)',
+          }}
+        />
+      )}
 
       {/* Layer 4: Outer 1px Fresnel specular rim with subtle prismatic grazing dispersion */}
       <div
@@ -265,7 +273,10 @@ export const LiquidGlassNotch: React.FC<LiquidGlassNotchProps> = ({
       />
 
       {/* Layer 5: Interactive HELLO ↔ CLOSE label */}
-      <div className="relative z-10 flex w-full h-full items-center justify-center overflow-hidden">
+      <div
+        className={`relative ${labelBlendMode === 'difference' ? '' : 'z-10 '}flex w-full h-full items-center justify-center overflow-hidden`}
+        style={labelBlendMode === 'difference' ? { mixBlendMode: 'difference' } : undefined}
+      >
         <AnimatePresence mode="wait" initial={false}>
           <motion.span
             key={label}
@@ -274,9 +285,11 @@ export const LiquidGlassNotch: React.FC<LiquidGlassNotchProps> = ({
             exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
             transition={{ duration: shouldReduceMotion ? 0.08 : 0.18, ease: EASE_SHUTTER }}
             className="font-sans text-[11px] sm:text-[11.5px] font-semibold tracking-[0.24em] uppercase text-[#F7F6F2] transition-[letter-spacing] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:tracking-[0.28em]"
-            style={{
-              textShadow: '0 1px 2px rgba(0, 0, 0, 0.55)',
-            }}
+            style={
+              showTextShadow
+                ? { textShadow: '0 1px 2px rgba(0, 0, 0, 0.55)' }
+                : undefined
+            }
           >
             {label}
           </motion.span>

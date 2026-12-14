@@ -35,7 +35,7 @@
       ]
     },
     {
-      "source": "/(showreel\\.mp4|v-poster\\.jpg|v2-poster\\.jpg|v3-poster\\.jpg|v4-poster\\.jpg|v5-poster\\.jpg|v5\\.mp4|favicon\\.svg)",
+      "source": "/(showreel\\.mp4|v-poster\\.jpg|v2-poster\\.jpg|v3-poster\\.jpg|favicon\\.svg)",
       "headers": [
         {
           "key": "Cache-Control",

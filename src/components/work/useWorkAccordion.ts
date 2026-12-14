@@ -34,9 +34,9 @@ export interface UseWorkAccordionOptions {
   shouldKeepOpenOnLeave?: () => boolean;
 }
 
-const FIRST_HOVER_INTENT_MS = 70; // Brief intent filter for initial entry from rest
-const CONTAINER_LEAVE_GRACE_MS = 100; // Grace window before returning to equal resting widths
-const MEDIA_UNMOUNT_DELAY_MS = 750; // Allows 700ms column width collapse to complete before video DOM teardown
+const FIRST_HOVER_INTENT_MS = 25; // Brief intent filter for initial entry from rest
+const CONTAINER_LEAVE_GRACE_MS = 40; // Grace window before returning to equal resting widths
+const MEDIA_UNMOUNT_DELAY_MS = 480; // Allows 450ms column width collapse to complete before video DOM teardown
 
 export function useWorkAccordion(
   itemCount: number = 5,
