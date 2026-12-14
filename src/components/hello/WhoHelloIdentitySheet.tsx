@@ -8,6 +8,7 @@ import { EASE_SHUTTER } from '@/lib/intro-state';
 import { normalizeWheelDeltaY } from '@/lib/scroll-utils';
 import { HelloAboutPanel } from './HelloAboutPanel';
 import { LiquidGlassNotch } from './LiquidGlassNotch';
+import { FilmGrainOverlay } from '@/components/shared/FilmGrainOverlay';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // SPECIFICATION CONSTANTS
@@ -811,7 +812,7 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
       >
         {/* ── OFF-WHITE EDITORIAL SHUTTER PANEL (Spec: Exactly 70svh) ── */}
         <div
-          className={`relative w-full h-full overflow-hidden flex flex-col bg-off-white text-text-charcoal ${
+          className={`relative isolate w-full h-full overflow-hidden flex flex-col bg-off-white text-text-charcoal ${
             panelState === 'resting'
               ? 'invisible'
               : 'visible shadow-[0_20px_50px_rgba(0,0,0,0.22)]'
@@ -820,6 +821,7 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
             pointerEvents: panelPointerEvents,
           }}
         >
+          <FilmGrainOverlay surface="light" />
           {/* Accessible Close Trigger for Screen Readers and QA Harness */}
           <button
             type="button"

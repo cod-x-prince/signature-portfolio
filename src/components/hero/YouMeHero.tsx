@@ -130,7 +130,7 @@ export const YouMeHero: React.FC<YouMeHeroProps> = ({
             <PatternWaves
               preset="silk"
               color="#ffffff"
-              backgroundColor="#000000"
+              backgroundColor="#09090C"
               fade="edges"
               interactive
               cursorSize={50}

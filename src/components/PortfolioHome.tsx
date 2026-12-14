@@ -21,7 +21,7 @@ export const PortfolioHome: React.FC<PortfolioHomeProps> = ({
   isHandoffComplete = true,
 }) => {
   return (
-    <div className="relative w-full min-h-screen bg-[#000000] text-[#F1EEE7] selection:bg-[#F1EEE7] selection:text-[#151515]">
+    <div className="relative w-full min-h-screen bg-[#09090C] text-[#FAF9F6] selection:bg-[#FAF9F6] selection:text-[#151515]">
       {/* ── GLOBAL NAVIGATION SYSTEMS ── */}
       {/* Desktop Authoritative Right-Rail Navigation (lg:flex) */}
       <EditorialLineNavigation isHandoffComplete={isHandoffComplete} />
@@ -30,7 +30,7 @@ export const PortfolioHome: React.FC<PortfolioHomeProps> = ({
       <section
         id="hero-you-me"
         aria-label="The YOU × ME Creative Partnership Hero"
-        className="relative w-full bg-[#000000] overflow-clip"
+        className="relative w-full bg-[#09090C] overflow-clip"
       >
         <div id="intro" className="absolute top-0 left-0 pointer-events-none" />
 
@@ -42,8 +42,8 @@ export const PortfolioHome: React.FC<PortfolioHomeProps> = ({
           />
         </div>
 
-        <SectionTransition variant="hero" surfaceClassName="bg-[#000000]">
-          <div className="relative w-full min-h-[100dvh] lg:h-[100svh] lg:min-h-[620px] flex flex-col justify-between bg-[#000000]">
+        <SectionTransition variant="hero" surfaceClassName="bg-[#09090C]">
+          <div className="relative w-full min-h-[100dvh] lg:h-[100svh] lg:min-h-[620px] flex flex-col justify-between bg-[#09090C]">
             <YouMeHero isHandoffComplete={isHandoffComplete} />
 
             {/* Smooth Editorial Action Anchor */}
@@ -69,12 +69,12 @@ export const PortfolioHome: React.FC<PortfolioHomeProps> = ({
       </section>
 
       {/* ── SECTION 2: SELECTED EDITORIAL WORK (GENERATION 3) ── */}
-      <SectionTransition variant="curtain" surfaceClassName="bg-[#F1EEE7] relative z-20">
+      <SectionTransition variant="curtain" surfaceClassName="bg-[#FAF9F6] relative z-20">
         <WorkSection />
       </SectionTransition>
 
       {/* ── SECTION 3: VERIFIED PROOF & HOW I WORK (FLOWING MENU STAGE) ── */}
-      <div className="bg-[#111111] relative z-30">
+      <div className="bg-[#09090C] relative z-30">
         <VerifiedProofSection />
       </div>
 

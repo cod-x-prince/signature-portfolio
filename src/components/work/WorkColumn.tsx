@@ -60,7 +60,7 @@ export const WorkColumn: React.FC<WorkColumnProps> = ({
       className={`group/col relative h-full flex flex-col min-w-0 overflow-hidden cursor-pointer outline-none border-r border-[rgba(21,21,21,0.16)] last:border-r-0 focus-visible:ring-inset focus-visible:ring-1 focus-visible:ring-[#151515] ${
         isActive
           ? "z-10 bg-[#FFFFFF] shadow-[0_12px_40px_rgba(0,0,0,0.06),inset_0_0_0_1px_rgba(21,21,21,0.14)]"
-          : "bg-[#F1EEE7] hover:bg-[#EAE6DD]/70"
+          : "bg-transparent hover:bg-[#F2F0EB]/60"
       }`}
       style={{
         flexGrow: flexValue,

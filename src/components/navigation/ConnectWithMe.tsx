@@ -10,6 +10,7 @@ import { siteConfig } from '@/content/site';
 import { LiquidGlassNotch } from '@/components/hello/LiquidGlassNotch';
 import { BracedTwistLabel } from './BracedTwistLabel';
 import { notifyConnectState } from './useConnectState';
+import { FilmGrainOverlay } from '@/components/shared/FilmGrainOverlay';
 
 const CONNECT_WORD = 'CONNECT';
 const CONNECT_LETTERS = CONNECT_WORD.split('');
@@ -388,7 +389,7 @@ export const ConnectWithMe: React.FC<ConnectWithMeProps> = ({
           tabIndex={tabIndex}
           aria-haspopup="dialog"
           aria-expanded={isOpen}
-          className="rounded-full border border-[rgba(247,246,242,0.18)] bg-[#181818] px-5 py-2 font-sans text-xs uppercase tracking-widest text-[#F1EEE7] hover:border-[#F1EEE7]/60 hover:bg-[#1F1F1F] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F1EEE7]"
+          className="rounded-full border border-[rgba(250,249,246,0.18)] bg-[#09090C] px-5 py-2 font-sans text-xs uppercase tracking-widest text-[#FAF9F6] hover:border-[#FAF9F6]/60 hover:bg-[#14141B] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FAF9F6]"
         >
           Connect With Me
         </button>
@@ -421,8 +422,9 @@ export const ConnectWithMe: React.FC<ConnectWithMeProps> = ({
                     duration: shouldReduceMotion ? 0.35 : DRAWER_DURATION_SEC,
                     ease: EASE_SHUTTER,
                   }}
-                  className="relative z-10 w-full bg-[#111111] border-t border-white/15 text-[#F1EEE7] overflow-visible"
+                  className="relative z-10 w-full bg-[#09090C] border-t border-white/15 text-[#FAF9F6] overflow-visible"
                 >
+                  <FilmGrainOverlay surface="dark" />
                   {/* Top-Centered Liquid Glass CLOSE Pill (slides in from bottom and returns to bottom) */}
                   <div
                     className="absolute left-1/2 -translate-x-1/2 z-20 pointer-events-auto"
@@ -483,7 +485,7 @@ export const ConnectWithMe: React.FC<ConnectWithMeProps> = ({
                         ? { minHeight: `${Math.min(footerHeight, 420)}px` }
                         : undefined
                     }
-                    className="w-full max-h-[calc(100dvh-76px)] overflow-y-auto overscroll-contain px-5 sm:px-8 lg:px-12 py-6 sm:py-7 flex flex-col justify-center"
+                    className="relative z-10 w-full max-h-[calc(100dvh-76px)] overflow-y-auto overscroll-contain px-5 sm:px-8 lg:px-12 py-6 sm:py-7 flex flex-col justify-center"
                   >
                     <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
                       {/* Left: Full-width fitted CONNECT wordmark with symmetric center-outward reveal */}
