@@ -24,7 +24,7 @@ const {
   ogType = 'website',
   jsonLd,
 } = Astro.props;
-const siteUrl = Astro.site ?? new URL('https://parmbeersingh.vercel.app');
+const siteUrl = Astro.site ?? new URL('https://parmbeer.cv');
 const canonicalUrl = new URL(canonicalPath ?? Astro.url.pathname, siteUrl).toString();
 const posterUrl = new URL(image, siteUrl).toString();
 const videoUrl = video ? new URL(video, siteUrl).toString() : undefined;

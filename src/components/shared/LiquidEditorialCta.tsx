@@ -12,6 +12,8 @@ interface LiquidEditorialCtaProps {
   surface?: 'dark' | 'light';
   compact?: boolean;
   tabIndex?: number;
+  testId?: string;
+  srContext?: string;
 }
 
 /**
@@ -89,6 +91,8 @@ export const LiquidEditorialCta: React.FC<LiquidEditorialCtaProps> = ({
   surface = 'dark',
   compact = false,
   tabIndex,
+  testId,
+  srContext = 'opens booking page in a new window',
 }) => {
   const rawId = useId();
   const clipId = `liquid-wave-clip-${rawId.replace(/[^a-zA-Z0-9-_]/g, '')}`;
@@ -234,6 +238,7 @@ export const LiquidEditorialCta: React.FC<LiquidEditorialCtaProps> = ({
 
       <a
         ref={buttonRef}
+        data-testid={testId}
         href={href}
         target="_blank"
         rel="noopener noreferrer"
@@ -296,7 +301,7 @@ export const LiquidEditorialCta: React.FC<LiquidEditorialCtaProps> = ({
 
         {/* Screen Reader Accessible Foreground Label */}
         <span className="sr-only">
-          {label} (opens booking page in a new window)
+          {label} ({srContext})
         </span>
       </a>
     </div>

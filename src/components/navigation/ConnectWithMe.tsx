@@ -328,7 +328,7 @@ export const ConnectWithMe: React.FC<ConnectWithMeProps> = ({
 
     const subject = encodeURIComponent(`Project Inquiry: ${inquiryName}`);
     const body = encodeURIComponent(
-      `Name: ${inquiryName}\nEmail: ${inquiryEmail}\n\nProject Overview:\n${inquiryMessage}\n\nSent from parmbeeredits.com inquiry modal.`
+      `Name: ${inquiryName}\nEmail: ${inquiryEmail}\n\nProject Overview:\n${inquiryMessage}\n\nSent from parmbeer.cv inquiry modal.`
     );
     window.location.href = `mailto:${siteConfig.contactEmail}?subject=${subject}&body=${body}`;
 

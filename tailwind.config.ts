@@ -21,7 +21,7 @@ const config: Config = {
         display: ['var(--font-display)', '"Clash Display"', 'sans-serif'],
         serif: ['var(--font-serif)', '"Playfair Display"', 'serif'],
         sans: ['var(--font-sans)', '"Satoshi"', 'system-ui', '-apple-system', 'sans-serif'],
-        mono: ['monospace'],
+        mono: ['var(--font-sans)', '"Satoshi"', 'system-ui', '-apple-system', 'sans-serif'],
       },
     },
   },

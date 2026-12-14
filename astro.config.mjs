@@ -4,7 +4,7 @@ import path from 'path';
 
 export default defineConfig({
   output: 'static',
-  site: 'https://parmbeersingh.vercel.app',
+  site: 'https://parmbeer.cv',
   integrations: [react()],
   vite: {
     resolve: {

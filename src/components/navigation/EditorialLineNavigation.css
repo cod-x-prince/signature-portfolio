@@ -49,7 +49,7 @@
 /* Square braces covering each nav item */
 .editorial-nav-brace {
   display: inline-block;
-  font-family: var(--font-mono, monospace);
+  font-family: var(--font-sans, 'Satoshi', sans-serif);
   font-size: clamp(15px, 1.2vw, 18px);
   font-weight: 500;
   line-height: 1;
@@ -250,7 +250,7 @@
 .editorial-line-nav-mobile {
   --nav-silver: rgba(232, 236, 242, 0.86);
   --nav-silver-bright: #ffffff;
-  font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  font-family: var(--font-sans, 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif);
 }
 
 .editorial-nav-list-mobile {

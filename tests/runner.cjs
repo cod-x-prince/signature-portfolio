@@ -193,7 +193,7 @@ async function runTestSuite() {
     const securityHeadersOk =
       Boolean(cspHeader.includes("object-src 'none'")) &&
       responseHeaders['x-content-type-options'] === 'nosniff' &&
-      responseHeaders['x-frame-options'] === 'SAMEORIGIN';
+      responseHeaders['x-frame-options'] === 'DENY';
 
     const results = [{ name: 'HTTP Security & CSP Headers', passed: securityHeadersOk }];
     console.log(`  -> Security Headers: ${securityHeadersOk ? 'PASSED ✓' : 'FAILED ✗'}`);

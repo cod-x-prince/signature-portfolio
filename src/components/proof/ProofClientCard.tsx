@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { animate, useInView, useMotionValue } from 'framer-motion';
 import { clientProofProfiles, type ClientProofProfile } from '@/content/results';
+import { LiquidEditorialCta } from '@/components/shared/LiquidEditorialCta';
 
 function parseStatViews(statValue: string): number {
   const cleaned = statValue.replace(/[,+]/g, '').trim().toUpperCase();
@@ -319,17 +320,15 @@ const ProofCardBody: React.FC<ProofCardBodyProps> = ({
       </div>
 
       <div className="flex flex-wrap items-center gap-4">
-        <a
-          data-testid={isActive ? 'proof-active-reel-link' : undefined}
+        <LiquidEditorialCta
+          testId={isActive ? 'proof-active-reel-link' : undefined}
+          label="Watch on Instagram"
           href={profile.reelUrl}
-          target="_blank"
-          rel="noopener noreferrer"
+          surface="dark"
+          compact={true}
           tabIndex={isActive ? 0 : -1}
-          className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-[#F1EEE7] text-[#111111] font-sans font-semibold text-xs sm:text-sm tracking-tight hover:bg-[#FF8B4D] hover:text-[#111111] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF8B4D]"
-        >
-          <span>Watch on Instagram</span>
-          <span aria-hidden="true">↗</span>
-        </a>
+          srContext="opens Instagram Reel in a new window"
+        />
       </div>
     </>
   );
