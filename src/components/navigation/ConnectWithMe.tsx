@@ -618,7 +618,7 @@ export const ConnectWithMe: React.FC<ConnectWithMeProps> = ({
                                 autoComplete="email"
                                 value={inquiryEmail}
                                 onChange={(e) => setInquiryEmail(e.target.value)}
-                                placeholder="you@example.com"
+                                placeholder="contact@parmbeer.cv"
                                 className="w-full px-3.5 py-2 rounded-md bg-black/50 border border-white/15 text-[#F1EEE7] placeholder-white/30 focus:outline-none focus:border-white/45 font-sans text-sm"
                               />
                             </div>
