@@ -103,12 +103,20 @@ export const YouMeIntersectionMobile: React.FC<YouMeIntersectionMobileProps> = (
             />
           </clipPath>
 
-          {/* Matte near-black charcoal lens base */}
-          <radialGradient id="lensMobileBaseGradient" cx="50%" cy="50%" r="65%">
-            <stop offset="0%" stopColor="#191817" stopOpacity="0.99" />
-            <stop offset="70%" stopColor="#171614" stopOpacity="0.98" />
-            <stop offset="100%" stopColor="#131211" stopOpacity="1" />
+          {/* Deep trust-blue lens base (sapphire/cobalt) */}
+          <radialGradient id="lensMobileBaseGradient" cx="50%" cy="50%" r="70%">
+            <stop offset="0%" stopColor="#0E2A5C" stopOpacity="0.98" />
+            <stop offset="65%" stopColor="#0A1F47" stopOpacity="0.98" />
+            <stop offset="100%" stopColor="#06132E" stopOpacity="1" />
           </radialGradient>
+
+          <filter id="mobileIntersectionEdgeGlow" x="-25%" y="-25%" width="150%" height="150%">
+            <feGaussianBlur stdDeviation="8" result="blurOuter" />
+            <feMerge>
+              <feMergeNode in="blurOuter" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
 
           {/* Synchronous hardware-accelerated clips for mobile lens */}
           <clipPath id="mobileCircle1Clip">
@@ -860,7 +868,7 @@ export const YouMeIntersectionMobile: React.FC<YouMeIntersectionMobileProps> = (
         {/* ══════════════════════════════════════════════════════════════════ */}
         <g id="mobile-intersection-group" clipPath="url(#mobileCircle1Clip)">
           <g clipPath="url(#mobileCircle2Clip)">
-            {/* Charcoal Base */}
+            {/* Trust Blue Base */}
             <rect
               x={0}
               y={0}
@@ -869,15 +877,115 @@ export const YouMeIntersectionMobile: React.FC<YouMeIntersectionMobileProps> = (
               fill="url(#lensMobileBaseGradient)"
             />
 
-            {/* Architectural Boundary Arcs: delicate low-contrast muted bronze */}
+            {/* Immediate Emerging Edge Glow ONLY along intersecting lens edges */}
+            <motion.circle
+              data-testid="mobile-intersection-glow"
+              cx={c1Apart}
+              cy={cy}
+              r={r}
+              fill="none"
+              stroke="#60A5FA"
+              strokeWidth="6"
+              filter="url(#mobileIntersectionEdgeGlow)"
+              initial={{ cx: c1Apart, opacity: 0 }}
+              animate={
+                phase === 'reduced'
+                  ? { cx: c1Converged, opacity: 0.78, transition: { duration: 0 } }
+                  : phase === 'forward'
+                  ? {
+                      cx: [c1Apart, c1Apart, c1Converged, c1Converged],
+                      opacity: [0, 0, 0.92, 0.78, 0.78],
+                      transition: {
+                        duration: FORWARD_DURATION,
+                        cx: {
+                          duration: FORWARD_DURATION,
+                          times: [0, 5.80 / FORWARD_DURATION, 6.95 / FORWARD_DURATION, 1],
+                          ease: ['linear', [0.16, 1, 0.3, 1], 'linear'],
+                        },
+                        opacity: {
+                          duration: FORWARD_DURATION,
+                          times: [
+                            0,
+                            5.75 / FORWARD_DURATION,
+                            5.85 / FORWARD_DURATION,
+                            6.95 / FORWARD_DURATION,
+                            1,
+                          ],
+                          ease: ['linear', [0.16, 1, 0.3, 1], 'easeOut', 'linear'],
+                        },
+                      },
+                    }
+                  : phase === 'resetting'
+                  ? {
+                      cx: c1Apart,
+                      opacity: 0,
+                      transition: {
+                        cx: { duration: 0.80, delay: 0.10, ease: [0.16, 1, 0.3, 1] },
+                        opacity: { duration: 0.50, ease: 'easeOut' },
+                      },
+                    }
+                  : { cx: c1Apart, opacity: 0 }
+              }
+            />
+
+            <motion.circle
+              cx={c2Apart}
+              cy={cy}
+              r={r}
+              fill="none"
+              stroke="#60A5FA"
+              strokeWidth="6"
+              filter="url(#mobileIntersectionEdgeGlow)"
+              initial={{ cx: c2Apart, opacity: 0 }}
+              animate={
+                phase === 'reduced'
+                  ? { cx: c2Converged, opacity: 0.78, transition: { duration: 0 } }
+                  : phase === 'forward'
+                  ? {
+                      cx: [c2Apart, c2Apart, c2Converged, c2Converged],
+                      opacity: [0, 0, 0.92, 0.78, 0.78],
+                      transition: {
+                        duration: FORWARD_DURATION,
+                        cx: {
+                          duration: FORWARD_DURATION,
+                          times: [0, 5.80 / FORWARD_DURATION, 6.95 / FORWARD_DURATION, 1],
+                          ease: ['linear', [0.16, 1, 0.3, 1], 'linear'],
+                        },
+                        opacity: {
+                          duration: FORWARD_DURATION,
+                          times: [
+                            0,
+                            5.75 / FORWARD_DURATION,
+                            5.85 / FORWARD_DURATION,
+                            6.95 / FORWARD_DURATION,
+                            1,
+                          ],
+                          ease: ['linear', [0.16, 1, 0.3, 1], 'easeOut', 'linear'],
+                        },
+                      },
+                    }
+                  : phase === 'resetting'
+                  ? {
+                      cx: c2Apart,
+                      opacity: 0,
+                      transition: {
+                        cx: { duration: 0.80, delay: 0.10, ease: [0.16, 1, 0.3, 1] },
+                        opacity: { duration: 0.50, ease: 'easeOut' },
+                      },
+                    }
+                  : { cx: c2Apart, opacity: 0 }
+              }
+            />
+
+            {/* Architectural Boundary Arcs: luminous trust-blue accent */}
             <motion.circle
               cx={c1Apart}
               cy={cy}
               r={r}
               fill="none"
-              stroke="#756347"
-              strokeWidth="1.0"
-              strokeOpacity="0.45"
+              stroke="#93C5FD"
+              strokeWidth="1.2"
+              strokeOpacity="0.55"
               initial={{ cx: c1Apart }}
               animate={
                 phase === 'reduced'
@@ -909,9 +1017,9 @@ export const YouMeIntersectionMobile: React.FC<YouMeIntersectionMobileProps> = (
               cy={cy}
               r={r}
               fill="none"
-              stroke="#756347"
-              strokeWidth="1.0"
-              strokeOpacity="0.45"
+              stroke="#93C5FD"
+              strokeWidth="1.2"
+              strokeOpacity="0.55"
               initial={{ cx: c2Apart }}
               animate={
                 phase === 'reduced'

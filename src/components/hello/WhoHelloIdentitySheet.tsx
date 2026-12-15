@@ -86,6 +86,7 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
   const holdTimerRef      = useRef<ReturnType<typeof setTimeout> | null>(null);
   const manualGuardRef    = useRef<boolean>(false);   // Prevents auto re-trigger after manual close
   const prevHandoffRef    = useRef<boolean>(false);
+  const hasSettledInitialCloseRef = useRef<boolean>(false);
 
   // Scrollable Bento container & gesture tracking refs (Spec Parts 4, 5, 6)
   const scrollContainerRef      = useRef<HTMLDivElement>(null);
@@ -147,10 +148,17 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
   useEffect(() => {
     if (typeof window !== 'undefined') {
       window.dispatchEvent(
-        new CustomEvent('who-sheet-state-change', { detail: { isOpen } })
+        new CustomEvent('who-sheet-state-change', {
+          detail: {
+            isOpen,
+            panelState,
+            isActive: panelState !== 'resting',
+            hasInitialSettled: hasSettledInitialCloseRef.current,
+          },
+        })
       );
     }
-  }, [isOpen]);
+  }, [isOpen, panelState]);
 
   // ─── DECLARATIVE SHUTTER COMPLETION HANDLER ──────────────────────────────
   const handleShutterAnimationComplete = useCallback(
@@ -180,6 +188,12 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
         }
       } else if (def.y === '-100%') {
         if (currentState === 'auto-exiting' || currentState === 'manually-exiting') {
+          if (!hasSettledInitialCloseRef.current) {
+            hasSettledInitialCloseRef.current = true;
+            if (typeof window !== 'undefined') {
+              window.dispatchEvent(new CustomEvent('who-sheet-initial-settled'));
+            }
+          }
           setPanelState('resting');
         }
       }
@@ -270,11 +284,19 @@ export const WhoHelloIdentitySheet: React.FC<WhoHelloIdentitySheetProps> = ({
     const wasComplete = prevHandoffRef.current;
     prevHandoffRef.current = Boolean(isHandoffComplete);
 
-    if (!wasComplete && isHandoffComplete && autoOpenOnHandoff && !manualGuardRef.current) {
-      const timer = setTimeout(() => {
-        runAutoSequence();
-      }, 300);
-      return () => clearTimeout(timer);
+    if (!wasComplete && isHandoffComplete) {
+      if (autoOpenOnHandoff && !manualGuardRef.current) {
+        const timer = setTimeout(() => {
+          runAutoSequence();
+        }, 300);
+        return () => clearTimeout(timer);
+      }
+      if (!autoOpenOnHandoff && !hasSettledInitialCloseRef.current) {
+        hasSettledInitialCloseRef.current = true;
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('who-sheet-initial-settled'));
+        }
+      }
     }
   }, [isHandoffComplete, autoOpenOnHandoff, runAutoSequence]);
 
