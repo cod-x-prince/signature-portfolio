@@ -173,7 +173,7 @@ export const siteConfig = {
     'When you press "stop recording," you shouldn\'t have to think about what happens next.',
 
   // Real contact credentials
-  contactEmail: "parmbeeredits@gmail.com",
+  contactEmail: "contact@parmbeer.cv",
   bookingUrl: "https://cal.com/parmbeer-edits",
   instagramUrl: "https://instagram.com/parmbeer.creates",
   whatsappNumber: "919906075890",
