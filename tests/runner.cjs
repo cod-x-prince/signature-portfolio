@@ -398,13 +398,27 @@ async function runTestSuite() {
             const s = document.querySelector('#hello-identity-sheet');
             return s && s.getAttribute('data-panel-state') === 'resting';
           },
-          { timeout: 5000 }
+          { timeout: 7000 }
         )
         .catch(() => {});
     }
 
     await page.click('#hello-open-trigger');
-    await sleep(1100);
+    await page
+      .waitForFunction(
+        () => {
+          const trigger = document.querySelector('#hello-open-trigger');
+          const sheet = document.querySelector('#hello-identity-sheet');
+          return Boolean(
+            trigger &&
+              trigger.getAttribute('aria-expanded') === 'true' &&
+              sheet &&
+              sheet.getAttribute('data-panel-state') === 'manually-open'
+          );
+        },
+        { timeout: 3500 }
+      )
+      .catch(() => {});
 
     const helloOpenState = await page.evaluate(() => {
       const sheet = document.querySelector('#hello-identity-sheet');
@@ -501,7 +515,15 @@ async function runTestSuite() {
         v.currentTime = 2;
       }
     });
-    await sleep(400);
+    await page
+      .waitForFunction(
+        () => {
+          const v = document.querySelector('#work video');
+          return Boolean(v && v.currentTime >= 1.5);
+        },
+        { timeout: 5000 }
+      )
+      .catch(() => {});
     const workVideoState = await page.evaluate(() => {
       const v = document.querySelector('#work video');
       const src = v ? v.getAttribute('src') || '' : '';

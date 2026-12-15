@@ -10,6 +10,12 @@ const LETTERS = WORDMARK.split('');
 const CENTER_INDEX = (LETTERS.length - 1) / 2;
 const PROBE_FONT_SIZE_PX = 100;
 
+function getWordmarkPairKerning(index: number): string | undefined {
+  if (index === 1) return '-0.025em'; // P -> A
+  if (index === 2) return '-0.012em'; // A -> R
+  return undefined;
+}
+
 interface FooterLetterProps {
   char: string;
   index: number;
@@ -44,14 +50,26 @@ const FooterLetter: React.FC<FooterLetterProps> = ({
 
   if (reduceMotion) {
     return (
-      <span className="inline-flex items-center justify-center overflow-hidden leading-[0.94] py-[0.03em]">
+      <span
+        style={{
+          marginLeft: getWordmarkPairKerning(index),
+          clipPath: 'inset(0 -0.15em)',
+        }}
+        className="inline-flex items-center justify-center leading-[0.94] py-[0.03em] lg:py-0"
+      >
         <span className="inline-block leading-[0.94]">{char}</span>
       </span>
     );
   }
 
   return (
-    <span className="inline-flex items-center justify-center overflow-hidden leading-[0.94] py-[0.03em]">
+    <span
+      style={{
+        marginLeft: getWordmarkPairKerning(index),
+        clipPath: 'inset(0 -0.15em)',
+      }}
+      className="inline-flex items-center justify-center leading-[0.94] py-[0.03em] lg:py-0"
+    >
       <motion.span
         style={{ y }}
         className="inline-block leading-[0.94] will-change-transform"
@@ -68,23 +86,24 @@ const FooterLetter: React.FC<FooterLetterProps> = ({
  */
 export const TypographyFooter: React.FC = () => {
   const footerRef = useRef<HTMLElement>(null);
+  const slotRef = useRef<HTMLDivElement>(null);
   const probeRef = useRef<HTMLSpanElement>(null);
   const [fittedFontSizePx, setFittedFontSizePx] = useState<number | null>(null);
   const reduceMotion = useReducedMotion() ?? false;
 
-  // Measure tight-tracked Clash Display wordmark width at 100px so PARMBEER fills the full viewport width
+  // Measure tight-tracked Clash Display wordmark width at 100px so PARMBEER fills the slot cleanly without edge clipping
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
 
     const measureAndFit = () => {
-      const container = footerRef.current;
+      const container = slotRef.current ?? footerRef.current;
       const probe = probeRef.current;
       if (!container || !probe) return;
 
       const containerWidth = container.clientWidth;
       const probeWidth = probe.getBoundingClientRect().width;
       if (containerWidth > 0 && probeWidth > 0) {
-        const nextSize = ((containerWidth * 0.995) / probeWidth) * PROBE_FONT_SIZE_PX;
+        const nextSize = ((containerWidth * 0.95) / probeWidth) * PROBE_FONT_SIZE_PX;
         setFittedFontSizePx((prev) =>
           prev !== null && Math.abs(prev - nextSize) < 0.25 ? prev : nextSize
         );
@@ -122,7 +141,7 @@ export const TypographyFooter: React.FC = () => {
       id="contact"
       role="contentinfo"
       aria-label="PARMBEER Footer"
-      className="relative z-10 w-full bg-[#09090C] px-0 pt-0 pb-14 lg:pb-3 flex items-center justify-center overflow-x-clip select-none"
+      className="relative z-10 w-full bg-[#09090C] px-4 sm:px-6 lg:px-8 pt-0 pb-14 lg:pb-0 flex items-center justify-center overflow-hidden select-none"
     >
       <FilmGrainOverlay surface="dark" />
       {/* Off-screen measurement probe mirroring tight wordmark layout at 100px */}
@@ -130,16 +149,20 @@ export const TypographyFooter: React.FC = () => {
         ref={probeRef}
         aria-hidden="true"
         style={{ fontSize: `${PROBE_FONT_SIZE_PX}px` }}
-        className="pointer-events-none invisible fixed -top-[9999px] left-0 font-display font-bold leading-[0.94] tracking-[-0.06em] uppercase whitespace-nowrap inline-flex items-baseline"
+        className="pointer-events-none invisible fixed -top-[9999px] left-0 font-display font-bold leading-[0.94] tracking-[-0.032em] uppercase whitespace-nowrap inline-flex items-baseline"
       >
         {LETTERS.map((char, idx) => (
-          <span key={`probe-${char}-${idx}`} className="inline-block leading-[0.94] py-[0.03em]">
+          <span
+            key={`probe-${char}-${idx}`}
+            style={{ marginLeft: getWordmarkPairKerning(idx) }}
+            className="inline-block leading-[0.94] py-[0.03em] lg:py-0"
+          >
             {char}
           </span>
         ))}
       </span>
 
-      <div className="w-full flex items-center justify-center">
+      <div ref={slotRef} className="w-full flex items-center justify-center">
         <div
           aria-label={WORDMARK}
           style={
@@ -147,7 +170,7 @@ export const TypographyFooter: React.FC = () => {
               ? { fontSize: `${fittedFontSizePx.toFixed(2)}px` }
               : undefined
           }
-          className="w-full font-display font-bold text-[clamp(3.8rem,20vw,34rem)] leading-[0.94] tracking-[-0.06em] uppercase text-[#F1EEE7] whitespace-nowrap flex items-center justify-center"
+          className="w-full font-display font-bold text-[clamp(3.8rem,20vw,34rem)] leading-[0.94] tracking-[-0.032em] uppercase text-[#F1EEE7] whitespace-nowrap flex items-center justify-center lg:-mt-[0.10em] lg:-mb-[0.12em]"
         >
           <span className="sr-only">{WORDMARK}</span>
           <span aria-hidden="true" className="inline-flex items-baseline justify-center">

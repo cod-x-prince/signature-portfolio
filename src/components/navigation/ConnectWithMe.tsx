@@ -105,7 +105,7 @@ export const ConnectWithMe: React.FC<ConnectWithMeProps> = ({
         const slotW = slot.clientWidth;
         const probeW = probe.getBoundingClientRect().width;
         if (slotW > 0 && probeW > 0) {
-          const fitted = Math.min(340, (slotW / probeW) * 100);
+          const fitted = Math.min(340, ((slotW * 0.945) / probeW) * 100);
           setConnectFontSizePx((prev) =>
             prev !== null && Math.abs(prev - fitted) < 0.5 ? prev : fitted
           );
@@ -489,16 +489,20 @@ export const ConnectWithMe: React.FC<ConnectWithMeProps> = ({
                   >
                     <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
                       {/* Left: Full-width fitted CONNECT wordmark with symmetric center-outward reveal */}
-                      <div ref={wordSlotRef} className="lg:col-span-7 relative flex items-center overflow-hidden py-2">
+                      <div ref={wordSlotRef} className="lg:col-span-7 relative flex items-center overflow-visible px-2 py-2">
                         {/* Off-screen measurement probe for exact full-width fit */}
                         <span
                           ref={wordProbeRef}
                           aria-hidden="true"
                           style={{ fontSize: '100px' }}
-                          className="pointer-events-none invisible fixed -top-[9999px] left-0 font-display font-bold leading-[0.88] tracking-[-0.045em] uppercase whitespace-nowrap inline-flex items-baseline"
+                          className="pointer-events-none invisible fixed -top-[9999px] left-0 font-display font-bold leading-[0.88] tracking-[-0.032em] uppercase whitespace-nowrap inline-flex items-baseline"
                         >
                           {CONNECT_LETTERS.map((char, idx) => (
-                            <span key={`probe-${char}-${idx}`} className="inline-block leading-[0.88] py-[0.02em]">
+                            <span
+                              key={`probe-${char}-${idx}`}
+                              style={idx === 6 ? { marginLeft: '-0.028em' } : undefined}
+                              className="inline-block leading-[0.88] py-[0.02em]"
+                            >
                               {char}
                             </span>
                           ))}
@@ -512,7 +516,7 @@ export const ConnectWithMe: React.FC<ConnectWithMeProps> = ({
                               ? { fontSize: `${connectFontSizePx.toFixed(2)}px` }
                               : undefined
                           }
-                          className="w-full font-display font-bold text-[clamp(3.6rem,11vw,14rem)] leading-[0.88] tracking-[-0.045em] uppercase text-[#F1EEE7] whitespace-nowrap select-none"
+                          className="w-full font-display font-bold text-[clamp(3.6rem,11vw,14rem)] leading-[0.88] tracking-[-0.032em] uppercase text-[#F1EEE7] whitespace-nowrap select-none"
                         >
                           <span className="sr-only">{CONNECT_WORD}</span>
                           <span aria-hidden="true" className="inline-flex items-baseline">
@@ -521,7 +525,11 @@ export const ConnectWithMe: React.FC<ConnectWithMeProps> = ({
                               return (
                                 <span
                                   key={`${char}-${idx}`}
-                                  className="inline-block overflow-hidden leading-[1.02] py-[0.02em]"
+                                  style={{
+                                    ...(idx === 6 ? { marginLeft: '-0.028em' } : {}),
+                                    clipPath: 'inset(0 -0.15em)',
+                                  }}
+                                  className="inline-block leading-[1.02] py-[0.02em]"
                                 >
                                   <motion.span
                                     initial={shouldReduceMotion ? { y: '0%' } : { y: '-112%' }}
