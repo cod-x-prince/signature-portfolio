@@ -24,7 +24,8 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({ isRead
   const isClient = useIsClient();
   const shouldReduceMotion = useReducedMotion() ?? false;
   const [stage, setStage] = useState<BannerStage>('hidden');
-  const [isWhoSheetOpen, setIsWhoSheetOpen] = useState(false);
+  const [isWhoSheetActive, setIsWhoSheetActive] = useState(false);
+  const [hasHelloSettled, setHasHelloSettled] = useState(false);
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -36,17 +37,34 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({ isRead
   useEffect(() => {
     if (!isClient) return;
     const handleWhoSheetChange = (e: Event) => {
-      const customEvent = e as CustomEvent<{ isOpen: boolean }>;
-      if (customEvent.detail && typeof customEvent.detail.isOpen === 'boolean') {
-        setIsWhoSheetOpen(customEvent.detail.isOpen);
+      const customEvent = e as CustomEvent<{
+        isOpen?: boolean;
+        isActive?: boolean;
+        hasInitialSettled?: boolean;
+      }>;
+      if (!customEvent.detail) return;
+      const active =
+        typeof customEvent.detail.isActive === 'boolean'
+          ? customEvent.detail.isActive
+          : Boolean(customEvent.detail.isOpen);
+      setIsWhoSheetActive(active);
+      if (customEvent.detail.hasInitialSettled) {
+        setHasHelloSettled(true);
       }
     };
+    const handleInitialSettled = () => {
+      setHasHelloSettled(true);
+    };
     window.addEventListener('who-sheet-state-change', handleWhoSheetChange);
-    return () => window.removeEventListener('who-sheet-state-change', handleWhoSheetChange);
+    window.addEventListener('who-sheet-initial-settled', handleInitialSettled);
+    return () => {
+      window.removeEventListener('who-sheet-state-change', handleWhoSheetChange);
+      window.removeEventListener('who-sheet-initial-settled', handleInitialSettled);
+    };
   }, [isClient]);
 
   useEffect(() => {
-    if (!isClient || !isReady) return;
+    if (!isClient || !isReady || !hasHelloSettled || isWhoSheetActive) return;
 
     const consent = getConsentStatus();
     const leadSubmitted = getCookie(LEAD_SUBMITTED_COOKIE_NAME) === '1';
@@ -64,10 +82,10 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({ isRead
       } else {
         setStage('consent');
       }
-    }, 900);
+    }, 400);
 
     return () => clearTimeout(timer);
-  }, [isClient, isReady]);
+  }, [isClient, isReady, hasHelloSettled, isWhoSheetActive]);
 
   const handleAcceptCookies = () => {
     setCookie(CONSENT_COOKIE_NAME, 'accepted', 180);
@@ -151,7 +169,7 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({ isRead
   };
 
   useEffect(() => {
-    if (!isClient || stage === 'hidden' || isWhoSheetOpen) return;
+    if (!isClient || stage === 'hidden' || isWhoSheetActive) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         if (stage === 'consent') {
@@ -169,9 +187,9 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({ isRead
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isClient, stage, isWhoSheetOpen]);
+  }, [isClient, stage, isWhoSheetActive]);
 
-  const shouldShow = stage !== 'hidden' && !isWhoSheetOpen;
+  const shouldShow = stage !== 'hidden' && !isWhoSheetActive;
   const tapAnim = shouldReduceMotion ? undefined : { scale: 0.97 };
   const hoverAnim = shouldReduceMotion ? undefined : { scale: 1.015 };
   const stageTransition = {
