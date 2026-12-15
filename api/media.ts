@@ -6,8 +6,8 @@ import {
   normalizeMediaKey,
   resolveMediaSigningSecret,
   verifySignedMediaToken,
-} from './_lib/media-security';
-import { resolveMediaStream } from './_lib/media-storage';
+} from './_lib/media-security.js';
+import { resolveMediaStream } from './_lib/media-storage.js';
 
 type ApiRequest = IncomingMessage & {
   query?: Record<string, string | string[] | undefined>;

@@ -6,7 +6,7 @@ import {
   MEDIA_TOKEN_TTL_SECONDS,
   normalizeMediaKey,
   resolveMediaSigningSecret,
-} from './_lib/media-security';
+} from './_lib/media-security.js';
 
 type ApiRequest = IncomingMessage & {
   query?: Record<string, string | string[] | undefined>;
