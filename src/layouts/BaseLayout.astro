@@ -4,6 +4,7 @@ import '@fontsource/playfair-display/latin-400-italic.css';
 import '@fontsource/playfair-display/latin-600.css';
 import '@fontsource/playfair-display/latin-600-italic.css';
 import '../styles/globals.css';
+import Analytics from '@vercel/analytics/astro';
 
 interface Props {
   title?: string;
@@ -64,6 +65,7 @@ const videoUrl = video ? new URL(video, siteUrl).toString() : undefined;
     <link rel="icon" href="/favicon.svg" />
     <title>{title}</title>
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    <Analytics />
   </head>
   <body class="bg-charcoal text-warm-white antialiased font-sans">
     <slot />
