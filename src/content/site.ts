@@ -175,7 +175,7 @@ export const siteConfig = {
   // Real contact credentials
   contactEmail: "contact@parmbeer.cv",
   bookingUrl: "https://cal.com/parmbeer-edits",
-  instagramUrl: "https://instagram.com/parmbeer.creates",
+  instagramUrl: "https://instagram.com/parmbeer.hi",
   whatsappNumber: "919906075890",
   get whatsappUrl(): string {
     const text = encodeURIComponent("Hi Parmbeer, let's talk about content.");

@@ -1,0 +1,53 @@
+# Parmbeer Singh — Brand Kit
+
+- **Brand / Owner:** Parmbeer Singh (`https://parmbeer.cv`)
+- **Primary Positioning:** Short-Form Video Editor for Founders
+- **Aesthetic / Vibe:** Minimalist, high-contrast editorial
+
+## Color Palette
+
+### Dark Surfaces & Ink
+- **Charcoal (Primary Dark Surface):** `#09090C`
+- **Charcoal Soft:** `#111116`
+- **Charcoal Card:** `#16161C`
+- **Pure Black:** `#000000`
+- **Warm White (Primary Light Ink):** `#FAF9F6`
+- **Pure White:** `#FFFFFF`
+- **Dark Hairline:** `rgba(250, 249, 246, 0.14)`
+
+### Light Surfaces & Ink
+- **Off-White (Primary Light Surface):** `#FAF9F6`
+- **Off-White Soft:** `#F2F0EB`
+- **Text Charcoal (Primary Dark Ink):** `#151515`
+- **Light Hairline:** `rgba(21, 21, 21, 0.12)`
+
+### Accents
+- **Warm Orange:** `#FF8B4D`
+- **Coral Red:** `#ff6d63`
+
+## Typography
+
+### Web & Portfolio Fonts
+- **Display:** `Clash Display` (weights 500, 600, 700; tight uppercase tracking `-0.032em`)
+- **Sans / Body:** `Satoshi` (weights 400, 500, 700)
+- **Editorial Serif:** `Playfair Display` (weights 400, 600, normal & italic)
+
+### Motion-Graphics Pairing
+- **Primary Headline:** `Neue Haas Grotesk Bold` (`-35` tracking)
+- **Editorial Accent / Contrast:** `PP Editorial New` (`-20` tracking)
+
+## Tone of Voice
+
+- Natural, simple, direct, and personality-forward.
+- Conversational and founder-to-founder: clear, honest, zero fluff, zero corporate jargon.
+
+## Do's & Don'ts
+
+### Do
+- Use clean typography, sharp monochrome contrast, and generous whitespace.
+- Pair crisp editorial hairlines (`1px` subtle borders) with restrained warm orange (`#FF8B4D`) or coral-red (`#ff6d63`) accents.
+- Keep layouts intentional, structured, and focused on clarity and retention.
+
+### Don't
+- Avoid cluttered layouts, busy gradients, or generic neon/cyberpunk effects.
+- Avoid corporate stock aesthetics, over-decorated UI chrome, or buzzword-heavy copy.
