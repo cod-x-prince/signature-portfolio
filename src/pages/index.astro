@@ -11,15 +11,6 @@ const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
     {
-      '@type': 'Person',
-      name: founderProfile.name,
-      url: siteUrl.toString(),
-      image: abs(founderProfile.portraitUrl),
-      jobTitle: 'Video Editor & Creative Partner for Founders',
-      email: `mailto:${siteConfig.contactEmail}`,
-      sameAs: [siteConfig.instagramUrl, siteConfig.bookingUrl],
-    },
-    {
       '@type': 'ItemList',
       name: 'Selected Work & Films',
       itemListElement: portfolioWork.map((item, idx) => ({
@@ -45,6 +36,11 @@ const jsonLd = {
 };
 ---
 
-<BaseLayout canonicalPath="/" jsonLd={jsonLd}>
+<BaseLayout
+  title="Parmbeer Singh | Short-Form Video Editor for Founders"
+  description="Short-form video editor for founders, CEOs, creators & podcasters. High-retention Reels, Shorts, storytelling edits & ad creatives in DaVinci Resolve & Cavalry."
+  canonicalPath="/"
+  jsonLd={jsonLd}
+>
   <AppEntry client:load />
 </BaseLayout>

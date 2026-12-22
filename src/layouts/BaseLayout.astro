@@ -4,6 +4,7 @@ import '@fontsource/playfair-display/latin-400-italic.css';
 import '@fontsource/playfair-display/latin-600.css';
 import '@fontsource/playfair-display/latin-600-italic.css';
 import '../styles/globals.css';
+import { siteConfig } from '../content/site';
 
 interface Props {
   title?: string;
@@ -16,8 +17,8 @@ interface Props {
 }
 
 const {
-  title = 'Parmbeer ^⁠_⁠^',
-  description = 'Hello, I edit videos for founders, and I treat your content like it is my own.',
+  title = 'Parmbeer Singh | Short-Form Video Editor for Founders',
+  description = 'Short-form video editor for founders, CEOs, creators & podcasters. High-retention Reels, Shorts, storytelling edits & ad creatives in DaVinci Resolve & Cavalry.',
   image = '/v-poster.jpg',
   video,
   canonicalPath,
@@ -28,6 +29,63 @@ const siteUrl = Astro.site ?? new URL('https://parmbeer.cv');
 const canonicalUrl = new URL(canonicalPath ?? Astro.url.pathname, siteUrl).toString();
 const posterUrl = new URL(image, siteUrl).toString();
 const videoUrl = video ? new URL(video, siteUrl).toString() : undefined;
+
+const baseJsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Person',
+      '@id': `${siteUrl.toString()}#person`,
+      name: 'Parmbeer Singh',
+      alternateName: 'Parmbeer Singh — Short-Form Video Editor for Founders',
+      jobTitle: 'Short-Form Video Editor for Founders',
+      description,
+      url: siteUrl.toString(),
+      image: new URL(siteConfig.portraitUrl, siteUrl).toString(),
+      email: `mailto:${siteConfig.contactEmail}`,
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: 'Bengaluru',
+        addressRegion: 'Karnataka',
+        addressCountry: 'IN',
+      },
+      knowsAbout: [
+        'Short-form video editing',
+        'Founder personal brand content',
+        'DaVinci Resolve',
+        'Cavalry',
+        'Podcast clip repurposing',
+        'Performance ad creatives',
+        'Storytelling',
+      ],
+      sameAs: [
+        'https://github.com/cod-x-prince',
+        siteConfig.instagramUrl,
+        'https://contra.com/parmbeer_singh_1vx5f674',
+      ],
+    },
+    {
+      '@type': 'ProfessionalService',
+      '@id': `${siteUrl.toString()}#service`,
+      name: 'Parmbeer Singh — Short-Form Video Editing for Founders',
+      description,
+      url: siteUrl.toString(),
+      email: `mailto:${siteConfig.contactEmail}`,
+      provider: {
+        '@id': `${siteUrl.toString()}#person`,
+      },
+      areaServed: {
+        '@type': 'Place',
+        name: 'Worldwide',
+      },
+      serviceType: [
+        'Short-Form Vertical Video Editing (Instagram Reels, YouTube Shorts, TikTok)',
+        'Talking-Head Videos & Podcast Clip Repurposing',
+        'Storytelling Edits, Performance Ad Creatives & Event Recaps',
+      ],
+    },
+  ],
+};
 ---
 
 <!doctype html>
@@ -64,9 +122,13 @@ const videoUrl = video ? new URL(video, siteUrl).toString() : undefined;
     <link rel="preload" href="/fonts/ClashDisplay-Bold.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" />
     <title>{title}</title>
+    <script type="application/ld+json" set:html={JSON.stringify(baseJsonLd)} />
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>
   <body class="bg-charcoal text-warm-white antialiased font-sans">
     <slot />
+    <script is:inline>
+      document.title = "Parmbeer ^_^";
+    </script>
   </body>
 </html>

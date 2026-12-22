@@ -144,11 +144,14 @@ export const YouMeHero: React.FC<YouMeHeroProps> = ({
         )}
       </div>
 
-      {/* Screen reader semantic narrative summary (WCAG AA Compliance) */}
+      {/* Screen reader & crawler semantic narrative summary (WCAG AA & SEO) */}
       <div className="sr-only">
+        <h1>
+          Parmbeer Singh — Short-Form Video Editor for Founders, CEOs, Coaches, Podcasters &amp; Creators
+        </h1>
         <h2>The YOU × ME Creative Partnership Intersection</h2>
         <p>
-          You bring the expertise. I bring the creative partnership. Together, we build visibility, trust, and sales.
+          I help founders, entrepreneurs, CEOs, coaches, consultants, podcasters, and content creators turn raw footage into high-retention Reels, YouTube Shorts, storytelling edits, and performance ad creatives using DaVinci Resolve and Cavalry.
         </p>
         <section aria-label="What You Bring">
           <h3>YOU</h3>

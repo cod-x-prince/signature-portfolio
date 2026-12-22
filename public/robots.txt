@@ -1,4 +1,41 @@
+User-agent: Googlebot
+Allow: /
+Allow: /llms.txt
+Disallow: /api/
+
+User-agent: Bingbot
+Allow: /
+Allow: /llms.txt
+Disallow: /api/
+
+User-agent: OAI-SearchBot
+Allow: /
+Allow: /llms.txt
+Disallow: /api/
+
+User-agent: GPTBot
+Allow: /
+Allow: /llms.txt
+Disallow: /api/
+
+User-agent: ClaudeBot
+Allow: /
+Allow: /llms.txt
+Disallow: /api/
+
+User-agent: PerplexityBot
+Allow: /
+Allow: /llms.txt
+Disallow: /api/
+
+User-agent: Applebot
+Allow: /
+Allow: /llms.txt
+Disallow: /api/
+
 User-agent: *
 Allow: /
+Allow: /llms.txt
+Disallow: /api/
 
-Sitemap: https://parmbeer.cv/sitemap.xml
+Sitemap: https://parmbeer.cv/sitemap-index.xml
