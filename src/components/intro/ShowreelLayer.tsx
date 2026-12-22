@@ -19,7 +19,8 @@ export interface ShowreelLayerProps {
 export function ShowreelLayer({
   videoRef,
   videoSrc = '/showreel.mp4',
-  posterSrc = '/v-poster.jpg',
+  // Dedicated showreel poster at public/showreel-poster.webp (recommended 1920x1080)
+  posterSrc = '/showreel-poster.webp',
   isMuted = false,
   onCanPlay,
   onLoadedData,
@@ -84,7 +85,7 @@ export function ShowreelLayer({
   return (
     <div
       onContextMenu={(e) => e.preventDefault()}
-      className={`absolute inset-0 w-full h-full flex items-center justify-center overflow-hidden bg-[#111111] ${className}`}
+      className={`absolute inset-0 w-full h-full flex items-center justify-center overflow-hidden bg-[#09090C] ${className}`}
       style={{
         paddingTop: 'env(safe-area-inset-top, 0px)',
         paddingRight: 'env(safe-area-inset-right, 0px)',

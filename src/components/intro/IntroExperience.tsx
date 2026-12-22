@@ -276,7 +276,8 @@ export function IntroExperience({
   const isHandoffUnderlay = introState === 'HANDOFF';
 
   const videoSource = mediaConfig.videoSrc || mediaConfig.videoUrl || '/showreel.mp4';
-  const posterSource = mediaConfig.posterSrc || mediaConfig.posterUrl || '/v-poster.jpg';
+  // Dedicated showreel poster at public/showreel-poster.webp (recommended 1920x1080)
+  const posterSource = mediaConfig.posterSrc || mediaConfig.posterUrl || '/showreel-poster.webp';
 
   return (
     <div
