@@ -79,13 +79,11 @@ export const WorkSection: React.FC = () => {
         {adaptedPortfolioWork.map((item) => (
           <article key={item.id}>
             <h3>{item.title}</h3>
-            <p>{item.subtitle}</p>
-            <p>{item.summary}</p>
+            <p>Client / Goal: {item.subtitle}. {item.problem || item.summary}</p>
             <p>
-              Platform: {item.platform}. Niche: {item.niche}. What I Did: {item.whatIDid}. Result: {item.result}.
+              Process: {item.whatIDid} ({item.platform} · {item.niche}). {item.solution || item.approach}
             </p>
-            {item.problem && <p>Problem: {item.problem}</p>}
-            {item.outcome && <p>Outcome: {item.outcome}</p>}
+            <p>Result: {item.outcome || item.result}</p>
             <img src={item.posterUrl} alt={`${item.title} project poster`} loading="lazy" decoding="async" />
             <a href={item.videoUrl}>Watch {item.title} video</a>
           </article>

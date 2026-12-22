@@ -186,6 +186,13 @@ export const TypographyFooter: React.FC = () => {
           </span>
         </div>
       </div>
+
+      <a
+        href="/faq"
+        className="absolute bottom-3 right-4 sm:right-6 lg:right-8 z-20 font-mono text-[10px] tracking-[0.2em] uppercase text-[#F1EEE7]/40 hover:text-[#F1EEE7]/85 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#F1EEE7]/50 rounded px-1.5 py-0.5"
+      >
+        FAQ
+      </a>
     </footer>
   );
 };

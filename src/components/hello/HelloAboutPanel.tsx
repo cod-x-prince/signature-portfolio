@@ -303,7 +303,7 @@ export const HelloAboutPanel: React.FC<HelloAboutPanelProps> = ({
     >
       {/* Multilingual Greeting Header */}
       <header className="shrink-0 pb-3.5 xl:pb-4 border-b border-line-light">
-        <h1
+        <h2
           id="about-hero-heading"
           aria-label={founderProfile.heroAriaLabel}
           className="w-full"
@@ -317,7 +317,7 @@ export const HelloAboutPanel: React.FC<HelloAboutPanelProps> = ({
             itemsPerWipe={5}
             intervalMs={4800}
           />
-        </h1>
+        </h2>
       </header>
 
       {/* Panoramic 3-Column Stage: Bio/Portrait | Services/Experience | Connect */}
