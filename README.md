@@ -85,7 +85,7 @@ tests/    test runner and test files
 <div align="center">
 
 [![Book a call](https://img.shields.io/badge/Book_a_Call-cal.com-111827?style=flat-square&logo=googlecalendar&logoColor=white)](https://cal.com/parmbeer-edits)
-[![Instagram](https://img.shields.io/badge/Instagram-@parmbeer.creates-E4405F?style=flat-square&logo=instagram&logoColor=white)](https://instagram.com/parmbeer.creates)
+[![Instagram](https://img.shields.io/badge/Instagram-@parmbeer.hi-E4405F?style=flat-square&logo=instagram&logoColor=white)](https://instagram.com/parmbeer.hi)
 [![Email](https://img.shields.io/badge/Email-contact@parmbeer.cv-EA4335?style=flat-square&logo=gmail&logoColor=white)](mailto:contact@parmbeer.cv)
 
 </div>
