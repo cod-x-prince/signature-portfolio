@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { founderProfile, siteConfig, type FounderExperience, type FounderService } from '@/content/site';
 import { EASE_SHUTTER } from '@/lib/intro-state';
 import { LiquidEditorialCta } from '@/components/shared/LiquidEditorialCta';
+import { EmailCopyLink } from '@/components/shared/EmailCopyLink';
 import { MultilingualGreetingWipe } from './MultilingualGreetingWipe';
 
 interface IntroPhraseEffect {
@@ -194,14 +195,23 @@ const AboutContactLinks: React.FC<{ isOpen: boolean; className?: string }> = ({
 
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
         {secondary.map((item) => {
+          if (item.id === 'email') {
+            return (
+              <EmailCopyLink
+                key={item.id}
+                label={item.label}
+                tabIndex={isOpen ? 0 : -1}
+                className="font-mono text-[12.5px] xl:text-[13px] tracking-[0.03em] text-text-charcoal/85 hover:text-text-charcoal underline decoration-text-charcoal/35 hover:decoration-text-charcoal underline-offset-[5px] py-1 transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-text-charcoal focus-visible:outline-offset-[3px] rounded-sm"
+              />
+            );
+          }
           const href = resolveContactHref(item.id);
-          const isMail = href.startsWith('mailto:');
           return (
             <a
               key={item.id}
               href={href}
-              target={isMail ? undefined : '_blank'}
-              rel={isMail ? undefined : 'noopener noreferrer'}
+              target="_blank"
+              rel="noopener noreferrer"
               tabIndex={isOpen ? 0 : -1}
               className="font-mono text-[12.5px] xl:text-[13px] tracking-[0.03em] text-text-charcoal/85 hover:text-text-charcoal underline decoration-text-charcoal/35 hover:decoration-text-charcoal underline-offset-[5px] py-1 transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-text-charcoal focus-visible:outline-offset-[3px] rounded-sm"
             >

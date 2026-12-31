@@ -79,16 +79,24 @@ export default defineConfig({
           codeSplitting: {
             groups: [
               {
+                name: 'react-vendor',
+                test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+                priority: 20,
+              },
+              {
                 name: 'three-examples',
                 test: /node_modules[\\/]three[\\/]examples/,
+                priority: 15,
               },
               {
                 name: 'three-core',
                 test: /node_modules[\\/]three[\\/]/,
+                priority: 10,
               },
               {
                 name: 'framer-motion',
                 test: /node_modules[\\/]framer-motion[\\/]/,
+                priority: 5,
               },
             ],
           },

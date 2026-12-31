@@ -67,7 +67,12 @@ const faqJsonLd = {
       </dl>
 
       <footer class="mt-12 sm:mt-16 flex flex-wrap items-center justify-between gap-4 text-xs font-mono tracking-[0.16em] uppercase text-[#FAF9F6]/50">
-        <a href="mailto:contact@parmbeer.cv" class="hover:text-[#FAF9F6] transition-colors">
+        <a
+          id="faq-email-link"
+          href="mailto:contact@parmbeer.cv"
+          data-copy-email="contact@parmbeer.cv"
+          class="hover:text-[#FAF9F6] transition-colors"
+        >
           contact@parmbeer.cv
         </a>
         <a href="/" class="hover:text-[#FAF9F6] transition-colors">
@@ -76,4 +81,48 @@ const faqJsonLd = {
       </footer>
     </div>
   </main>
+
+  <script is:inline>
+    (function () {
+      const link = document.getElementById('faq-email-link');
+      if (!link) return;
+      const email = link.getAttribute('data-copy-email') || 'contact@parmbeer.cv';
+      const defaultLabel = link.textContent || email;
+      let timerId = null;
+
+      link.addEventListener('click', function (e) {
+        e.preventDefault();
+        if (timerId) clearTimeout(timerId);
+
+        const done = function (copied) {
+          link.textContent = copied ? 'Copied ✓' : email;
+          timerId = setTimeout(function () {
+            link.textContent = defaultLabel;
+          }, 2400);
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(email).then(
+            function () { done(true); },
+            function () { done(false); }
+          );
+          return;
+        }
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = email;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          done(ok);
+        } catch {
+          done(false);
+        }
+      });
+    })();
+  </script>
 </BaseLayout>

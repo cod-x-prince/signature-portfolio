@@ -1,5 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/creatifolio",
+      "destination": "/",
+      "permanent": false
+    }
+  ],
   "functions": {
     "api/media.ts": {
       "includeFiles": "server-media/**"
@@ -49,7 +56,7 @@
       ]
     },
     {
-      "source": "/(v-poster\\.jpg|v2-poster\\.jpg|v3-poster\\.jpg|favicon\\.svg)",
+      "source": "/(v-poster\\.jpg|favicon\\.svg)",
       "headers": [
         {
           "key": "Cache-Control",

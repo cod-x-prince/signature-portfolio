@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { ShortfolioPageContent } from '../components/shortfolio/ShortfolioPageContent';
+import { founderProfile } from '../content/site';
+import { portfolioWork } from '../content/work';
+import { faqItems } from '../content/faq';
+
+const siteUrl = Astro.site ?? new URL('https://parmbeer.cv');
+const abs = (path: string) => new URL(path, siteUrl).toString();
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'ItemList',
+      name: 'Selected Work & Films — Shortfolio',
+      itemListElement: portfolioWork.map((item, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        url: abs('/shortfolio#work'),
+        item: {
+          '@type': 'VideoObject',
+          name: item.title,
+          description: item.summary,
+          thumbnailUrl: abs(item.posterUrl),
+          contentUrl: abs(item.videoUrl),
+          uploadDate: '2026-12-01T00:00:00+05:30',
+          url: abs('/shortfolio#work'),
+          genre: item.niche,
+          creator: {
+            '@type': 'Person',
+            name: founderProfile.name,
+            url: siteUrl.toString(),
+          },
+        },
+      })),
+    },
+    {
+      '@type': 'FAQPage',
+      '@id': `${abs('/shortfolio')}#faq`,
+      mainEntity: faqItems.map((item) => ({
+        '@type': 'Question',
+        name: item.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.answer,
+        },
+      })),
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="Parmbeer Singh — Shortfolio | Short-Form Video Editor for Founders"
+  description="Resume-style portfolio for Parmbeer Singh. Review experience, verified client results, and watermarked Reels & Shorts edits—then book a 20-min call or reach out directly."
+  image="/og-image.jpg"
+  canonicalPath="/shortfolio"
+  overrideTabTitle={false}
+  bodyClass="bg-[#FAF9F6] text-[#151515] antialiased font-sans"
+  jsonLd={jsonLd}
+>
+  <ShortfolioPageContent client:load active={true} />
+</BaseLayout>

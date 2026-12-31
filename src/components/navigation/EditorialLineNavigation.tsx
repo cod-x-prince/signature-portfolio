@@ -70,13 +70,10 @@ export const EditorialLineNavigation: React.FC<EditorialLineNavigationProps> = (
 
     if (el) {
       scrollTo(el, { duration: 1.2 });
-      history.pushState(null, '', `/#${item.sectionId}`);
     } else if (item.sectionId === 'about') {
       window.dispatchEvent(new CustomEvent('open-hello-sheet'));
-      history.pushState(null, '', `/#about`);
     } else if (item.sectionId === 'intro') {
       scrollTo(0, { duration: 1.2 });
-      history.pushState(null, '', `/#intro`);
     }
   };
 

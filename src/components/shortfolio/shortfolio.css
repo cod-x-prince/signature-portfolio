@@ -1,0 +1,88 @@
+/* Shortfolio Highlight & Heading Wipe Animations (universal, ignores OS reduced-motion) */
+.sf-hl-heading__box {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  padding: 0.125rem 0.375rem;
+  margin-inline: -0.375rem;
+}
+
+.sf-hl-heading__sweep {
+  position: absolute;
+  inset: 0;
+  background-color: #151515;
+  transform-origin: left center;
+  transform: scaleX(0);
+  pointer-events: none;
+  will-change: transform;
+  transition: transform 680ms cubic-bezier(0.76, 0, 0.24, 1);
+  transition-delay: var(--sf-hl-delay, 0ms);
+}
+
+.sf-hl-heading__label {
+  position: relative;
+  z-index: 1;
+  color: rgba(21, 21, 21, 0.7);
+  transition: color 380ms ease-out;
+  transition-delay: calc(var(--sf-hl-delay, 0ms) + 100ms);
+}
+
+.sf-hl-heading.is-highlighted .sf-hl-heading__sweep {
+  transform: scaleX(1);
+}
+
+.sf-hl-heading.is-highlighted .sf-hl-heading__label {
+  color: #F1EEE7;
+}
+
+.sf-hl-heading--dark .sf-hl-heading__sweep {
+  background-color: #F1EEE7;
+}
+
+.sf-hl-heading--dark .sf-hl-heading__label {
+  color: rgba(241, 238, 231, 0.68);
+}
+
+.sf-hl-heading--dark.is-highlighted .sf-hl-heading__label {
+  color: #09090C;
+}
+
+.sf-hl-phrase {
+  display: inline;
+  padding: 1px 4px;
+  border-radius: 3px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  background-image: linear-gradient(var(--sf-hl-bg, rgba(21, 21, 21, 0.09)), var(--sf-hl-bg, rgba(21, 21, 21, 0.09)));
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  background-size: 0% 100%;
+  color: #151515;
+  font-weight: 500;
+  transition-property: background-size;
+  transition-duration: 450ms;
+  transition-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+  transition-delay: var(--sf-hl-delay, 0ms);
+}
+
+.sf-hl-phrase.is-highlighted {
+  background-size: 100% 100%;
+}
+
+.sf-hl-underline {
+  display: inline;
+  padding-bottom: 2px;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 1.5px;
+  font-weight: 500;
+  transition-property: background-size;
+  transition-duration: 450ms;
+  transition-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+  transition-delay: var(--sf-hl-delay, 0ms);
+}
+
+.sf-hl-underline.is-highlighted {
+  background-size: 100% 1.5px;
+}

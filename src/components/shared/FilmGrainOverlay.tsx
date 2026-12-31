@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { useReducedMotion } from 'framer-motion';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 interface FilmGrainOverlayProps {
   /** Surface polarity so grain contrast & ambient glow stay balanced on Royal Black vs Royal White. */
