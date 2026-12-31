@@ -46,10 +46,20 @@ function isAllowedOrigin(req: ApiRequest): boolean {
   try {
     const parsed = new URL(rawSource);
     if (ALLOWED_ORIGINS.has(parsed.origin)) return true;
-    return (
-      parsed.protocol === 'http:' &&
+    if (
+      (parsed.protocol === 'http:' || parsed.protocol === 'https:') &&
       (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1')
-    );
+    ) {
+      return true;
+    }
+
+    const reqHost =
+      getHeaderValue(req.headers['x-forwarded-host']) || getHeaderValue(req.headers.host);
+    if (reqHost && parsed.host === reqHost && parsed.protocol === 'https:') {
+      return true;
+    }
+
+    return false;
   } catch {
     return false;
   }

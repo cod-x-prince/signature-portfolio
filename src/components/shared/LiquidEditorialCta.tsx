@@ -9,6 +9,9 @@ interface LiquidEditorialCtaProps {
   className?: string;
   label?: string;
   href?: string;
+  openInNewTab?: boolean;
+  onClick?: () => void;
+  disabled?: boolean;
   surface?: 'dark' | 'light';
   compact?: boolean;
   tabIndex?: number;
@@ -88,6 +91,9 @@ export const LiquidEditorialCta: React.FC<LiquidEditorialCtaProps> = ({
   className = '',
   label = "Let's talk about your content",
   href = siteConfig.bookingUrl,
+  openInNewTab = true,
+  onClick,
+  disabled = false,
   surface = 'dark',
   compact = false,
   tabIndex,
@@ -97,7 +103,7 @@ export const LiquidEditorialCta: React.FC<LiquidEditorialCtaProps> = ({
   const rawId = useId();
   const clipId = `liquid-wave-clip-${rawId.replace(/[^a-zA-Z0-9-_]/g, '')}`;
 
-  const buttonRef = useRef<HTMLAnchorElement>(null);
+  const interactiveRef = useRef<HTMLAnchorElement | HTMLButtonElement | null>(null);
   const pathRef = useRef<SVGPathElement>(null);
   const baseArrowRef = useRef<SVGSVGElement>(null);
   const liquidArrowRef = useRef<SVGSVGElement>(null);
@@ -115,8 +121,8 @@ export const LiquidEditorialCta: React.FC<LiquidEditorialCtaProps> = ({
   }, [prefersReducedMotion]);
 
   const updateVisuals = useCallback((p: number) => {
-    if (!buttonRef.current || !pathRef.current) return;
-    const rect = buttonRef.current.getBoundingClientRect();
+    if (!interactiveRef.current || !pathRef.current) return;
+    const rect = interactiveRef.current.getBoundingClientRect();
     const w = rect.width || 264;
     const h = rect.height || 50;
 
@@ -220,6 +226,67 @@ export const LiquidEditorialCta: React.FC<LiquidEditorialCtaProps> = ({
     };
   }, []);
 
+  const sharedClassName = `${styles.liquidButton} ${
+    surface === 'light' ? styles.liquidButtonLight : ''
+  } ${compact ? styles.liquidButtonCompact : ''} ${className}`;
+
+  const innerContent = (
+    <>
+      {/* Layer 1: Outlined Base */}
+      <div className={styles.baseContent} aria-hidden="true">
+        <span className={styles.label}>{label}</span>
+        <svg
+          ref={baseArrowRef}
+          className={styles.arrow}
+          width="14"
+          height="14"
+          viewBox="0 0 14 14"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M3.5 10.5L10.5 3.5M10.5 3.5H4.5M10.5 3.5V9.5" />
+        </svg>
+      </div>
+
+      {/* Layer 2: Organic Liquid Reveal Layer */}
+      <div
+        className={`${styles.liquidLayer} ${
+          surface === 'light' ? styles.liquidLayerAccent : ''
+        } ${compact ? styles.liquidLayerCompact : ''}`}
+        aria-hidden="true"
+        style={{
+          clipPath: `url(#${clipId})`,
+          WebkitClipPath: `url(#${clipId})`,
+        }}
+      >
+        <span className={styles.labelCharcoal}>{label}</span>
+        <svg
+          ref={liquidArrowRef}
+          className={`${styles.arrow} ${styles.arrowCharcoal}`}
+          width="14"
+          height="14"
+          viewBox="0 0 14 14"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M3.5 10.5L10.5 3.5M10.5 3.5H4.5M10.5 3.5V9.5" />
+        </svg>
+      </div>
+
+      {/* Screen Reader Accessible Foreground Label */}
+      <span className="sr-only">
+        {label}
+        {srContext ? ` (${srContext})` : ''}
+      </span>
+    </>
+  );
+
   return (
     <div className={styles.ctaWrapper}>
       {/* Hidden SVG with dynamic organic clipPath definition */}
@@ -236,74 +303,45 @@ export const LiquidEditorialCta: React.FC<LiquidEditorialCtaProps> = ({
         </defs>
       </svg>
 
-      <a
-        ref={buttonRef}
-        data-testid={testId}
-        href={href}
-        target="_blank"
-        rel="noopener noreferrer"
-        tabIndex={tabIndex}
-        className={`${styles.liquidButton} ${
-          surface === 'light' ? styles.liquidButtonLight : ''
-        } ${compact ? styles.liquidButtonCompact : ''} ${className}`}
-        data-cursor="open"
-        onPointerEnter={handlePointerEnter}
-        onPointerLeave={handlePointerLeave}
-        onFocus={handleFocus}
-        onBlur={handleBlur}
-      >
-        {/* Layer 1: Outlined Base */}
-        <div className={styles.baseContent} aria-hidden="true">
-          <span className={styles.label}>{label}</span>
-          <svg
-            ref={baseArrowRef}
-            className={styles.arrow}
-            width="14"
-            height="14"
-            viewBox="0 0 14 14"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M3.5 10.5L10.5 3.5M10.5 3.5H4.5M10.5 3.5V9.5" />
-          </svg>
-        </div>
-
-        {/* Layer 2: Organic Liquid Reveal Layer */}
-        <div
-          className={`${styles.liquidLayer} ${
-            surface === 'light' ? styles.liquidLayerAccent : ''
-          } ${compact ? styles.liquidLayerCompact : ''}`}
-          aria-hidden="true"
-          style={{
-            clipPath: `url(#${clipId})`,
-            WebkitClipPath: `url(#${clipId})`,
+      {onClick ? (
+        <button
+          ref={(el) => {
+            interactiveRef.current = el;
           }}
+          type="button"
+          disabled={disabled}
+          data-testid={testId}
+          tabIndex={tabIndex}
+          className={sharedClassName}
+          data-cursor="open"
+          onClick={onClick}
+          onPointerEnter={handlePointerEnter}
+          onPointerLeave={handlePointerLeave}
+          onFocus={handleFocus}
+          onBlur={handleBlur}
         >
-          <span className={styles.labelCharcoal}>{label}</span>
-          <svg
-            ref={liquidArrowRef}
-            className={`${styles.arrow} ${styles.arrowCharcoal}`}
-            width="14"
-            height="14"
-            viewBox="0 0 14 14"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M3.5 10.5L10.5 3.5M10.5 3.5H4.5M10.5 3.5V9.5" />
-          </svg>
-        </div>
-
-        {/* Screen Reader Accessible Foreground Label */}
-        <span className="sr-only">
-          {label} ({srContext})
-        </span>
-      </a>
+          {innerContent}
+        </button>
+      ) : (
+        <a
+          ref={(el) => {
+            interactiveRef.current = el;
+          }}
+          data-testid={testId}
+          href={href}
+          target={openInNewTab ? '_blank' : undefined}
+          rel={openInNewTab ? 'noopener noreferrer' : undefined}
+          tabIndex={tabIndex}
+          className={sharedClassName}
+          data-cursor="open"
+          onPointerEnter={handlePointerEnter}
+          onPointerLeave={handlePointerLeave}
+          onFocus={handleFocus}
+          onBlur={handleBlur}
+        >
+          {innerContent}
+        </a>
+      )}
     </div>
   );
 };

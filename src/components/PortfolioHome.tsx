@@ -1,16 +1,18 @@
 "use client";
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { YouMeHero } from '@/components/hero/YouMeHero';
 import { WorkSection } from '@/components/work/WorkSection';
 import { VerifiedProofSection } from '@/components/proof/VerifiedProofSection';
 import { EditorialLineNavigation } from '@/components/navigation/EditorialLineNavigation';
+import { useSmoothScroll } from '@/components/providers/SmoothScrollProvider';
 import { SectionTransition } from '@/components/transitions/SectionTransition';
 import { WhoHelloIdentitySheet } from '@/components/hello/WhoHelloIdentitySheet';
 import { TypographyFooter } from '@/components/footer/TypographyFooter';
 
 interface PortfolioHomeProps {
   isHandoffComplete?: boolean;
+  suppressAutoHello?: boolean;
 }
 
 /**
@@ -19,7 +21,52 @@ interface PortfolioHomeProps {
  */
 export const PortfolioHome: React.FC<PortfolioHomeProps> = ({
   isHandoffComplete = true,
+  suppressAutoHello = false,
 }) => {
+  const { scrollTo } = useSmoothScroll();
+
+  // Handle direct `/#section` deep links: smooth-scroll to target and clean URL hash
+  useEffect(() => {
+    if (!isHandoffComplete || typeof window === 'undefined') return;
+    const rawHash = window.location.hash;
+    if (!rawHash || rawHash.length <= 1) return;
+
+    const sectionId = decodeURIComponent(rawHash.slice(1));
+    let raf1 = 0;
+    let raf2 = 0;
+
+    raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => {
+        if (sectionId === 'about') {
+          window.dispatchEvent(new CustomEvent('open-hello-sheet'));
+        } else {
+          const target =
+            document.getElementById(sectionId) ||
+            (sectionId === 'intro' ? document.getElementById('hero-you-me') : null);
+          if (target) {
+            scrollTo(target, { duration: 1.0 });
+          } else if (sectionId === 'intro') {
+            scrollTo(0, { duration: 1.0 });
+          }
+        }
+
+        try {
+          window.history.replaceState(
+            window.history.state,
+            '',
+            window.location.pathname + window.location.search
+          );
+        } catch {
+          // Ignore history restrictions
+        }
+      });
+    });
+
+    return () => {
+      window.cancelAnimationFrame(raf1);
+      window.cancelAnimationFrame(raf2);
+    };
+  }, [isHandoffComplete, scrollTo]);
   return (
     <div className="relative w-full min-h-screen bg-[#09090C] text-[#FAF9F6] selection:bg-[#FAF9F6] selection:text-[#151515]">
       {/* ── GLOBAL NAVIGATION SYSTEMS ── */}
@@ -38,7 +85,7 @@ export const PortfolioHome: React.FC<PortfolioHomeProps> = ({
         <div className="pointer-events-none absolute inset-0 z-50">
           <WhoHelloIdentitySheet
             isHandoffComplete={isHandoffComplete}
-            autoOpenOnHandoff={true}
+            autoOpenOnHandoff={!suppressAutoHello}
           />
         </div>
 

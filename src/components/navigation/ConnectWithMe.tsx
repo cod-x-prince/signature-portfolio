@@ -11,6 +11,8 @@ import { LiquidGlassNotch } from '@/components/hello/LiquidGlassNotch';
 import { BracedTwistLabel } from './BracedTwistLabel';
 import { notifyConnectState } from './useConnectState';
 import { FilmGrainOverlay } from '@/components/shared/FilmGrainOverlay';
+import { EmailCopyLink } from '@/components/shared/EmailCopyLink';
+import { buildGmailComposeUrl, buildMailtoUrl, copyTextToClipboard } from '@/lib/copy-email';
 
 const CONNECT_WORD = 'CONNECT';
 const CONNECT_LETTERS = CONNECT_WORD.split('');
@@ -39,6 +41,7 @@ export const ConnectWithMe: React.FC<ConnectWithMeProps> = ({
   const [inquiryEmail, setInquiryEmail] = useState('');
   const [inquiryMessage, setInquiryMessage] = useState('');
   const [inquiryStatus, setInquiryStatus] = useState<string | null>(null);
+  const [inquiryFallback, setInquiryFallback] = useState<{ gmailUrl: string; mailtoUrl: string } | null>(null);
   const [isTriggerGlitching, setIsTriggerGlitching] = useState(false);
   const mounted = useIsClient();
   const glitchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -68,6 +71,7 @@ export const ConnectWithMe: React.FC<ConnectWithMeProps> = ({
     }
     setIsOpen(true);
     setInquiryStatus(null);
+    setInquiryFallback(null);
     notifyConnectState(true);
   };
 
@@ -80,6 +84,7 @@ export const ConnectWithMe: React.FC<ConnectWithMeProps> = ({
   const handleClose = React.useCallback(() => {
     setIsOpen(false);
     setInquiryStatus(null);
+    setInquiryFallback(null);
     notifyConnectState(false);
     setTimeout(() => {
       triggerButtonRef.current?.focus();
@@ -317,25 +322,31 @@ export const ConnectWithMe: React.FC<ConnectWithMeProps> = ({
     };
   }, [isOpen, handleClose]);
 
-  // Handle direct inquiry form submission
-  const handleInquirySubmit = (e: React.FormEvent) => {
+  // Handle direct inquiry form submission without auto-invoking broken mailto: handlers
+  const handleInquirySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!inquiryName.trim() || !inquiryEmail.trim() || !inquiryMessage.trim()) {
+    const name = inquiryName.trim();
+    const email = inquiryEmail.trim();
+    const message = inquiryMessage.trim();
+    if (!name || !email || !message) {
       setInquiryStatus('Please fill in your name, email, and project idea.');
+      setInquiryFallback(null);
       return;
     }
 
-    setInquiryStatus('Opening your email client with your details...');
+    const subject = `Project Inquiry: ${name}`;
+    const body = `Name: ${name}\nEmail: ${email}\n\nProject Overview:\n${message}\n\nSent from parmbeer.cv inquiry modal.`;
+    const copied = await copyTextToClipboard(`${siteConfig.contactEmail}\n\nSubject: ${subject}\n\n${body}`);
 
-    const subject = encodeURIComponent(`Project Inquiry: ${inquiryName}`);
-    const body = encodeURIComponent(
-      `Name: ${inquiryName}\nEmail: ${inquiryEmail}\n\nProject Overview:\n${inquiryMessage}\n\nSent from parmbeer.cv inquiry modal.`
+    setInquiryFallback({
+      gmailUrl: buildGmailComposeUrl(subject, body),
+      mailtoUrl: buildMailtoUrl(subject, body),
+    });
+    setInquiryStatus(
+      copied
+        ? `Copied ${siteConfig.contactEmail} & your message ✓`
+        : `Ready to send to ${siteConfig.contactEmail}:`
     );
-    window.location.href = `mailto:${siteConfig.contactEmail}?subject=${subject}&body=${body}`;
-
-    setTimeout(() => {
-      handleClose();
-    }, 1200);
   };
 
   return (
@@ -578,12 +589,10 @@ export const ConnectWithMe: React.FC<ConnectWithMeProps> = ({
                             <span>WhatsApp</span>
                             <span className="text-white/60 text-xs" aria-hidden="true">↗</span>
                           </a>
-                          <a
-                            href={`mailto:${siteConfig.contactEmail}`}
+                          <EmailCopyLink
+                            label="Email"
                             className="inline-flex items-center gap-2 py-3 px-6 rounded-full bg-white/8 hover:bg-white/15 border border-white/20 hover:border-white/40 font-sans text-sm sm:text-[15px] font-medium text-[#F1EEE7] transition-colors"
-                          >
-                            <span>Email</span>
-                          </a>
+                          />
                         </div>
 
                         <form
@@ -649,7 +658,26 @@ export const ConnectWithMe: React.FC<ConnectWithMeProps> = ({
                           </div>
 
                           {inquiryStatus && (
-                            <p className="font-sans text-xs text-white/80">{inquiryStatus}</p>
+                            <p className="font-sans text-xs text-white/85">{inquiryStatus}</p>
+                          )}
+                          {inquiryFallback && (
+                            <div className="flex flex-wrap items-center gap-3 pt-1">
+                              <a
+                                href={inquiryFallback.gmailUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 py-2 px-4 rounded-full bg-[#F1EEE7] text-[#111111] font-sans text-xs font-semibold hover:bg-white transition-colors"
+                              >
+                                <span>Open in Gmail</span>
+                                <span aria-hidden="true">↗</span>
+                              </a>
+                              <a
+                                href={inquiryFallback.mailtoUrl}
+                                className="font-mono text-[11px] tracking-[0.04em] text-white/65 hover:text-white underline underline-offset-4 transition-colors"
+                              >
+                                Open Mail App
+                              </a>
+                            </div>
                           )}
                         </form>
                       </div>
