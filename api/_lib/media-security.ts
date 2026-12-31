@@ -9,13 +9,10 @@ let warnedMissingSecret = false;
 export const ALLOWED_MEDIA_KEYS = new Set<string>([
   'showreel.mp4',
   'media/delivery/145k-viral-reel.mp4',
-  'media/delivery/agency-offer-ad.mp4',
   'media/delivery/artmantram-story.mp4',
   'media/delivery/artmantram-village.mp4',
   'media/delivery/drishyam-exhibition.mp4',
-  'media/delivery/perception-essay.mp4',
-  'media/delivery/v2-1080p.mp4',
-  'media/delivery/v3-1080p.mp4',
+  'media/delivery/international-client.mp4',
 ]);
 
 const ALLOWED_ORIGINS = new Set<string>([
