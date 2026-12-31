@@ -37,9 +37,9 @@ export const WorkExpandedContent: React.FC<WorkExpandedContentProps> = ({
       className="flex-1 flex flex-col justify-between w-full min-h-0 select-none overflow-hidden pt-2"
     >
       {/* ── MAIN CONTENT AREA (Left Structured Specs, Right 9:16 Media Stage) ── */}
-      <div className="w-full flex flex-row items-center justify-between gap-5 xl:gap-7 my-auto py-2 min-h-0 flex-1">
+      <div className="w-full flex-1 min-h-0 grid grid-cols-[minmax(175px,225px)_minmax(0,1fr)] xl:grid-cols-[minmax(195px,250px)_minmax(0,1fr)] grid-rows-[minmax(0,1fr)] items-center gap-4 xl:gap-6 py-1.5">
         {/* Left Region — Redesigned Editorial Spec List */}
-        <div className="flex-1 min-w-0 pr-1 sm:pr-2 lg:pr-4">
+        <div className="min-w-0 max-w-[225px] xl:max-w-[250px] pr-1">
           <ul className="divide-y divide-[rgba(21,21,21,0.1)] border-y border-[rgba(21,21,21,0.1)]">
             {item.specs.map((spec, idx) => (
               <motion.li
@@ -73,16 +73,14 @@ export const WorkExpandedContent: React.FC<WorkExpandedContentProps> = ({
             delay: shouldReduceMotion ? 0 : 0.22,
             ease: MOTION_EASE,
           }}
-          className="shrink-0 flex items-center justify-center self-center"
+          style={{ containerType: "size" }}
+          className="h-full w-full min-h-0 min-w-0 flex items-center justify-center"
         >
           <div
             onContextMenu={(e) => e.preventDefault()}
-            className="relative overflow-hidden bg-[#111111] border border-[rgba(21,21,21,0.16)] shadow-[0_16px_48px_rgba(0,0,0,0.12)]"
+            className="relative overflow-hidden bg-[#111111] border border-[rgba(21,21,21,0.16)] shadow-[0_16px_48px_rgba(0,0,0,0.12)] aspect-[9/16]"
             style={{
-              height: "clamp(300px, 48vh, 540px)",
-              width: "auto",
-              aspectRatio: "9 / 16",
-              maxWidth: "min(24vw, 300px)",
+              width: "min(100cqw, calc(100cqh * 9 / 16), 380px)",
             }}
           >
             {isVideoMounted && (

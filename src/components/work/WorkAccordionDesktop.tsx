@@ -39,8 +39,8 @@ export const WorkAccordionDesktop: React.FC<WorkAccordionDesktopProps> = ({
       aria-label="Selected Work Exhibition"
       className="relative flex flex-row items-stretch w-full mx-auto border-y border-[rgba(21,21,21,0.16)] bg-transparent overflow-hidden select-none shadow-[0_24px_64px_rgba(0,0,0,0.06)]"
       style={{
-        minHeight: "clamp(500px, 74vh, 860px)",
-        height: "clamp(500px, 76vh, 860px)",
+        minHeight: "clamp(500px, 80vh, 880px)",
+        height: "clamp(500px, 82vh, 880px)",
       }}
       onPointerLeave={onContainerPointerLeave}
     >

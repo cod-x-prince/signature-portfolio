@@ -23,8 +23,8 @@ interface WorkColumnProps {
   onClick: (index: number) => void;
 }
 
-// With 8 columns, 4.5 vs 1.0 allocates ~39% width to the active column
-const ACTIVE_FLEX = 4.5;
+// With 5 columns, 5.0 vs 1.0 allocates ~56% width to the active column
+const ACTIVE_FLEX = 5.0;
 const INACTIVE_FLEX = 1.0;
 const RESTING_FLEX = 1.0;
 
