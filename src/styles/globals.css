@@ -115,3 +115,91 @@ body::-webkit-scrollbar {
   outline: 2px solid var(--warm-white);
   outline-offset: 3px;
 }
+
+/* Custom cursor skin (W11_dark_v2.2) for all non-touch screens */
+@media (hover: hover) and (pointer: fine) {
+  html,
+  body {
+    cursor: url('/cursors/pointer.cur'), auto;
+  }
+
+  a[href],
+  button:not(:disabled),
+  summary,
+  [role='button']:not([aria-disabled='true']),
+  select:not(:disabled),
+  label[for],
+  input[type='button']:not(:disabled),
+  input[type='submit']:not(:disabled),
+  input[type='reset']:not(:disabled),
+  input[type='checkbox']:not(:disabled),
+  input[type='radio']:not(:disabled),
+  .cursor-pointer {
+    cursor: url('/cursors/link.cur'), pointer !important;
+  }
+
+  input:not([type='button']):not([type='submit']):not([type='reset']):not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not([type='file']):not(:disabled),
+  textarea:not(:disabled),
+  [contenteditable='true'],
+  .cursor-text {
+    cursor: url('/cursors/beam.cur'), text !important;
+  }
+
+  .cursor-default {
+    cursor: url('/cursors/pointer.cur'), default !important;
+  }
+
+  button:disabled,
+  input:disabled,
+  select:disabled,
+  textarea:disabled,
+  [aria-disabled='true'],
+  .cursor-not-allowed {
+    cursor: url('/cursors/unavailable.cur'), not-allowed !important;
+  }
+
+  .cursor-move {
+    cursor: url('/cursors/move.cur'), move !important;
+  }
+
+  .cursor-grab {
+    cursor: url('/cursors/move.cur'), grab !important;
+  }
+
+  .cursor-grabbing,
+  [data-dragging] {
+    cursor: url('/cursors/move.cur'), grabbing !important;
+  }
+
+  .cursor-crosshair {
+    cursor: url('/cursors/precision.cur'), crosshair !important;
+  }
+
+  .cursor-help {
+    cursor: url('/cursors/help.cur'), help !important;
+  }
+
+  .cursor-wait {
+    cursor: url('/cursors/busy.cur'), wait !important;
+  }
+
+  .cursor-progress {
+    cursor: url('/cursors/working.cur'), progress !important;
+  }
+
+  .cursor-ns-resize {
+    cursor: url('/cursors/vert.cur'), ns-resize !important;
+  }
+
+  .cursor-ew-resize {
+    cursor: url('/cursors/horz.cur'), ew-resize !important;
+  }
+
+  .cursor-nwse-resize {
+    cursor: url('/cursors/dgn1.cur'), nwse-resize !important;
+  }
+
+  .cursor-nesw-resize {
+    cursor: url('/cursors/dgn2.cur'), nesw-resize !important;
+  }
+}
